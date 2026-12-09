@@ -27,7 +27,7 @@ function newGame(mi,mode){
   else if(st.rw)placeOnRunway(p,st.rw,st.at);
   else if(st.air){const e=END(st.air);const agl=st.agl||st.dist*Math.tan(3*D2R)+sp.gearH;
     // start with a manoeuvring flap setting at a comfortable speed for this weight
-    const fi=sp.cat==='airliner'?sp.flaps.findIndex(f=>f.pos>=0.28):0,kmh=Math.max(sp.appKmh+50,stallKmh(sp,mass(p),sp.flaps[fi].pos)*1.4);
+    const fi=sp.glass?sp.flaps.findIndex(f=>f.pos>=0.28):0,kmh=Math.max(sp.appKmh+50,stallKmh(sp,mass(p),sp.flaps[fi].pos)*1.4);
     placeInAir(p,e.T.x-e.dx*st.dist,e.T.z-e.dz*st.dist,agl,e.hdg,kmh,0.35,fi);
     if(st.ap){g.opts.assist=true;p.ap.on=true;p.ap.at=true;apSync(p);p.ap.hdg=Math.round(e.hdg);p.ap.alt=Math.round((agl+ELEV)/FT/100)*100*FT;}}
   else placeInAir(p,st.x,st.z,st.agl,st.hdg,Math.max(st.kmh,stallKmh(sp,mass(p),0)*1.4),0.55);
@@ -95,7 +95,7 @@ function updateCamera(g,dt){
   if(g.mode==='attract'){c.orbit+=dt*0.12;const R=sp.len*1.25+16;camera.position.set(p.pos.x+Math.cos(c.orbit)*R,p.pos.y+4+sp.len*0.12,p.pos.z+Math.sin(c.orbit)*R);camera.lookAt(p.pos.x,p.pos.y+1,p.pos.z);camera.fov=50;camera.updateProjectionMatrix();g.A.g.visible=true;return;}
   const mode=p.alive?c.mode:'chase';
   if(mode==='cockpit'){attachCockpit(g);const eye=cockpitEye(sp);localToWorld(p,eye,camera.position);
-    camera.quaternion.copy(p.q).multiply(_q.setFromAxisAngle(AX.y,-Math.PI/2+(c.lookYaw||0)));camera.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(AX.x,(sp.cat==='airliner'?-0.24:-0.2)+(c.lookPitch||0)));
+    camera.quaternion.copy(p.q).multiply(_q.setFromAxisAngle(AX.y,-Math.PI/2+(c.lookYaw||0)));camera.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(AX.x,(sp.glass?-0.24:sp.heli?-0.12:-0.2)+(c.lookPitch||0)));
     camera.fov=progress.fov||62;camera.near=0.05;camera.updateProjectionMatrix();c.init=false;return;}
   detachCockpit();
   camera.near=0.5;camera.updateProjectionMatrix();

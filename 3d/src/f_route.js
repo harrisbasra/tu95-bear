@@ -13,8 +13,9 @@ function gcPoint(a,brg,d){const φ1=a[0]*D2R,λ1=a[1]*D2R,δ=d/EARTH_R;const φ2
 function isaMSL(h){return isa(h-ELEV);}
 // steady cruise: thrust = weight / (L/D); fuel from thrust-specific (jets) or power-specific (turboprops) consumption
 function cruiseTas(sp,alt){return sp.cruise.mach*isaMSL(alt).a;}
+// sfcK scales the fuel consumption of small engines (business jets), so the range on full tanks matches the published range
 function burnPerKm(sp,m,alt){const v=cruiseTas(sp,alt),M=sp.cruise.mach,T=m*G/sp.cruise.ld;let ff;
-  if(sp.engType==='turboprop')ff=6.9e-8*T*v/0.85;else ff=(sp.engType==='lowbypass'?1.6e-5:1.0e-5)*(1+0.6*M)*T;return ff/v*1000;}
+  if(sp.engType==='turboprop')ff=6.9e-8*T*v/0.85;else ff=(sp.engType==='lowbypass'?1.6e-5:1.0e-5)*(1+0.6*M)*T*(sp.sfcK||1);return ff/v*1000;}
 const ENDS_OF=ap=>ap.rwys.flatMap(r=>r.ends.map((e,i)=>{const o=r.ends[1-i];return{n:e.n,lat:e.lat,lon:e.lon,hdg:gcBearing([e.lat,e.lon],[o.lat,o.lon]),len:gcDist([e.lat,e.lon],[o.lat,o.lon])-(e.disp||0),ils:(r.ils||[]).includes(e.n)};}));
 // the end whose direction best matches a heading (no wind, so the most direct runway), preferring ILS and length
 function pickEnd(ap,brg){let best=null;for(const e of ENDS_OF(ap)){const s=Math.cos(e.hdg-brg)*2+(e.ils?0.4:0)+e.len/6000;if(!best||s>best.s)best=Object.assign({s},e);}return best;}

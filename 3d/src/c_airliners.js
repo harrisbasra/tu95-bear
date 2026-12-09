@@ -95,11 +95,14 @@ const AIRLINERS=[
    gear:{nose:2,noseR:0.6,mains:[{x:0.2,z:7.17,bogie:'2x2',r:0.7},{x:-3.6,z:3.05,bogie:'3x2',r:0.7}]},
    doors:[0.08,0.26,0.47,0.7,0.88],ftf:3,cockpitEye:[4.0,7.1],upperDeck:1}}
 ];
-for(const a of AIRLINERS){for(const k in AL_COMMON)if(a[k]===undefined)a[k]=AL_COMMON[k];a.cruise.mach=a.cruise.mach||Math.round((a.mmo-0.04)*100)/100;
+for(const a of AIRLINERS)addAirliner(a,AL_COMMON);
+// Fills in the derived values for a type built by buildAirliner (airliners here, business jets in c_bizjets.js) and adds it to the hangar.
+function addAirliner(a,common){for(const k in common)if(a[k]===undefined)a[k]=common[k];a.cruise.mach=a.cruise.mach||Math.round((a.mmo-0.04)*100)/100;
   const G=a.geo;a.cockpit=[G.nose-G.cockpitEye[0],G.cockpitEye[1]-a.gearH];{const st=airlinerStations(a);const ex=a.cockpit[0];let tp=9;for(let i=0;i<st.length-1;i++){if(st[i][0]>=ex&&st[i+1][0]<=ex){tp=lerp(st[i][1],st[i+1][1],(st[i][0]-ex)/(st[i][0]-st[i+1][0]));}}a.cockpit[1]=Math.min(a.cockpit[1],tp-0.4);}a.vne=a.vmo*KT;a.flapMax=a.flaps[1].vfe;
   a.sweep=a.geo.wing.LE-3;
   // lengthen the upswept tail cone until the body clears the ground at the published tail-strike attitude
-  for(let i=0;i<60&&tailClearance(a)<a.tailStrike-0.2;i++)G.tailL+=0.25;
+  // where no tail-strike angle is published (business jets), the angle comes from the drawn body instead
+  if(a.tailStrike)for(let i=0;i<60&&tailClearance(a)<a.tailStrike-0.2;i++)G.tailL+=0.25;else a.tailStrike=Math.floor(tailClearance(a)*10)/10;
   a.tailPts=[[G.nose-a.len+G.tailL*0.45,-G.H*0.18]];AIRCRAFT.push(a);}
 function tailClearance(a){let m=90;for(const s of airlinerStations(a)){if(s[0]<a.mainX-1)m=Math.min(m,Math.atan2(s[2]+a.gearH,a.mainX-s[0])*R2D);}return m;}
 
@@ -117,23 +120,31 @@ function fuselageTex(sp,rough,W){
   const t=tex(W,Hh,(c)=>{
     const U=x=>(G.nose-x)/L*W, u=d=>d/L*W; // metres from the nose to pixels
     const circ=Math.PI*(G.D+G.H)/2,vpx=m=>m/circ*Hh;
-    c.fillStyle=K('#f5f6f7',95);c.fillRect(0,0,W,Hh);
+    const LV=sp.livery;c.fillStyle=K(LV?LV.base:'#f5f6f7',95);c.fillRect(0,0,W,Hh);
+    if(LV){
+      // a business jet's own scheme: a coloured sweep under the windows that rises toward the tail, edged with pinstripes
+      const N=96,e=t=>(lerp(LV.e0,LV.e1,smooth(t/0.8))+smooth((t-0.8)/0.2)*LV.e2)*smooth((t-LV.from)/0.14),T=i=>lerp(LV.from,1,i/N);
+      c.fillStyle=K(LV.sweep,LV.gloss?60:85);c.beginPath();for(let i=0;i<=N;i++)c.lineTo(T(i)*W,(0.5-e(T(i)))*Hh);for(let i=N;i>=0;i--)c.lineTo(T(i)*W,(0.5+e(T(i)))*Hh);c.closePath();c.fill();
+      for(const ln of LV.lines)for(const d of [-1,1]){c.strokeStyle=K(ln.col,70);c.lineWidth=vpx(ln.w);c.beginPath();
+        for(let i=0;i<=N;i++){const t=T(i),ee=e(t);if(ee<0.01)continue;c.lineTo(t*W,(0.5+d*(ee+vpx(ln.gap)/Hh*smooth((t-LV.from)/0.14)))*Hh);}c.stroke();}}
+    else{
     // belly in light grey, below an amber cheatline and a teal pinstripe (invented house colours)
     const bellyTop=0.36,bellyBot=0.64;c.fillStyle=K('#c8ccd1',110);c.fillRect(0,bellyTop*Hh,W,(bellyBot-bellyTop)*Hh);
     for(const side of [0.25,0.75]){const d=side<0.5?1:-1;const yv=(side+d*0.075)*Hh;
-      c.fillStyle=K('#ff7a2e',85);c.fillRect(u(G.noseL*0.6),yv-vpx(0.12),W,vpx(0.24));c.fillStyle=K('#14a7c7',85);c.fillRect(u(G.noseL*0.6),yv+d*vpx(0.22)-vpx(0.045),W,vpx(0.09));}
+      c.fillStyle=K('#ff7a2e',85);c.fillRect(u(G.noseL*0.6),yv-vpx(0.12),W,vpx(0.24));c.fillStyle=K('#14a7c7',85);c.fillRect(u(G.noseL*0.6),yv+d*vpx(0.22)-vpx(0.045),W,vpx(0.09));}}
     // windows: one row on each side per deck, each with a thin frame
-    const pitch=0.53*(G.windowScale||1)>0.6?0.6:0.53,ww=0.24*(G.windowScale||1),wh=0.34*(G.windowScale||1);
-    const rows=[{v:0.03,from:G.noseL*1.05,to:L-G.tailL*0.8}];
+    // business jets list their cabin windows (G.win: count, size and where the cabin starts and ends, in metres from the nose)
+    const WN=G.win,pitch=WN?(WN.to-WN.from)/(WN.n-1):0.53*(G.windowScale||1)>0.6?0.6:0.53,ww=WN?WN.w:0.24*(G.windowScale||1),wh=WN?WN.h:0.34*(G.windowScale||1);
+    const rows=[WN?{v:WN.v||0.03,from:WN.from,to:WN.to+0.01}:{v:0.03,from:G.noseL*1.05,to:L-G.tailL*0.8}];
     if(G.upperDeck){rows.push({v:-0.11,from:G.noseL*1.0,to:G.upperDeck>=1?L-G.tailL*0.95:L*G.upperDeck});}
     for(const side of [0.25,0.75])for(const r of rows){const vy=(side+(side<0.5?-r.v:r.v))*Hh;
-      for(let x=r.from;x<r.to;x+=pitch){let skip=false;for(const d of (G.doors||[]).concat(G.exits||[]))if(Math.abs(x-d*L)<1.0)skip=true;if(skip)continue;
+      for(let x=r.from;x<r.to;x+=pitch){let skip=false;if(!WN)for(const d of (G.doors||[]).concat(G.exits||[]))if(Math.abs(x-d*L)<1.0)skip=true;if(skip)continue;
         const px=u(x),rw=u(ww)/2,rh=vpx(wh)/2;c.fillStyle=K('#8e979e',90);c.beginPath();c.ellipse(px,vy,rw*1.28,rh*1.2,0,0,Math.PI*2);c.fill();
         const gr=rough?null:c.createLinearGradient(px,vy-rh,px,vy+rh);if(gr){gr.addColorStop(0,'#3b4c5c');gr.addColorStop(0.5,'#141c24');gr.addColorStop(1,'#26323d');}
         c.fillStyle=rough?K('',18):gr;c.beginPath();c.ellipse(px,vy,rw,rh,0,0,Math.PI*2);c.fill();}}
     // doors: outlines with a small window
     c.lineWidth=2*k;
-    for(const side of [0.25,0.75])for(const d of (G.doors||[]).concat(G.exits||[])){const exit=(G.exits||[]).includes(d);const dw=exit?0.55:1.05,dh=exit?1.0:1.9;
+    for(const side of G.doorLeft?[0.75]:[0.25,0.75])for(const d of (G.doors||[]).concat(G.exits||[])){const exit=(G.exits||[]).includes(d);const dw=exit?0.55:1.05,dh=exit?1.0:1.9;
       const px=u(d*L),vy=(side+(side<0.5?-0.01:0.01))*Hh;c.strokeStyle=K('rgba(60,64,66,.8)',140);c.beginPath();c.roundRect?c.roundRect(px-u(dw)/2,vy-vpx(dh)/2,u(dw),vpx(dh),4*k):c.rect(px-u(dw)/2,vy-vpx(dh)/2,u(dw),vpx(dh));c.stroke();
       c.fillStyle=K('#1a232b',18);c.beginPath();c.ellipse(px,vy-vpx(dh*0.18),u(0.12),vpx(0.16),0,0,Math.PI*2);c.fill();
       if(G.upperDeck&&!exit&&(G.upperDeck>=1||d<G.upperDeck)){const vy2=(side+(side<0.5?0.12:-0.12))*Hh;c.strokeRect(px-u(dw)/2,vy2-vpx(dh)/2,u(dw),vpx(dh));}}
@@ -142,12 +153,17 @@ function fuselageTex(sp,rough,W){
     for(const side of [0.25,0.75]){c.fillStyle=K('#141b22',12);
       const vTop=0.085,vBot=0.205;const pts=[[cx0,vTop],[cx1-u(0.2),vTop+0.012],[cx1,vBot-0.02],[cx0+u(0.6),vBot]];
       c.beginPath();for(const [x,v] of pts)c.lineTo(x,(side<0.5?v:1-v)*Hh);c.closePath();c.fill();
-      c.strokeStyle=K('#f5f6f7',95);c.lineWidth=3*k;for(let kk=1;kk<3;kk++){const xx=lerp(cx0,cx1,kk/3);c.beginPath();c.moveTo(xx,(side<0.5?vTop:1-vTop)*Hh);c.lineTo(xx+u(0.15),(side<0.5?vBot:1-vBot)*Hh);c.stroke();}}
+      c.strokeStyle=K(LV?LV.base:'#f5f6f7',95);c.lineWidth=3*k;for(let kk=1;kk<3;kk++){const xx=lerp(cx0,cx1,kk/3);c.beginPath();c.moveTo(xx,(side<0.5?vTop:1-vTop)*Hh);c.lineTo(xx+u(0.15),(side<0.5?vBot:1-vBot)*Hh);c.stroke();}}
     // radome seam and panel lines
     c.strokeStyle=K('rgba(80,84,86,.5)',120);c.lineWidth=1.5*k;c.beginPath();c.moveTo(u(1.2),0);c.lineTo(u(1.2),Hh);c.stroke();
     c.strokeStyle=K('rgba(0,0,0,.07)',105);c.lineWidth=k;for(let x=G.noseL;x<L;x+=2.3){c.beginPath();c.moveTo(u(x),0);c.lineTo(u(x),Hh);c.stroke();}
   });if(rough)t.encoding=THREE.LinearEncoding;t.anisotropy=maxAniso;return t;}
-let TAIL_TEX=null;function tailTex(){return TAIL_TEX||(TAIL_TEX=tex(512,512,(c,w,h)=>{const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#16294a');g.addColorStop(1,'#0a1428');c.fillStyle=g;c.fillRect(0,0,w,h);c.save();c.translate(w/2,h/2);c.rotate(-0.5);c.fillStyle='#ff7a2e';c.fillRect(-w,-h*0.07,w*2,h*0.14);c.fillStyle='#14a7c7';c.fillRect(-w,h*0.11,w*2,h*0.045);c.restore();}));}
+// the fin: the house colours, or a business jet's own scheme (LV.tail: gradient, then diagonal stripes [colour, offset, width])
+const TAIL_TEX={};
+function tailTex(sp){const LV=sp&&sp.livery,key=LV?sp.id:'house';if(TAIL_TEX[key])return TAIL_TEX[key];
+  const T=LV?LV.tail:{grad:['#16294a','#0a1428'],stripes:[['#ff7a2e',-0.07,0.14],['#14a7c7',0.11,0.045]]};
+  return TAIL_TEX[key]=tex(512,512,(c,w,h)=>{const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,T.grad[0]);g.addColorStop(1,T.grad[1]);c.fillStyle=g;c.fillRect(0,0,w,h);
+    c.save();c.translate(w/2,h/2);c.rotate(-0.5);for(const [col,o,wd] of T.stripes){c.fillStyle=col;c.fillRect(-w,h*o,w*2,h*wd);}c.restore();});}
 
 /* ---- geometry helpers ---- */
 // Fuselage stations from a few published dimensions: nose length, constant section and the upswept tail cone.
@@ -179,7 +195,7 @@ function buildAirliner(sp){
   // painted surfaces are satin paint over metal; the windows are glossy (see the roughness map)
   const paint=fuselagePaint(sp);
   const bodyM=stdMat('#ffffff',{map:paint.map,roughnessMap:paint.rough,metalness:0.12,roughness:1,envMapIntensity:0.9}),wingM=stdMat('#d6dade',{metalness:0.35,roughness:0.38}),greyM=stdMat('#b2b8bd',{metalness:0.5,roughness:0.36});
-  const whiteM=stdMat('#f3f4f5',{metalness:0.15,roughness:0.32}),tailM=stdMat('#ffffff',{map:tailTex(),metalness:0.15,roughness:0.35}),darkM=S.dark,metalM=stdMat('#9ea3a6',{metalness:0.85,roughness:0.3});
+  const whiteM=stdMat('#f3f4f5',{metalness:0.15,roughness:0.32}),tailM=stdMat('#ffffff',{map:tailTex(sp),metalness:0.15,roughness:0.35}),darkM=S.dark,metalM=stdMat('#9ea3a6',{metalness:0.85,roughness:0.3});
   const g=new THREE.Group();const parts={props:[],flaps:[],gear:[],swing:[],ab:[],lights:{},discs:[],blades:[],spoilers:[],rev:[]};
   const add=(geo,m,parent)=>{const me=new THREE.Mesh(geo,m);me.castShadow=true;(parent||g).add(me);return me;};
   const st=airlinerStations(sp);add(fuselageGeoUV(st,sp.len,G.nose),bodyM);
@@ -219,7 +235,7 @@ function buildAirliner(sp){
     const nf=G.ftf||3;for(let i=0;i<nf;i++){const z=lerp(W.r0+1.5,W.r0+(W.b-W.r0)*0.7,i/(nf-1));const c=chordAt(z);
       const ft=new THREE.Mesh(new THREE.SphereGeometry(1,10,6),greyM);ft.scale.set(c*0.38,c*0.07+0.12,c*0.05+0.12);ft.position.set(LEx(z)-c*0.92,Wy(z)-c*0.05-0.1,z*s);ft.castShadow=true;g.add(ft);}
     // engines on pylons
-    for(const e of G.eng){const z=e.z,lx=LEx(z),wy=Wy(z),front=lx+e.fwd,cx=front-e.len/2,cy=wy-e.d/2-e.drop;
+    for(const e of G.eng){if(e.aft)continue;const z=e.z,lx=LEx(z),wy=Wy(z),front=lx+e.fwd,cx=front-e.len/2,cy=wy-e.d/2-e.drop;
       const nac=add(nacelleGeo(e.len,e.d,e.flat),whiteM);nac.position.set(cx,cy,z*s);
       const fan=new THREE.Mesh(new THREE.CircleGeometry(e.d*0.42,24),darkM);fan.rotation.y=Math.PI/2;fan.position.set(front-0.25,cy,z*s);g.add(fan);
       const spin=new THREE.Mesh(new THREE.ConeGeometry(e.d*0.11,e.d*0.28,16),metalM);spin.rotation.z=-Math.PI/2;spin.position.set(front-0.12,cy,z*s);g.add(spin);
@@ -227,21 +243,36 @@ function buildAirliner(sp){
       add(panelFin([[cx+e.len*0.22,cy+e.d*0.45,e.len*0.75],[lx-0.3,wy-0.05,chordAt(z)*0.75]],0.05).translate(0,0,z*s),greyM);
       parts.exhaust=(parts.exhaust||[]).concat([[cx-e.len/2,cy,z*s]]);}
   }
+  // engines on the rear fuselage (business jets): nacelles on short stub pylons, and a third engine in the tail
+  // fed by an S-duct intake on the Falcon (e.centre)
+  for(const e of G.eng){if(!e.aft)continue;for(const s of e.centre?[0]:[1,-1]){const cx=e.x,cy=e.y,cz=e.z*s,front=cx+e.len/2;
+      const nac=add(nacelleGeo(e.len,e.d,e.flat),whiteM);nac.position.set(cx,cy,cz);
+      const fan=new THREE.Mesh(new THREE.CircleGeometry(e.d*0.42,24),darkM);fan.rotation.y=Math.PI/2;fan.position.set(front-0.12,cy,cz);g.add(fan);
+      const spin=new THREE.Mesh(new THREE.ConeGeometry(e.d*0.11,e.d*0.26,16),metalM);spin.rotation.z=-Math.PI/2;spin.position.set(front-0.06,cy,cz);g.add(spin);
+      const plug=new THREE.Mesh(new THREE.ConeGeometry(e.d*0.15,e.len*0.2,14),metalM);plug.rotation.z=Math.PI/2;plug.position.set(cx-e.len/2-e.len*0.08,cy,cz);g.add(plug);
+      if(e.centre){// the intake fairing ahead of the fin root
+        const duct=new THREE.Mesh(new THREE.SphereGeometry(1,20,10),whiteM);duct.scale.set(e.len*0.55,e.d*0.45,e.d*0.5);duct.position.set(cx+e.len*0.15,cy-e.d*0.35,0);duct.castShadow=true;g.add(duct);}
+      else{const zb=Math.max(0.2,(Math.abs(e.z)-e.d*0.5)*0.55);add(panelGeo([[cx+e.len*0.22,cy,zb*s,e.len*0.62,0.12],[cx+e.len*0.12,cy,(Math.abs(e.z)-e.d*0.38)*s,e.len*0.5,0.1]]),whiteM);}
+      parts.exhaust=(parts.exhaust||[]).concat([[cx-e.len/2,cy,cz]]);}}
   // wing-to-body fairing
   const bf=new THREE.Mesh(new THREE.SphereGeometry(1,24,12),bodyM.clone());bf.material.map=null;bf.material.color.set('#e6e6e2');bf.scale.set(W.cr*0.95,RH*0.5,R*0.95);bf.position.set(LEx(0)-W.cr*0.48,-RH*0.62,0);bf.castShadow=true;g.add(bf);
   // fin and tailplane
   const F=G.fin,ftop=st.find(s=>s[0]<x1+G.tailL*0.85)||st[st.length-3];
   const finX=x1+F.cr*0.95+0.6,finY=RH*0.72;
   add(planarUV(panelFin([[finX,finY-0.6,F.cr*1.05],[finX-F.h*Math.tan(F.sweep*D2R),finY+F.h,F.ct]],0.11)),tailM);
-  const T=G.stab;for(const s of [1,-1]){const rx=x1+T.cr+1.2;add(panelGeo([[rx,T.y-RH*0.5+RH*0.2,0.3*s,T.cr,0.1],[rx-T.b*Math.tan(T.sweep*D2R),T.y-RH*0.3+T.b*Math.sin(T.dih*D2R),T.b*s,T.ct,0.09]]),wingM);}
+  // the tailplane on the body, or part-way up the fin (T.onFin: 1 is a T-tail at the top, as on most business jets)
+  const T=G.stab;for(const s of [1,-1]){if(T.onFin){const f=T.onFin,fx=finX-f*F.h*Math.tan(F.sweep*D2R),fc=lerp(F.cr*1.05,F.ct,f),fy=finY-0.6+f*(F.h+0.6)+(f>=1?0.05:0);
+      const rx=fx-Math.max(0,fc-T.cr)*0.35;add(panelGeo([[rx,fy,0,T.cr,0.1],[rx-T.b*Math.tan(T.sweep*D2R),fy+T.b*Math.sin(T.dih*D2R),T.b*s,T.ct,0.09]]),wingM);continue;}
+    const rx=x1+T.cr+1.2;add(panelGeo([[rx,T.y-RH*0.5+RH*0.2,0.3*s,T.cr,0.1],[rx-T.b*Math.tan(T.sweep*D2R),T.y-RH*0.3+T.b*Math.sin(T.dih*D2R),T.b*s,T.ct,0.09]]),wingM);}
   // landing gear
   const gearAll=new THREE.Group();g.add(gearAll);const gh=sp.gearH;
   const bogie=(x,z,lay,r,topY)=>{const leg=new THREE.Group();leg.position.set(x,0,z);gearAll.add(leg);
     const H=topY+gh-r;const strut=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.17,H,8),S.strut);strut.position.y=(topY-gh+r)/2+0.2;leg.add(strut);
-    const axles=lay==='2'?[0]:lay==='2x2'?[-0.75,0.75]:[-1.45,0,1.45],side=lay==='2'?[-0.42,0.42]:[-0.7,0.7];
+    // '1' a single wheel, '2' twin wheels, '2x2' and '3x2' bogies; small wheels sit closer together
+    const ww=r<0.5?r*0.62:0.4,axles=lay==='1'||lay==='2'?[0]:lay==='2x2'?[-0.75,0.75]:[-1.45,0,1.45],side=lay==='1'?[0]:lay==='2'?(r<0.5?[-r*0.72,r*0.72]:[-0.42,0.42]):[-0.7,0.7];
     if(axles.length>1){const beam=new THREE.Mesh(new THREE.BoxGeometry(axles[axles.length-1]-axles[0]+0.5,0.22,0.3),S.strut);beam.position.y=-gh+r;leg.add(beam);}
-    for(const ax of axles)for(const sz of side){const wh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,0.4,18),S.tire);wh.rotation.x=Math.PI/2;wh.position.set(ax,-gh+r,sz);wh.castShadow=true;leg.add(wh);
-      const hub=new THREE.Mesh(new THREE.CylinderGeometry(r*0.5,r*0.5,0.42,12),metalM);hub.rotation.x=Math.PI/2;hub.position.copy(wh.position);leg.add(hub);}
+    for(const ax of axles)for(const sz of side){const wh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,ww,18),S.tire);wh.rotation.x=Math.PI/2;wh.position.set(ax,-gh+r,sz);wh.castShadow=true;leg.add(wh);
+      const hub=new THREE.Mesh(new THREE.CylinderGeometry(r*0.5,r*0.5,ww+0.02,12),metalM);hub.rotation.x=Math.PI/2;hub.position.copy(wh.position);leg.add(hub);}
     parts.gear.push({leg,up:Math.max(0,gh-r-0.8)});};
   for(const m of G.gear.mains)for(const s of [1,-1])bogie(m.x,m.z*s,m.bogie,m.r,-RH*0.55);
   bogie(sp.noseX,0,'2',G.gear.noseR,-RH*0.6);
@@ -259,7 +290,7 @@ function buildAirliner(sp){
   const gearPts=[];for(const m of G.gear.mains)for(const s of [1,-1])gearPts.push([m.x,-gh,m.z*s,'main']);gearPts.push([sp.noseX,-gh,0,'nose']);
   const body=[];for(const s of st){if(s[0]<sp.mainX-2)body.push([s[0],s[2],0,'tail']);else body.push([s[0],s[2],0,'belly']);}
   for(const s of [1,-1])body.push([LEx(tipZ)-chordAt(tipZ)*0.5,Wy(tipZ),tipZ*s,'wing']);
-  for(const e of G.eng)for(const s of [1,-1])body.push([LEx(e.z)+e.fwd-e.len/2,Wy(e.z)-e.d-e.drop,e.z*s,'pod']);
+  for(const e of G.eng)if(!e.aft)for(const s of [1,-1])body.push([LEx(e.z)+e.fwd-e.len/2,Wy(e.z)-e.d-e.drop,e.z*s,'pod']);
   return{g,parts,pts:{gear:gearPts,body}};
 }
 // a vertical panel (the fin), sections [x of leading edge, y, chord]

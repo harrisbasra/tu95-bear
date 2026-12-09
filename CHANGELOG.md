@@ -4,6 +4,14 @@ Notable changes to this project are recorded here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Added
+- **Private jets in the 3D game:** a new hangar category with the Gulfstream G650ER, Bombardier Global 7500, Dassault Falcon 8X and Embraer Phenom 300E.
+  - **Real numbers:** weights, fuel, wing area, span, length, thrust, VMO and MMO from type certificate data sheets and the makers' specifications. Unpublished flap speeds and reference speeds are marked as estimates in the source.
+  - **Shapes:** engines on the rear fuselage, T-tails, the Falcon's centre engine and cruciform tail, big oval windows and a single airstair door.
+  - **Paint:** an invented scheme for each, with a sweep that rises toward the tail and a pinstripe. No operator liveries or logos.
+  - **Cockpits:** a narrower glass cockpit, with sidesticks in the Falcon.
+  - **Range:** fuel burn is tuned so each one's range on full tanks is about the published range plus reserves. The G650ER, Global and Falcon fly London to New York; the Phenom is for shorter hops.
+
 ### Changed
 - **A new look for the 3D game:**
   - **Menu:** a new flight-deck menu, with frosted-glass panels over the live airport and a cyan and amber palette.

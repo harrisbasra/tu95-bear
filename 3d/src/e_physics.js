@@ -30,14 +30,14 @@ function vspeeds(sp,m){const ld=sp.flaps[sp.ldgFlap].pos,to=sp.flaps[sp.toFlap].
   return{vref:vsl*1.23,vapp:vsl*1.23+5*KT,vr:vst*1.1,v2:vst*1.2,vs:vsl};}
 // Turns published numbers into flight-model coefficients. Run once per aircraft.
 function prepSpec(a){
-  a.cat=a.cat||'military';a.engType=a.engType||(a.prop?'turboprop':'turbofan');
+  a.cat=a.cat||'military';a.glass=a.cat==='airliner'||a.cat==='bizjet';a.engType=a.engType||(a.prop?'turboprop':'turbofan');
   if(!a.flaps)a.flaps=[{n:'Up',pos:0},{n:'Takeoff',pos:0.45,vfe:a.flapMax},{n:'Landing',pos:1,vfe:a.flapMax}];
   if(a.toFlap===undefined)a.toFlap=1;if(a.ldgFlap===undefined)a.ldgFlap=a.flaps.length-1;
   const AR=a.span*a.span/a.S;a.k=a.k||1/(Math.PI*(a.oswald||0.8)*AR);a.cla=a.cla||2*Math.PI*AR/(AR+2+(a.swing?0:2*Math.cos((a.sweep||25)*D2R)))*0.95;
   // CLmax with landing flap, from the published reference speed at maximum landing weight (Vref = 1.23 Vs)
   const vs=a.vrefKt*KT/3.6/1.23;const clL=2*a.mlw*G/(RHO_FIELD*vs*vs*a.S);
   a.flapClmax=(clL-a.clmax)/a.flaps[a.vrefFlap===undefined?a.ldgFlap:a.vrefFlap].pos;
-  a.rotRate=a.rotRate||a.pitch*0.8;a.vmoKmh=a.vmo*KT;a.sinkMax=a.sinkMax||(a.cat==='airliner'?4.6:5.5);
+  a.rotRate=a.rotRate||a.pitch*0.8;a.vmoKmh=a.vmo*KT;a.sinkMax=a.sinkMax||(a.glass?4.6:5.5);
   let lim=0.5;for(const t of a.tailPts){if(t[0]<a.mainX){lim=Math.min(lim,Math.atan2(t[1]+a.gearH,a.mainX-t[0]));}}
   a.tailLim=(a.tailStrike?a.tailStrike*D2R:lim)*0.97;
   // Flap camber (the lift the flaps add at a given attitude), fitted to two attitudes seen on the real aircraft:
@@ -133,7 +133,7 @@ function stepPlane(g,dt){
   const fwd=p.rpm*thrustAvail(sp,v,M,r)*(1+(sp.ab||0)*p.ab);
   const thrust=fwd*(1-p.rev)-p.rev*(sp.rev||0)*fwd;
   // fuel burn: thrust-specific fuel consumption for jets, power-specific for turboprops
-  if(running){const sfc=sp.engType==='turboprop'?0:(sp.engType==='lowbypass'?1.6e-5:1.0e-5)*(1+0.6*M);
+  if(running){const sfc=sp.engType==='turboprop'?0:(sp.engType==='lowbypass'?1.6e-5:1.0e-5)*(1+0.6*M)*(sp.sfcK||1);
     p.ff=sp.engType==='turboprop'?6.9e-8*sp.power*Math.max(0.06,p.rpm):sfc*Math.max(fwd,sp.T*0.04)*(1+1.6*p.ab);
     p.fuelKg=Math.max(0,p.fuelKg-p.ff*dt);p.fuel=p.fuelKg/sp.fuelCap;}else p.ff=0;
   const L=q*S*CL,Dg=q*S*CD;

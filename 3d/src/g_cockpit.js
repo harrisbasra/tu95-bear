@@ -8,7 +8,7 @@
 const CK={built:null,group:null,displays:[],levers:{},mcp:null,t:0,next:0,look:{yaw:0,pitch:0},raycaster:null};
 const QUALITY={low:{px:256,hz:5,shadows:false,dpr:1},medium:{px:384,hz:10,shadows:true,dpr:1.5},high:{px:512,hz:18,shadows:true,dpr:2}};
 function qual(){return QUALITY[progress.quality]||QUALITY.high;}
-function ckColors(sp){if(sp.cockpitType==='airbus')return{panel:'#6f7f8e',dark:'#3c4650',trim:'#55626e'};if(sp.cockpitType==='boeing')return{panel:'#5b656d',dark:'#30363b',trim:'#474f56'};
+function ckColors(sp){if(sp.cockpitType==='airbus')return{panel:'#6f7f8e',dark:'#3c4650',trim:'#55626e'};if(sp.cockpitType==='boeing')return{panel:'#5b656d',dark:'#30363b',trim:'#474f56'};if(sp.cat==='bizjet')return{panel:'#4a4f55',dark:'#26292d',trim:'#6b5a4a'};
   if(sp.id==='tu95'||sp.id==='tu160')return{panel:'#3f8a86',dark:'#24403f',trim:'#2f6763'};return{panel:'#33383b',dark:'#202326',trim:'#2a2e31'};}
 function ckDisplay(w,h,draw,parent,pos,tilt,fixed){const px=qual().px,cw=Math.round(px*(w/h>1?w/h:1)),ch=Math.round(px*(h/w>1?h/w:1));
   const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;tx.anisotropy=4;
@@ -16,10 +16,11 @@ function ckDisplay(w,h,draw,parent,pos,tilt,fixed){const px=qual().px,cw=Math.ro
   const d={cv,c:cv.getContext('2d'),tx,draw,mesh:m,fixed};CK.displays.push(d);return d;}
 function buildCockpit(sp){
   CK.displays=[];CK.levers={};CK.mcp=null;
-  const col=ckColors(sp),glass=sp.cat==='airliner';const top=new THREE.Group(),grp=new THREE.Group();grp.position.y=-0.08;top.add(grp);
+  const col=ckColors(sp),glass=!!sp.glass;const top=new THREE.Group(),grp=new THREE.Group();grp.position.y=-0.08;top.add(grp);
   const M=c=>new THREE.MeshLambertMaterial({color:c}),pm=M(col.panel),dm=M(col.dark),tm=M(col.trim),blk=M('#16191c'),metal=new THREE.MeshStandardMaterial({color:'#9aa0a4',metalness:0.8,roughness:0.35});
   const bx=(w,h,d,m,x,y,z,rz,up)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(d,h,w),m);b.position.set(x,y,z);if(rz)b.rotation.z=rz;(up?top:grp).add(b);return b;};
-  const wide=sp.cat==='airliner'&&sp.geo.D>5;const half=wide?1.15:1.0;
+  // cockpit half-width: wide-bodies are roomier, business jets narrower
+  const wide=glass&&sp.geo.D>5;const half=wide?1.15:glass&&sp.geo.D<2?0.78:glass&&sp.geo.D<3?0.92:1.0;
   // main panel, tilted back, with the glare shield above it
   const tilt=0.26;bx(half*2,0.5,0.06,pm,0.83,-0.36,0,-tilt);
   bx(half*2,0.07,0.24,dm,0.74,-0.09,0);bx(half*2,0.085,0.03,dm,0.625,-0.115,0);
@@ -41,9 +42,9 @@ function buildCockpit(sp){
   const gear=new THREE.Group();gear.position.set(0.74,-0.43,glass?0.2:-0.02);grp.add(gear);{const l=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.1,0.02),metal);l.position.y=0.05;gear.add(l);const k=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.035,14),M('#e8e6dc'));k.rotation.x=Math.PI/2;k.position.y=0.1;gear.add(k);}
   // control column and yoke, or sidesticks
   const yokes=[],sticks=[];
-  if(sp.cockpitType==='airbus'){for(const s of [-1,1]){const piv=new THREE.Group();piv.position.set(0.18,-0.48,s*(half*0.95));grp.add(piv);bx(0.12,0.08,0.3,dm,0.2,-0.53,s*(half*0.95));
+  if(sp.cockpitType==='airbus'||sp.cockpitType==='sidestick'){for(const s of [-1,1]){const piv=new THREE.Group();piv.position.set(0.18,-0.48,s*(half*0.95));grp.add(piv);bx(0.12,0.08,0.3,dm,0.2,-0.53,s*(half*0.95));
       const st=new THREE.Mesh(new THREE.CylinderGeometry(0.014,0.02,0.16,10),blk);st.position.y=0.08;piv.add(st);const gr=new THREE.Mesh(new THREE.CylinderGeometry(0.022,0.02,0.09,12),M('#2a2c2e'));gr.position.y=0.18;gr.rotation.z=-0.2;piv.add(gr);sticks.push(piv);}}
-  else{for(const s of [-1,1]){const piv=new THREE.Group();piv.position.set(0.52,-1.02,s*0.53);grp.add(piv);const colm=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.5,0.06),dm);colm.position.y=0.25;piv.add(colm);
+  else{for(const s of [-1,1]){const piv=new THREE.Group();piv.position.set(0.52,-1.02,s*(half<1?0.45:0.53));grp.add(piv);const colm=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.5,0.06),dm);colm.position.y=0.25;piv.add(colm);
       const wheel=new THREE.Group();wheel.position.set(-0.03,0.52,0);piv.add(wheel);const hub=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.06,0.12),blk);wheel.add(hub);
       const bar=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.035,0.34),blk);bar.position.y=0.02;wheel.add(bar);for(const h of [-1,1]){const horn=new THREE.Mesh(new THREE.BoxGeometry(0.035,0.12,0.035),blk);horn.position.set(0,0.07,h*0.16);horn.rotation.x=h*0.25;wheel.add(horn);}
       yokes.push({piv,wheel});}}
@@ -58,9 +59,9 @@ function buildCockpit(sp){
   for(const d of CK.displays)d.draw(d.c,d.cv.width,d.cv.height,null,d);for(const d of CK.displays)d.tx.needsUpdate=true;
   return top;}
 // the captain's eye, kept inside the fuselage crown at that station
-function cockpitEye(sp){if(sp.eye)return sp.eye;let y=sp.cockpit[1]+(sp.cat==='airliner'?0:0.3);
+function cockpitEye(sp){if(sp.eye)return sp.eye;let y=sp.cockpit[1]+(sp.glass?0:0.3);
   if(sp.model){const S=sp.model.fus.slice().sort((a,b)=>b[0]-a[0]),x=sp.cockpit[0];for(let i=0;i<S.length-1;i++)if(x<=S[i][0]&&x>=S[i+1][0]){const t=(S[i][0]-x)/(S[i][0]-S[i+1][0]);y=Math.min(y,lerp(S[i][1],S[i+1][1],t)-0.3);}}
-  return sp.eye=[sp.cockpit[0],y,sp.cat==='airliner'?-0.53:-0.45];}
+  return sp.eye=[sp.cockpit[0],y,sp.glass?-0.53*(sp.geo.D<3?0.85:1):-0.45];}
 function attachCockpit(g){const sp=g.plane.spec;if(CK.built===g.A){CK.group.visible=true;return;}
   const grp=buildCockpit(sp);const e=cockpitEye(sp);grp.position.set(e[0],e[1],0);g.A.g.add(grp);CK.group=grp;CK.built=g.A;
   for(const d of CK.displays)if(!d.fixed){d.draw(d.c,d.cv.width,d.cv.height,g,d);d.tx.needsUpdate=true;}}

@@ -142,7 +142,8 @@ a{color:var(--accent)}
 .log .sm{display:block;font-size:13.5px;color:var(--muted);margin-top:2px;line-height:1.3}
 .log .st{font-size:16px;letter-spacing:2px;color:var(--warn);white-space:nowrap;text-shadow:0 0 10px rgba(255,192,77,.6)}.log .st .off{color:rgba(143,163,194,.25);text-shadow:none}
 /* hangar */
-.cats{display:flex;gap:6px;margin:0 0 10px;padding:3px;border-radius:999px;background:rgba(0,0,0,.2);border:1px solid var(--line);width:max-content;max-width:100%}
+.cats{display:flex;gap:6px;margin:0 0 10px;padding:3px;border-radius:999px;background:rgba(0,0,0,.2);border:1px solid var(--line);width:max-content;max-width:100%;flex-wrap:wrap}
+@media (max-width:560px){.cats button{padding:6px 10px!important;font-size:13px!important}}
 .cats button{border:0;background:none;border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px;color:var(--muted);transition:color .2s,background .25s}
 .cats button[aria-selected="true"]{color:#04121a;background:linear-gradient(135deg,var(--accent),#a5f8ff)}
 .planes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -325,7 +326,7 @@ a{color:var(--accent)}
         <div class="tab-body">
           <section data-pane="missions"><div class="sec-h">Lahore missions</div><ol class="log" id="log"></ol></section>
           <section data-pane="hangar" hidden>
-            <div class="cats" role="tablist" aria-label="Aircraft categories"><button role="tab" data-cat="military">Bombers and transports</button><button role="tab" data-cat="airliner">Airliners</button></div>
+            <div class="cats" role="tablist" aria-label="Aircraft categories"><button role="tab" data-cat="military">Bombers and transports</button><button role="tab" data-cat="airliner">Airliners</button><button role="tab" data-cat="bizjet">Private jets</button><button role="tab" data-cat="heli">Helicopters</button></div>
             <div class="planes" id="planes" role="radiogroup" aria-label="Aircraft"></div>
             <p class="pinfo" id="pinfo"></p>
             <div class="specs" id="specs"></div>
@@ -916,11 +917,14 @@ const AIRLINERS=[
    gear:{nose:2,noseR:0.6,mains:[{x:0.2,z:7.17,bogie:'2x2',r:0.7},{x:-3.6,z:3.05,bogie:'3x2',r:0.7}]},
    doors:[0.08,0.26,0.47,0.7,0.88],ftf:3,cockpitEye:[4.0,7.1],upperDeck:1}}
 ];
-for(const a of AIRLINERS){for(const k in AL_COMMON)if(a[k]===undefined)a[k]=AL_COMMON[k];a.cruise.mach=a.cruise.mach||Math.round((a.mmo-0.04)*100)/100;
+for(const a of AIRLINERS)addAirliner(a,AL_COMMON);
+// Fills in the derived values for a type built by buildAirliner (airliners here, business jets in c_bizjets.js) and adds it to the hangar.
+function addAirliner(a,common){for(const k in common)if(a[k]===undefined)a[k]=common[k];a.cruise.mach=a.cruise.mach||Math.round((a.mmo-0.04)*100)/100;
   const G=a.geo;a.cockpit=[G.nose-G.cockpitEye[0],G.cockpitEye[1]-a.gearH];{const st=airlinerStations(a);const ex=a.cockpit[0];let tp=9;for(let i=0;i<st.length-1;i++){if(st[i][0]>=ex&&st[i+1][0]<=ex){tp=lerp(st[i][1],st[i+1][1],(st[i][0]-ex)/(st[i][0]-st[i+1][0]));}}a.cockpit[1]=Math.min(a.cockpit[1],tp-0.4);}a.vne=a.vmo*KT;a.flapMax=a.flaps[1].vfe;
   a.sweep=a.geo.wing.LE-3;
   // lengthen the upswept tail cone until the body clears the ground at the published tail-strike attitude
-  for(let i=0;i<60&&tailClearance(a)<a.tailStrike-0.2;i++)G.tailL+=0.25;
+  // where no tail-strike angle is published (business jets), the angle comes from the drawn body instead
+  if(a.tailStrike)for(let i=0;i<60&&tailClearance(a)<a.tailStrike-0.2;i++)G.tailL+=0.25;else a.tailStrike=Math.floor(tailClearance(a)*10)/10;
   a.tailPts=[[G.nose-a.len+G.tailL*0.45,-G.H*0.18]];AIRCRAFT.push(a);}
 function tailClearance(a){let m=90;for(const s of airlinerStations(a)){if(s[0]<a.mainX-1)m=Math.min(m,Math.atan2(s[2]+a.gearH,a.mainX-s[0])*R2D);}return m;}
 
@@ -938,23 +942,31 @@ function fuselageTex(sp,rough,W){
   const t=tex(W,Hh,(c)=>{
     const U=x=>(G.nose-x)/L*W, u=d=>d/L*W; // metres from the nose to pixels
     const circ=Math.PI*(G.D+G.H)/2,vpx=m=>m/circ*Hh;
-    c.fillStyle=K('#f5f6f7',95);c.fillRect(0,0,W,Hh);
+    const LV=sp.livery;c.fillStyle=K(LV?LV.base:'#f5f6f7',95);c.fillRect(0,0,W,Hh);
+    if(LV){
+      // a business jet's own scheme: a coloured sweep under the windows that rises toward the tail, edged with pinstripes
+      const N=96,e=t=>(lerp(LV.e0,LV.e1,smooth(t/0.8))+smooth((t-0.8)/0.2)*LV.e2)*smooth((t-LV.from)/0.14),T=i=>lerp(LV.from,1,i/N);
+      c.fillStyle=K(LV.sweep,LV.gloss?60:85);c.beginPath();for(let i=0;i<=N;i++)c.lineTo(T(i)*W,(0.5-e(T(i)))*Hh);for(let i=N;i>=0;i--)c.lineTo(T(i)*W,(0.5+e(T(i)))*Hh);c.closePath();c.fill();
+      for(const ln of LV.lines)for(const d of [-1,1]){c.strokeStyle=K(ln.col,70);c.lineWidth=vpx(ln.w);c.beginPath();
+        for(let i=0;i<=N;i++){const t=T(i),ee=e(t);if(ee<0.01)continue;c.lineTo(t*W,(0.5+d*(ee+vpx(ln.gap)/Hh*smooth((t-LV.from)/0.14)))*Hh);}c.stroke();}}
+    else{
     // belly in light grey, below an amber cheatline and a teal pinstripe (invented house colours)
     const bellyTop=0.36,bellyBot=0.64;c.fillStyle=K('#c8ccd1',110);c.fillRect(0,bellyTop*Hh,W,(bellyBot-bellyTop)*Hh);
     for(const side of [0.25,0.75]){const d=side<0.5?1:-1;const yv=(side+d*0.075)*Hh;
-      c.fillStyle=K('#ff7a2e',85);c.fillRect(u(G.noseL*0.6),yv-vpx(0.12),W,vpx(0.24));c.fillStyle=K('#14a7c7',85);c.fillRect(u(G.noseL*0.6),yv+d*vpx(0.22)-vpx(0.045),W,vpx(0.09));}
+      c.fillStyle=K('#ff7a2e',85);c.fillRect(u(G.noseL*0.6),yv-vpx(0.12),W,vpx(0.24));c.fillStyle=K('#14a7c7',85);c.fillRect(u(G.noseL*0.6),yv+d*vpx(0.22)-vpx(0.045),W,vpx(0.09));}}
     // windows: one row on each side per deck, each with a thin frame
-    const pitch=0.53*(G.windowScale||1)>0.6?0.6:0.53,ww=0.24*(G.windowScale||1),wh=0.34*(G.windowScale||1);
-    const rows=[{v:0.03,from:G.noseL*1.05,to:L-G.tailL*0.8}];
+    // business jets list their cabin windows (G.win: count, size and where the cabin starts and ends, in metres from the nose)
+    const WN=G.win,pitch=WN?(WN.to-WN.from)/(WN.n-1):0.53*(G.windowScale||1)>0.6?0.6:0.53,ww=WN?WN.w:0.24*(G.windowScale||1),wh=WN?WN.h:0.34*(G.windowScale||1);
+    const rows=[WN?{v:WN.v||0.03,from:WN.from,to:WN.to+0.01}:{v:0.03,from:G.noseL*1.05,to:L-G.tailL*0.8}];
     if(G.upperDeck){rows.push({v:-0.11,from:G.noseL*1.0,to:G.upperDeck>=1?L-G.tailL*0.95:L*G.upperDeck});}
     for(const side of [0.25,0.75])for(const r of rows){const vy=(side+(side<0.5?-r.v:r.v))*Hh;
-      for(let x=r.from;x<r.to;x+=pitch){let skip=false;for(const d of (G.doors||[]).concat(G.exits||[]))if(Math.abs(x-d*L)<1.0)skip=true;if(skip)continue;
+      for(let x=r.from;x<r.to;x+=pitch){let skip=false;if(!WN)for(const d of (G.doors||[]).concat(G.exits||[]))if(Math.abs(x-d*L)<1.0)skip=true;if(skip)continue;
         const px=u(x),rw=u(ww)/2,rh=vpx(wh)/2;c.fillStyle=K('#8e979e',90);c.beginPath();c.ellipse(px,vy,rw*1.28,rh*1.2,0,0,Math.PI*2);c.fill();
         const gr=rough?null:c.createLinearGradient(px,vy-rh,px,vy+rh);if(gr){gr.addColorStop(0,'#3b4c5c');gr.addColorStop(0.5,'#141c24');gr.addColorStop(1,'#26323d');}
         c.fillStyle=rough?K('',18):gr;c.beginPath();c.ellipse(px,vy,rw,rh,0,0,Math.PI*2);c.fill();}}
     // doors: outlines with a small window
     c.lineWidth=2*k;
-    for(const side of [0.25,0.75])for(const d of (G.doors||[]).concat(G.exits||[])){const exit=(G.exits||[]).includes(d);const dw=exit?0.55:1.05,dh=exit?1.0:1.9;
+    for(const side of G.doorLeft?[0.75]:[0.25,0.75])for(const d of (G.doors||[]).concat(G.exits||[])){const exit=(G.exits||[]).includes(d);const dw=exit?0.55:1.05,dh=exit?1.0:1.9;
       const px=u(d*L),vy=(side+(side<0.5?-0.01:0.01))*Hh;c.strokeStyle=K('rgba(60,64,66,.8)',140);c.beginPath();c.roundRect?c.roundRect(px-u(dw)/2,vy-vpx(dh)/2,u(dw),vpx(dh),4*k):c.rect(px-u(dw)/2,vy-vpx(dh)/2,u(dw),vpx(dh));c.stroke();
       c.fillStyle=K('#1a232b',18);c.beginPath();c.ellipse(px,vy-vpx(dh*0.18),u(0.12),vpx(0.16),0,0,Math.PI*2);c.fill();
       if(G.upperDeck&&!exit&&(G.upperDeck>=1||d<G.upperDeck)){const vy2=(side+(side<0.5?0.12:-0.12))*Hh;c.strokeRect(px-u(dw)/2,vy2-vpx(dh)/2,u(dw),vpx(dh));}}
@@ -963,12 +975,17 @@ function fuselageTex(sp,rough,W){
     for(const side of [0.25,0.75]){c.fillStyle=K('#141b22',12);
       const vTop=0.085,vBot=0.205;const pts=[[cx0,vTop],[cx1-u(0.2),vTop+0.012],[cx1,vBot-0.02],[cx0+u(0.6),vBot]];
       c.beginPath();for(const [x,v] of pts)c.lineTo(x,(side<0.5?v:1-v)*Hh);c.closePath();c.fill();
-      c.strokeStyle=K('#f5f6f7',95);c.lineWidth=3*k;for(let kk=1;kk<3;kk++){const xx=lerp(cx0,cx1,kk/3);c.beginPath();c.moveTo(xx,(side<0.5?vTop:1-vTop)*Hh);c.lineTo(xx+u(0.15),(side<0.5?vBot:1-vBot)*Hh);c.stroke();}}
+      c.strokeStyle=K(LV?LV.base:'#f5f6f7',95);c.lineWidth=3*k;for(let kk=1;kk<3;kk++){const xx=lerp(cx0,cx1,kk/3);c.beginPath();c.moveTo(xx,(side<0.5?vTop:1-vTop)*Hh);c.lineTo(xx+u(0.15),(side<0.5?vBot:1-vBot)*Hh);c.stroke();}}
     // radome seam and panel lines
     c.strokeStyle=K('rgba(80,84,86,.5)',120);c.lineWidth=1.5*k;c.beginPath();c.moveTo(u(1.2),0);c.lineTo(u(1.2),Hh);c.stroke();
     c.strokeStyle=K('rgba(0,0,0,.07)',105);c.lineWidth=k;for(let x=G.noseL;x<L;x+=2.3){c.beginPath();c.moveTo(u(x),0);c.lineTo(u(x),Hh);c.stroke();}
   });if(rough)t.encoding=THREE.LinearEncoding;t.anisotropy=maxAniso;return t;}
-let TAIL_TEX=null;function tailTex(){return TAIL_TEX||(TAIL_TEX=tex(512,512,(c,w,h)=>{const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#16294a');g.addColorStop(1,'#0a1428');c.fillStyle=g;c.fillRect(0,0,w,h);c.save();c.translate(w/2,h/2);c.rotate(-0.5);c.fillStyle='#ff7a2e';c.fillRect(-w,-h*0.07,w*2,h*0.14);c.fillStyle='#14a7c7';c.fillRect(-w,h*0.11,w*2,h*0.045);c.restore();}));}
+// the fin: the house colours, or a business jet's own scheme (LV.tail: gradient, then diagonal stripes [colour, offset, width])
+const TAIL_TEX={};
+function tailTex(sp){const LV=sp&&sp.livery,key=LV?sp.id:'house';if(TAIL_TEX[key])return TAIL_TEX[key];
+  const T=LV?LV.tail:{grad:['#16294a','#0a1428'],stripes:[['#ff7a2e',-0.07,0.14],['#14a7c7',0.11,0.045]]};
+  return TAIL_TEX[key]=tex(512,512,(c,w,h)=>{const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,T.grad[0]);g.addColorStop(1,T.grad[1]);c.fillStyle=g;c.fillRect(0,0,w,h);
+    c.save();c.translate(w/2,h/2);c.rotate(-0.5);for(const [col,o,wd] of T.stripes){c.fillStyle=col;c.fillRect(-w,h*o,w*2,h*wd);}c.restore();});}
 
 /* ---- geometry helpers ---- */
 // Fuselage stations from a few published dimensions: nose length, constant section and the upswept tail cone.
@@ -1000,7 +1017,7 @@ function buildAirliner(sp){
   // painted surfaces are satin paint over metal; the windows are glossy (see the roughness map)
   const paint=fuselagePaint(sp);
   const bodyM=stdMat('#ffffff',{map:paint.map,roughnessMap:paint.rough,metalness:0.12,roughness:1,envMapIntensity:0.9}),wingM=stdMat('#d6dade',{metalness:0.35,roughness:0.38}),greyM=stdMat('#b2b8bd',{metalness:0.5,roughness:0.36});
-  const whiteM=stdMat('#f3f4f5',{metalness:0.15,roughness:0.32}),tailM=stdMat('#ffffff',{map:tailTex(),metalness:0.15,roughness:0.35}),darkM=S.dark,metalM=stdMat('#9ea3a6',{metalness:0.85,roughness:0.3});
+  const whiteM=stdMat('#f3f4f5',{metalness:0.15,roughness:0.32}),tailM=stdMat('#ffffff',{map:tailTex(sp),metalness:0.15,roughness:0.35}),darkM=S.dark,metalM=stdMat('#9ea3a6',{metalness:0.85,roughness:0.3});
   const g=new THREE.Group();const parts={props:[],flaps:[],gear:[],swing:[],ab:[],lights:{},discs:[],blades:[],spoilers:[],rev:[]};
   const add=(geo,m,parent)=>{const me=new THREE.Mesh(geo,m);me.castShadow=true;(parent||g).add(me);return me;};
   const st=airlinerStations(sp);add(fuselageGeoUV(st,sp.len,G.nose),bodyM);
@@ -1040,7 +1057,7 @@ function buildAirliner(sp){
     const nf=G.ftf||3;for(let i=0;i<nf;i++){const z=lerp(W.r0+1.5,W.r0+(W.b-W.r0)*0.7,i/(nf-1));const c=chordAt(z);
       const ft=new THREE.Mesh(new THREE.SphereGeometry(1,10,6),greyM);ft.scale.set(c*0.38,c*0.07+0.12,c*0.05+0.12);ft.position.set(LEx(z)-c*0.92,Wy(z)-c*0.05-0.1,z*s);ft.castShadow=true;g.add(ft);}
     // engines on pylons
-    for(const e of G.eng){const z=e.z,lx=LEx(z),wy=Wy(z),front=lx+e.fwd,cx=front-e.len/2,cy=wy-e.d/2-e.drop;
+    for(const e of G.eng){if(e.aft)continue;const z=e.z,lx=LEx(z),wy=Wy(z),front=lx+e.fwd,cx=front-e.len/2,cy=wy-e.d/2-e.drop;
       const nac=add(nacelleGeo(e.len,e.d,e.flat),whiteM);nac.position.set(cx,cy,z*s);
       const fan=new THREE.Mesh(new THREE.CircleGeometry(e.d*0.42,24),darkM);fan.rotation.y=Math.PI/2;fan.position.set(front-0.25,cy,z*s);g.add(fan);
       const spin=new THREE.Mesh(new THREE.ConeGeometry(e.d*0.11,e.d*0.28,16),metalM);spin.rotation.z=-Math.PI/2;spin.position.set(front-0.12,cy,z*s);g.add(spin);
@@ -1048,21 +1065,36 @@ function buildAirliner(sp){
       add(panelFin([[cx+e.len*0.22,cy+e.d*0.45,e.len*0.75],[lx-0.3,wy-0.05,chordAt(z)*0.75]],0.05).translate(0,0,z*s),greyM);
       parts.exhaust=(parts.exhaust||[]).concat([[cx-e.len/2,cy,z*s]]);}
   }
+  // engines on the rear fuselage (business jets): nacelles on short stub pylons, and a third engine in the tail
+  // fed by an S-duct intake on the Falcon (e.centre)
+  for(const e of G.eng){if(!e.aft)continue;for(const s of e.centre?[0]:[1,-1]){const cx=e.x,cy=e.y,cz=e.z*s,front=cx+e.len/2;
+      const nac=add(nacelleGeo(e.len,e.d,e.flat),whiteM);nac.position.set(cx,cy,cz);
+      const fan=new THREE.Mesh(new THREE.CircleGeometry(e.d*0.42,24),darkM);fan.rotation.y=Math.PI/2;fan.position.set(front-0.12,cy,cz);g.add(fan);
+      const spin=new THREE.Mesh(new THREE.ConeGeometry(e.d*0.11,e.d*0.26,16),metalM);spin.rotation.z=-Math.PI/2;spin.position.set(front-0.06,cy,cz);g.add(spin);
+      const plug=new THREE.Mesh(new THREE.ConeGeometry(e.d*0.15,e.len*0.2,14),metalM);plug.rotation.z=Math.PI/2;plug.position.set(cx-e.len/2-e.len*0.08,cy,cz);g.add(plug);
+      if(e.centre){// the intake fairing ahead of the fin root
+        const duct=new THREE.Mesh(new THREE.SphereGeometry(1,20,10),whiteM);duct.scale.set(e.len*0.55,e.d*0.45,e.d*0.5);duct.position.set(cx+e.len*0.15,cy-e.d*0.35,0);duct.castShadow=true;g.add(duct);}
+      else{const zb=Math.max(0.2,(Math.abs(e.z)-e.d*0.5)*0.55);add(panelGeo([[cx+e.len*0.22,cy,zb*s,e.len*0.62,0.12],[cx+e.len*0.12,cy,(Math.abs(e.z)-e.d*0.38)*s,e.len*0.5,0.1]]),whiteM);}
+      parts.exhaust=(parts.exhaust||[]).concat([[cx-e.len/2,cy,cz]]);}}
   // wing-to-body fairing
   const bf=new THREE.Mesh(new THREE.SphereGeometry(1,24,12),bodyM.clone());bf.material.map=null;bf.material.color.set('#e6e6e2');bf.scale.set(W.cr*0.95,RH*0.5,R*0.95);bf.position.set(LEx(0)-W.cr*0.48,-RH*0.62,0);bf.castShadow=true;g.add(bf);
   // fin and tailplane
   const F=G.fin,ftop=st.find(s=>s[0]<x1+G.tailL*0.85)||st[st.length-3];
   const finX=x1+F.cr*0.95+0.6,finY=RH*0.72;
   add(planarUV(panelFin([[finX,finY-0.6,F.cr*1.05],[finX-F.h*Math.tan(F.sweep*D2R),finY+F.h,F.ct]],0.11)),tailM);
-  const T=G.stab;for(const s of [1,-1]){const rx=x1+T.cr+1.2;add(panelGeo([[rx,T.y-RH*0.5+RH*0.2,0.3*s,T.cr,0.1],[rx-T.b*Math.tan(T.sweep*D2R),T.y-RH*0.3+T.b*Math.sin(T.dih*D2R),T.b*s,T.ct,0.09]]),wingM);}
+  // the tailplane on the body, or part-way up the fin (T.onFin: 1 is a T-tail at the top, as on most business jets)
+  const T=G.stab;for(const s of [1,-1]){if(T.onFin){const f=T.onFin,fx=finX-f*F.h*Math.tan(F.sweep*D2R),fc=lerp(F.cr*1.05,F.ct,f),fy=finY-0.6+f*(F.h+0.6)+(f>=1?0.05:0);
+      const rx=fx-Math.max(0,fc-T.cr)*0.35;add(panelGeo([[rx,fy,0,T.cr,0.1],[rx-T.b*Math.tan(T.sweep*D2R),fy+T.b*Math.sin(T.dih*D2R),T.b*s,T.ct,0.09]]),wingM);continue;}
+    const rx=x1+T.cr+1.2;add(panelGeo([[rx,T.y-RH*0.5+RH*0.2,0.3*s,T.cr,0.1],[rx-T.b*Math.tan(T.sweep*D2R),T.y-RH*0.3+T.b*Math.sin(T.dih*D2R),T.b*s,T.ct,0.09]]),wingM);}
   // landing gear
   const gearAll=new THREE.Group();g.add(gearAll);const gh=sp.gearH;
   const bogie=(x,z,lay,r,topY)=>{const leg=new THREE.Group();leg.position.set(x,0,z);gearAll.add(leg);
     const H=topY+gh-r;const strut=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.17,H,8),S.strut);strut.position.y=(topY-gh+r)/2+0.2;leg.add(strut);
-    const axles=lay==='2'?[0]:lay==='2x2'?[-0.75,0.75]:[-1.45,0,1.45],side=lay==='2'?[-0.42,0.42]:[-0.7,0.7];
+    // '1' a single wheel, '2' twin wheels, '2x2' and '3x2' bogies; small wheels sit closer together
+    const ww=r<0.5?r*0.62:0.4,axles=lay==='1'||lay==='2'?[0]:lay==='2x2'?[-0.75,0.75]:[-1.45,0,1.45],side=lay==='1'?[0]:lay==='2'?(r<0.5?[-r*0.72,r*0.72]:[-0.42,0.42]):[-0.7,0.7];
     if(axles.length>1){const beam=new THREE.Mesh(new THREE.BoxGeometry(axles[axles.length-1]-axles[0]+0.5,0.22,0.3),S.strut);beam.position.y=-gh+r;leg.add(beam);}
-    for(const ax of axles)for(const sz of side){const wh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,0.4,18),S.tire);wh.rotation.x=Math.PI/2;wh.position.set(ax,-gh+r,sz);wh.castShadow=true;leg.add(wh);
-      const hub=new THREE.Mesh(new THREE.CylinderGeometry(r*0.5,r*0.5,0.42,12),metalM);hub.rotation.x=Math.PI/2;hub.position.copy(wh.position);leg.add(hub);}
+    for(const ax of axles)for(const sz of side){const wh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,ww,18),S.tire);wh.rotation.x=Math.PI/2;wh.position.set(ax,-gh+r,sz);wh.castShadow=true;leg.add(wh);
+      const hub=new THREE.Mesh(new THREE.CylinderGeometry(r*0.5,r*0.5,ww+0.02,12),metalM);hub.rotation.x=Math.PI/2;hub.position.copy(wh.position);leg.add(hub);}
     parts.gear.push({leg,up:Math.max(0,gh-r-0.8)});};
   for(const m of G.gear.mains)for(const s of [1,-1])bogie(m.x,m.z*s,m.bogie,m.r,-RH*0.55);
   bogie(sp.noseX,0,'2',G.gear.noseR,-RH*0.6);
@@ -1080,7 +1112,7 @@ function buildAirliner(sp){
   const gearPts=[];for(const m of G.gear.mains)for(const s of [1,-1])gearPts.push([m.x,-gh,m.z*s,'main']);gearPts.push([sp.noseX,-gh,0,'nose']);
   const body=[];for(const s of st){if(s[0]<sp.mainX-2)body.push([s[0],s[2],0,'tail']);else body.push([s[0],s[2],0,'belly']);}
   for(const s of [1,-1])body.push([LEx(tipZ)-chordAt(tipZ)*0.5,Wy(tipZ),tipZ*s,'wing']);
-  for(const e of G.eng)for(const s of [1,-1])body.push([LEx(e.z)+e.fwd-e.len/2,Wy(e.z)-e.d-e.drop,e.z*s,'pod']);
+  for(const e of G.eng)if(!e.aft)for(const s of [1,-1])body.push([LEx(e.z)+e.fwd-e.len/2,Wy(e.z)-e.d-e.drop,e.z*s,'pod']);
   return{g,parts,pts:{gear:gearPts,body}};
 }
 // a vertical panel (the fin), sections [x of leading edge, y, chord]
@@ -1089,6 +1121,82 @@ function panelFin(secs,t){return foilGeo(secs.map(([x,y,c])=>({le:[x,y,0],c,th:c
 function planarUV(geo){geo.computeBoundingBox();const b=geo.boundingBox,p=geo.attributes.position,uv=[];
   for(let i=0;i<p.count;i++)uv.push((p.getX(i)-b.min.x)/((b.max.x-b.min.x)||1),(p.getY(i)-b.min.y)/((b.max.y-b.min.y)||1));
   geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));return geo;}
+
+/* ---------- business jets ---------- */
+// Four long-range and light business jets, built with the airliner builder (aft-mounted engines and T-tails).
+// Weights, fuel, wing areas, spans, lengths, thrust, VMO and MMO are from the UK CAA and EASA type certificate data
+// sheets (Gulfstream GVI, Bombardier BD-700-2A12, Dassault Falcon 7X/8X, Embraer EMB-505) and the makers' published
+// specifications; basic operating weights from the makers or Aviation Week. Where the reference landing speed, flap
+// detents or flap limit speeds are not published they are estimates from type training material, as noted below.
+// Body shapes, window counts and positions, nacelle and tail positions are approximate, from published three-views.
+// cruise.ld and sfcK set the fuel burn so the range on full tanks is about the published range plus reserves.
+// Each wears its own invented paint scheme: no operator liveries and no manufacturer logos.
+const BJ_COMMON={cat:'bizjet',prop:false,engType:'turbofan',cockpitType:'bizjet',cd0:0.018,cl0:0.2,clmax:1.3,inc:0.035,spoilers:true,rev:0.3,gearT:7,flapRate:0.12,spool:0.4,oswald:0.8,brakeMu:0.42,gearCd:0.02};
+const BJ_FLAPS=(list)=>[{n:'Up',pos:0}].concat(list.map(([n,pos,vfe])=>({n:String(n),pos,vfe:vfe*KT})));
+const BIZJETS=[
+ {id:'g650',name:'G650ER',family:'Gulfstream G650',nick:'Extended Range',role:'Ultra-long-range business jet',maker:'gulfstream',
+  feel:'Fast, smooth and very long-legged. Light on the controls for its size, with a high approach speed: plan the descent early.',
+  // Vref: about 120 kt at 29.7 t from a pilot report, scaled to the maximum landing weight (estimate). Flaps and VFE from G450 training notes (estimate).
+  cruise:{alt:12500,ld:16,mach:0.85},oew:24494,mtow:46991,mlw:37874,fuelCap:21863,payload:2948,pax:13,S:119.2,span:30.36,len:30.41,T:2*75200,engines:2,
+  vrefKt:135,vmo:340,mmo:0.925,mdd:0.9,pitch:0.22,roll:0.6,rotRate:0.06,
+  flaps:BJ_FLAPS([[10,0.3,250],[20,0.55,220],[39,1,180]]),toFlap:1,ldgFlap:3,
+  gearH:2.1,mainX:-0.8,noseX:12.1,
+  geo:{nose:15.0,D:2.6,H:2.72,noseL:4.2,tailL:12.5,cyNose:-0.2,
+   wing:{y:-0.9,LE:36,dih:3,b:15.18,r0:1.3,cr:6.6,zk:0.35,ck:3.9,ct:1.4,t:0.11,tip:'winglet',tipH:1.6},
+   eng:[{aft:true,x:-9.3,y:0.55,z:2.35,len:5.0,d:1.55}],
+   fin:{cr:5.2,ct:2.6,h:4.6,sweep:45},stab:{b:5.3,cr:2.6,ct:1.2,sweep:33,dih:-2,onFin:1},
+   gear:{nose:2,noseR:0.3,mains:[{x:-0.8,z:2.08,bogie:'2',r:0.48}]},
+   doors:[0.1],doorLeft:true,win:{n:8,w:0.66,h:0.5,from:5.0,to:14.0},ftf:2,cockpitEye:[2.4,2.65]},
+  livery:{base:'#f4f5f6',sweep:'#16233f',gloss:true,e0:0.1,e1:0.21,e2:0.07,from:0.02,lines:[{gap:0.1,w:0.06,col:'#c8a45d'}],
+   tail:{grad:['#1c2c4f','#0d162b'],stripes:[['#c8a45d',0.12,0.03]]}}},
+ {id:'gl7t',name:'Global 7500',family:'Bombardier Global',nick:'Global',role:'Ultra-long-range business jet',maker:'bombardier',
+  feel:'The longest-range of the four, and very stable. Its slatted wing lets it approach slower than you’d expect for the size.',
+  // VMO is not published (estimate, as on the Global 6000). Vref and flap speeds are estimates from Global Express-family values.
+  cruise:{alt:13100,ld:16.5,mach:0.85},oew:27987,mtow:52095,mlw:39735,fuelCap:23519,payload:2631,pax:14,S:116.5,span:31.7,len:33.8,T:2*84160,engines:2,
+  vrefKt:130,vmo:340,mmo:0.925,mdd:0.9,pitch:0.21,roll:0.55,rotRate:0.058,
+  flaps:BJ_FLAPS([[6,0.2,210],[16,0.5,210],[30,1,185]]),toFlap:2,ldgFlap:3,
+  gearH:2.15,mainX:-0.8,noseX:13.7,
+  geo:{nose:16.7,D:2.69,H:2.8,noseL:4.4,tailL:13.5,cyNose:-0.2,
+   wing:{y:-0.95,LE:37,dih:3,b:15.0,r0:1.35,cr:6.4,zk:0.33,ck:3.9,ct:1.3,t:0.11,tip:'winglet',tipH:2.0},
+   eng:[{aft:true,x:-10.8,y:0.6,z:2.45,len:5.6,d:1.65}],
+   fin:{cr:5.6,ct:2.8,h:4.9,sweep:42},stab:{b:5.4,cr:2.7,ct:1.2,sweep:32,dih:-2,onFin:1},
+   gear:{nose:2,noseR:0.3,mains:[{x:-0.8,z:2.1,bogie:'2',r:0.5}]},
+   doors:[0.09],doorLeft:true,win:{n:12,w:0.42,h:0.5,from:5.6,to:19.6},ftf:2,cockpitEye:[2.5,2.7]},
+  livery:{base:'#f3f3f2',sweep:'#2c3136',gloss:true,e0:0.09,e1:0.2,e2:0.08,from:0.02,lines:[{gap:0.09,w:0.05,col:'#9fb8c8'}],
+   tail:{grad:['#3a4047','#1d2125'],stripes:[['#9fb8c8',0.1,0.035]]}}},
+ {id:'f8x',name:'Falcon 8X',family:'Dassault Falcon',nick:'Trijet',role:'Long-range three-engined business jet',maker:'dassault',cockpitType:'sidestick',
+  feel:'Three engines, a sidestick and fly-by-wire. Nimble and short-field capable, with the slowest approach of the long-range jets.',
+  // Wing area and the speed limits are Falcon 7X figures (estimate for the 8X). Vref: 107 kt at a typical landing weight (Dassault),
+  // scaled to the maximum landing weight (estimate). Only the centre engine has a reverser. Slat/flap speeds from 7X training material (estimate).
+  cruise:{alt:12500,ld:15,mach:0.85},sfcK:1.2,oew:16375,mtow:33112,mlw:28304,fuelCap:15940,payload:2223,pax:12,S:70.7,span:26.29,len:24.46,T:3*29910,engines:3,
+  vrefKt:124,vmo:350,mmo:0.9,mdd:0.87,pitch:0.24,roll:0.65,rotRate:0.06,rev:0.12,
+  flaps:BJ_FLAPS([['SF1',0.25,200],['SF2',0.5,190],['SF3',1,180]]),toFlap:2,ldgFlap:3,
+  gearH:2.0,mainX:-0.6,noseX:10.4,
+  geo:{nose:13.0,D:2.5,H:2.62,noseL:4.0,tailL:8.0,cyNose:-0.2,
+   wing:{y:-0.85,LE:34.5,dih:4,b:12.6,r0:1.25,cr:5.4,zk:0.33,ck:3.0,ct:1.1,t:0.11,tip:'winglet',tipH:1.3},
+   eng:[{aft:true,x:-7.4,y:0.55,z:2.15,len:3.6,d:1.2},{aft:true,centre:true,x:-9.0,y:1.1,z:0,len:3.6,d:1.2}],
+   fin:{cr:4.8,ct:2.2,h:4.9,sweep:48},stab:{b:4.6,cr:2.6,ct:1.1,sweep:35,dih:6,onFin:0.28},
+   gear:{nose:2,noseR:0.28,mains:[{x:-0.6,z:2.6,bogie:'2',r:0.42}]},
+   doors:[0.1],doorLeft:true,win:{n:14,w:0.38,h:0.45,from:4.8,to:15.5},ftf:2,cockpitEye:[2.3,2.55]},
+  livery:{base:'#f4f2ee',sweep:'#5e1a2a',gloss:true,e0:0.1,e1:0.21,e2:0.07,from:0.03,lines:[{gap:0.09,w:0.05,col:'#d4b483'}],
+   tail:{grad:['#6d2033','#3a0d18'],stripes:[['#d4b483',0.12,0.03]]}}},
+ {id:'p300',name:'Phenom 300E',family:'Embraer Phenom',nick:'Light jet',role:'Light business jet',maker:'embraer',
+  feel:'Small, quick and great fun. Light enough to be blown about in a crosswind, and no thrust reversers: use the brakes.',
+  // Basic operating weight is the maximum zero-fuel weight less the published maximum payload. Vref and flap speeds are estimates from training material.
+  cruise:{alt:12500,ld:13,mach:0.76},sfcK:1.67,oew:5274,mtow:8415,mlw:7835,fuelCap:2428,payload:1196,pax:6,S:28.5,span:15.91,len:15.64,T:2*15470,engines:2,
+  vrefKt:112,vmo:320,mmo:0.8,mdd:0.78,pitch:0.26,roll:0.75,rotRate:0.07,rev:0,
+  flaps:BJ_FLAPS([[1,0.25,180],[2,0.5,170],[3,0.75,170],['Full',1,160]]),toFlap:1,ldgFlap:4,
+  gearH:1.35,mainX:-0.6,noseX:5.6,
+  geo:{nose:7.6,D:1.72,H:1.78,noseL:2.8,tailL:5.0,cyNose:-0.15,
+   wing:{y:-0.6,LE:27,dih:5,b:7.2,r0:0.8,cr:2.9,zk:0.3,ck:2.1,ct:1.0,t:0.13,tip:'winglet',tipH:0.9},
+   eng:[{aft:true,x:-4.4,y:0.35,z:1.4,len:2.6,d:0.85}],
+   fin:{cr:3.0,ct:1.4,h:2.6,sweep:40},stab:{b:3.1,cr:1.5,ct:0.75,sweep:30,dih:0,onFin:1},
+   gear:{nose:2,noseR:0.22,mains:[{x:-0.6,z:1.6,bogie:'1',r:0.33}]},
+   doors:[0.12],doorLeft:true,win:{n:6,w:0.5,h:0.42,from:3.4,to:8.6},ftf:2,cockpitEye:[1.9,1.8]},
+  livery:{base:'#f5f6f7',sweep:'#0f5f6b',gloss:true,e0:0.1,e1:0.21,e2:0.07,from:0.03,lines:[{gap:0.06,w:0.035,col:'#e7a33e'}],
+   tail:{grad:['#13707d','#08363d'],stripes:[['#e7a33e',0.1,0.03]]}}}
+];
+for(const a of BIZJETS)addAirliner(a,BJ_COMMON);
 
 
 /* ---------- renderer & world ---------- */
@@ -1528,14 +1636,14 @@ function vspeeds(sp,m){const ld=sp.flaps[sp.ldgFlap].pos,to=sp.flaps[sp.toFlap].
   return{vref:vsl*1.23,vapp:vsl*1.23+5*KT,vr:vst*1.1,v2:vst*1.2,vs:vsl};}
 // Turns published numbers into flight-model coefficients. Run once per aircraft.
 function prepSpec(a){
-  a.cat=a.cat||'military';a.engType=a.engType||(a.prop?'turboprop':'turbofan');
+  a.cat=a.cat||'military';a.glass=a.cat==='airliner'||a.cat==='bizjet';a.engType=a.engType||(a.prop?'turboprop':'turbofan');
   if(!a.flaps)a.flaps=[{n:'Up',pos:0},{n:'Takeoff',pos:0.45,vfe:a.flapMax},{n:'Landing',pos:1,vfe:a.flapMax}];
   if(a.toFlap===undefined)a.toFlap=1;if(a.ldgFlap===undefined)a.ldgFlap=a.flaps.length-1;
   const AR=a.span*a.span/a.S;a.k=a.k||1/(Math.PI*(a.oswald||0.8)*AR);a.cla=a.cla||2*Math.PI*AR/(AR+2+(a.swing?0:2*Math.cos((a.sweep||25)*D2R)))*0.95;
   // CLmax with landing flap, from the published reference speed at maximum landing weight (Vref = 1.23 Vs)
   const vs=a.vrefKt*KT/3.6/1.23;const clL=2*a.mlw*G/(RHO_FIELD*vs*vs*a.S);
   a.flapClmax=(clL-a.clmax)/a.flaps[a.vrefFlap===undefined?a.ldgFlap:a.vrefFlap].pos;
-  a.rotRate=a.rotRate||a.pitch*0.8;a.vmoKmh=a.vmo*KT;a.sinkMax=a.sinkMax||(a.cat==='airliner'?4.6:5.5);
+  a.rotRate=a.rotRate||a.pitch*0.8;a.vmoKmh=a.vmo*KT;a.sinkMax=a.sinkMax||(a.glass?4.6:5.5);
   let lim=0.5;for(const t of a.tailPts){if(t[0]<a.mainX){lim=Math.min(lim,Math.atan2(t[1]+a.gearH,a.mainX-t[0]));}}
   a.tailLim=(a.tailStrike?a.tailStrike*D2R:lim)*0.97;
   // Flap camber (the lift the flaps add at a given attitude), fitted to two attitudes seen on the real aircraft:
@@ -1631,7 +1739,7 @@ function stepPlane(g,dt){
   const fwd=p.rpm*thrustAvail(sp,v,M,r)*(1+(sp.ab||0)*p.ab);
   const thrust=fwd*(1-p.rev)-p.rev*(sp.rev||0)*fwd;
   // fuel burn: thrust-specific fuel consumption for jets, power-specific for turboprops
-  if(running){const sfc=sp.engType==='turboprop'?0:(sp.engType==='lowbypass'?1.6e-5:1.0e-5)*(1+0.6*M);
+  if(running){const sfc=sp.engType==='turboprop'?0:(sp.engType==='lowbypass'?1.6e-5:1.0e-5)*(1+0.6*M)*(sp.sfcK||1);
     p.ff=sp.engType==='turboprop'?6.9e-8*sp.power*Math.max(0.06,p.rpm):sfc*Math.max(fwd,sp.T*0.04)*(1+1.6*p.ab);
     p.fuelKg=Math.max(0,p.fuelKg-p.ff*dt);p.fuel=p.fuelKg/sp.fuelCap;}else p.ff=0;
   const L=q*S*CL,Dg=q*S*CD;
@@ -1833,7 +1941,7 @@ function newGame(mi,mode){
   else if(st.rw)placeOnRunway(p,st.rw,st.at);
   else if(st.air){const e=END(st.air);const agl=st.agl||st.dist*Math.tan(3*D2R)+sp.gearH;
     // start with a manoeuvring flap setting at a comfortable speed for this weight
-    const fi=sp.cat==='airliner'?sp.flaps.findIndex(f=>f.pos>=0.28):0,kmh=Math.max(sp.appKmh+50,stallKmh(sp,mass(p),sp.flaps[fi].pos)*1.4);
+    const fi=sp.glass?sp.flaps.findIndex(f=>f.pos>=0.28):0,kmh=Math.max(sp.appKmh+50,stallKmh(sp,mass(p),sp.flaps[fi].pos)*1.4);
     placeInAir(p,e.T.x-e.dx*st.dist,e.T.z-e.dz*st.dist,agl,e.hdg,kmh,0.35,fi);
     if(st.ap){g.opts.assist=true;p.ap.on=true;p.ap.at=true;apSync(p);p.ap.hdg=Math.round(e.hdg);p.ap.alt=Math.round((agl+ELEV)/FT/100)*100*FT;}}
   else placeInAir(p,st.x,st.z,st.agl,st.hdg,Math.max(st.kmh,stallKmh(sp,mass(p),0)*1.4),0.55);
@@ -1901,7 +2009,7 @@ function updateCamera(g,dt){
   if(g.mode==='attract'){c.orbit+=dt*0.12;const R=sp.len*1.25+16;camera.position.set(p.pos.x+Math.cos(c.orbit)*R,p.pos.y+4+sp.len*0.12,p.pos.z+Math.sin(c.orbit)*R);camera.lookAt(p.pos.x,p.pos.y+1,p.pos.z);camera.fov=50;camera.updateProjectionMatrix();g.A.g.visible=true;return;}
   const mode=p.alive?c.mode:'chase';
   if(mode==='cockpit'){attachCockpit(g);const eye=cockpitEye(sp);localToWorld(p,eye,camera.position);
-    camera.quaternion.copy(p.q).multiply(_q.setFromAxisAngle(AX.y,-Math.PI/2+(c.lookYaw||0)));camera.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(AX.x,(sp.cat==='airliner'?-0.24:-0.2)+(c.lookPitch||0)));
+    camera.quaternion.copy(p.q).multiply(_q.setFromAxisAngle(AX.y,-Math.PI/2+(c.lookYaw||0)));camera.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(AX.x,(sp.glass?-0.24:sp.heli?-0.12:-0.2)+(c.lookPitch||0)));
     camera.fov=progress.fov||62;camera.near=0.05;camera.updateProjectionMatrix();c.init=false;return;}
   detachCockpit();
   camera.near=0.5;camera.updateProjectionMatrix();
@@ -1929,8 +2037,9 @@ function gcPoint(a,brg,d){const φ1=a[0]*D2R,λ1=a[1]*D2R,δ=d/EARTH_R;const φ2
 function isaMSL(h){return isa(h-ELEV);}
 // steady cruise: thrust = weight / (L/D); fuel from thrust-specific (jets) or power-specific (turboprops) consumption
 function cruiseTas(sp,alt){return sp.cruise.mach*isaMSL(alt).a;}
+// sfcK scales the fuel consumption of small engines (business jets), so the range on full tanks matches the published range
 function burnPerKm(sp,m,alt){const v=cruiseTas(sp,alt),M=sp.cruise.mach,T=m*G/sp.cruise.ld;let ff;
-  if(sp.engType==='turboprop')ff=6.9e-8*T*v/0.85;else ff=(sp.engType==='lowbypass'?1.6e-5:1.0e-5)*(1+0.6*M)*T;return ff/v*1000;}
+  if(sp.engType==='turboprop')ff=6.9e-8*T*v/0.85;else ff=(sp.engType==='lowbypass'?1.6e-5:1.0e-5)*(1+0.6*M)*T*(sp.sfcK||1);return ff/v*1000;}
 const ENDS_OF=ap=>ap.rwys.flatMap(r=>r.ends.map((e,i)=>{const o=r.ends[1-i];return{n:e.n,lat:e.lat,lon:e.lon,hdg:gcBearing([e.lat,e.lon],[o.lat,o.lon]),len:gcDist([e.lat,e.lon],[o.lat,o.lon])-(e.disp||0),ils:(r.ils||[]).includes(e.n)};}));
 // the end whose direction best matches a heading (no wind, so the most direct runway), preferring ILS and length
 function pickEnd(ap,brg){let best=null;for(const e of ENDS_OF(ap)){const s=Math.cos(e.hdg-brg)*2+(e.ils?0.4:0)+e.len/6000;if(!best||s>best.s)best=Object.assign({s},e);}return best;}
@@ -2125,7 +2234,7 @@ function repairAircraft(id){const c=CAREER,f=c.fleet.find(x=>x.id===id);if(!f)re
 const CK={built:null,group:null,displays:[],levers:{},mcp:null,t:0,next:0,look:{yaw:0,pitch:0},raycaster:null};
 const QUALITY={low:{px:256,hz:5,shadows:false,dpr:1},medium:{px:384,hz:10,shadows:true,dpr:1.5},high:{px:512,hz:18,shadows:true,dpr:2}};
 function qual(){return QUALITY[progress.quality]||QUALITY.high;}
-function ckColors(sp){if(sp.cockpitType==='airbus')return{panel:'#6f7f8e',dark:'#3c4650',trim:'#55626e'};if(sp.cockpitType==='boeing')return{panel:'#5b656d',dark:'#30363b',trim:'#474f56'};
+function ckColors(sp){if(sp.cockpitType==='airbus')return{panel:'#6f7f8e',dark:'#3c4650',trim:'#55626e'};if(sp.cockpitType==='boeing')return{panel:'#5b656d',dark:'#30363b',trim:'#474f56'};if(sp.cat==='bizjet')return{panel:'#4a4f55',dark:'#26292d',trim:'#6b5a4a'};
   if(sp.id==='tu95'||sp.id==='tu160')return{panel:'#3f8a86',dark:'#24403f',trim:'#2f6763'};return{panel:'#33383b',dark:'#202326',trim:'#2a2e31'};}
 function ckDisplay(w,h,draw,parent,pos,tilt,fixed){const px=qual().px,cw=Math.round(px*(w/h>1?w/h:1)),ch=Math.round(px*(h/w>1?h/w:1));
   const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;tx.anisotropy=4;
@@ -2133,10 +2242,11 @@ function ckDisplay(w,h,draw,parent,pos,tilt,fixed){const px=qual().px,cw=Math.ro
   const d={cv,c:cv.getContext('2d'),tx,draw,mesh:m,fixed};CK.displays.push(d);return d;}
 function buildCockpit(sp){
   CK.displays=[];CK.levers={};CK.mcp=null;
-  const col=ckColors(sp),glass=sp.cat==='airliner';const top=new THREE.Group(),grp=new THREE.Group();grp.position.y=-0.08;top.add(grp);
+  const col=ckColors(sp),glass=!!sp.glass;const top=new THREE.Group(),grp=new THREE.Group();grp.position.y=-0.08;top.add(grp);
   const M=c=>new THREE.MeshLambertMaterial({color:c}),pm=M(col.panel),dm=M(col.dark),tm=M(col.trim),blk=M('#16191c'),metal=new THREE.MeshStandardMaterial({color:'#9aa0a4',metalness:0.8,roughness:0.35});
   const bx=(w,h,d,m,x,y,z,rz,up)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(d,h,w),m);b.position.set(x,y,z);if(rz)b.rotation.z=rz;(up?top:grp).add(b);return b;};
-  const wide=sp.cat==='airliner'&&sp.geo.D>5;const half=wide?1.15:1.0;
+  // cockpit half-width: wide-bodies are roomier, business jets narrower
+  const wide=glass&&sp.geo.D>5;const half=wide?1.15:glass&&sp.geo.D<2?0.78:glass&&sp.geo.D<3?0.92:1.0;
   // main panel, tilted back, with the glare shield above it
   const tilt=0.26;bx(half*2,0.5,0.06,pm,0.83,-0.36,0,-tilt);
   bx(half*2,0.07,0.24,dm,0.74,-0.09,0);bx(half*2,0.085,0.03,dm,0.625,-0.115,0);
@@ -2158,9 +2268,9 @@ function buildCockpit(sp){
   const gear=new THREE.Group();gear.position.set(0.74,-0.43,glass?0.2:-0.02);grp.add(gear);{const l=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.1,0.02),metal);l.position.y=0.05;gear.add(l);const k=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.035,14),M('#e8e6dc'));k.rotation.x=Math.PI/2;k.position.y=0.1;gear.add(k);}
   // control column and yoke, or sidesticks
   const yokes=[],sticks=[];
-  if(sp.cockpitType==='airbus'){for(const s of [-1,1]){const piv=new THREE.Group();piv.position.set(0.18,-0.48,s*(half*0.95));grp.add(piv);bx(0.12,0.08,0.3,dm,0.2,-0.53,s*(half*0.95));
+  if(sp.cockpitType==='airbus'||sp.cockpitType==='sidestick'){for(const s of [-1,1]){const piv=new THREE.Group();piv.position.set(0.18,-0.48,s*(half*0.95));grp.add(piv);bx(0.12,0.08,0.3,dm,0.2,-0.53,s*(half*0.95));
       const st=new THREE.Mesh(new THREE.CylinderGeometry(0.014,0.02,0.16,10),blk);st.position.y=0.08;piv.add(st);const gr=new THREE.Mesh(new THREE.CylinderGeometry(0.022,0.02,0.09,12),M('#2a2c2e'));gr.position.y=0.18;gr.rotation.z=-0.2;piv.add(gr);sticks.push(piv);}}
-  else{for(const s of [-1,1]){const piv=new THREE.Group();piv.position.set(0.52,-1.02,s*0.53);grp.add(piv);const colm=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.5,0.06),dm);colm.position.y=0.25;piv.add(colm);
+  else{for(const s of [-1,1]){const piv=new THREE.Group();piv.position.set(0.52,-1.02,s*(half<1?0.45:0.53));grp.add(piv);const colm=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.5,0.06),dm);colm.position.y=0.25;piv.add(colm);
       const wheel=new THREE.Group();wheel.position.set(-0.03,0.52,0);piv.add(wheel);const hub=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.06,0.12),blk);wheel.add(hub);
       const bar=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.035,0.34),blk);bar.position.y=0.02;wheel.add(bar);for(const h of [-1,1]){const horn=new THREE.Mesh(new THREE.BoxGeometry(0.035,0.12,0.035),blk);horn.position.set(0,0.07,h*0.16);horn.rotation.x=h*0.25;wheel.add(horn);}
       yokes.push({piv,wheel});}}
@@ -2175,9 +2285,9 @@ function buildCockpit(sp){
   for(const d of CK.displays)d.draw(d.c,d.cv.width,d.cv.height,null,d);for(const d of CK.displays)d.tx.needsUpdate=true;
   return top;}
 // the captain's eye, kept inside the fuselage crown at that station
-function cockpitEye(sp){if(sp.eye)return sp.eye;let y=sp.cockpit[1]+(sp.cat==='airliner'?0:0.3);
+function cockpitEye(sp){if(sp.eye)return sp.eye;let y=sp.cockpit[1]+(sp.glass?0:0.3);
   if(sp.model){const S=sp.model.fus.slice().sort((a,b)=>b[0]-a[0]),x=sp.cockpit[0];for(let i=0;i<S.length-1;i++)if(x<=S[i][0]&&x>=S[i+1][0]){const t=(S[i][0]-x)/(S[i][0]-S[i+1][0]);y=Math.min(y,lerp(S[i][1],S[i+1][1],t)-0.3);}}
-  return sp.eye=[sp.cockpit[0],y,sp.cat==='airliner'?-0.53:-0.45];}
+  return sp.eye=[sp.cockpit[0],y,sp.glass?-0.53*(sp.geo.D<3?0.85:1):-0.45];}
 function attachCockpit(g){const sp=g.plane.spec;if(CK.built===g.A){CK.group.visible=true;return;}
   const grp=buildCockpit(sp);const e=cockpitEye(sp);grp.position.set(e[0],e[1],0);g.A.g.add(grp);CK.group=grp;CK.built=g.A;
   for(const d of CK.displays)if(!d.fixed){d.draw(d.c,d.cv.width,d.cv.height,g,d);d.tx.needsUpdate=true;}}
@@ -3012,7 +3122,7 @@ function boot(){
   renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.shadowMap.enabled=qual().shadows;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   camera=new THREE.PerspectiveCamera(60,1,0.5,60000);wire();
   loadRegion(progress.region||'OPLA').then(()=>{resize();startAttract();buildMenu();show($('#loading'),false);show($('#menu'),true);requestAnimationFrame(frame);CLOUD.init();});}
-window.__bear3d={get game(){return game;},updateFarWorld,applySky,CLOUD,loadCareer,saveCareer,ECON,get CAREER(){return CAREER;},newCareer,jobsAt,jobQuote,canFly,startJob,buyAircraft,takeLoan,repairAircraft,sellAircraft,advanceDays,debug:()=>({obst:game&&obstacleH(game.plane.pos.x,game.plane.pos.z),grid:game&&W3.grid.get(gridKey(game.plane.pos.x,game.plane.pos.z)),boxes:game&&(W3.boxes.get(Math.floor(game.plane.pos.x/100)+","+Math.floor(game.plane.pos.z/100))||[]).length,apl:game&&approachLimit(game.plane.pos.x,game.plane.pos.z),onRw:game&&!!onRunway(game.plane.pos.x,game.plane.pos.z,200),pos:game&&[Math.round(game.plane.pos.x),Math.round(game.plane.pos.y),Math.round(game.plane.pos.z)],water:WATER.length,hills:HILLS.length,rivers:RIVERS.length,city:CITY_C.length,region:REGION.icao,meshes:scene.children.length,inW:inWater(geo(40.62,-73.82).x,geo(40.62,-73.82).z)}),planFlight,setPlan:P=>{PLAN=P;},loadRegion,skipToDescent,cycleTime,AIRPORTS,get REGION(){return REGION;},get scene(){return scene;},get camera(){return camera;},get renderer(){return renderer;},buildAircraft,setAircraftState,apEngage,apArmApp,apAdjust,vspeeds,mass,step,IN,act,startFlight,newGame,AIRCRAFT,progress,save,ENDS,RWYS,setPlane:id=>{progress.plane=id;},setMission:i=>{progress.mission=i;}};
+window.__bear3d={get game(){return game;},updateFarWorld,applySky,CLOUD,loadCareer,saveCareer,ECON,get CAREER(){return CAREER;},newCareer,jobsAt,jobQuote,canFly,startJob,buyAircraft,takeLoan,repairAircraft,sellAircraft,advanceDays,debug:()=>({obst:game&&obstacleH(game.plane.pos.x,game.plane.pos.z),grid:game&&W3.grid.get(gridKey(game.plane.pos.x,game.plane.pos.z)),boxes:game&&(W3.boxes.get(Math.floor(game.plane.pos.x/100)+","+Math.floor(game.plane.pos.z/100))||[]).length,apl:game&&approachLimit(game.plane.pos.x,game.plane.pos.z),onRw:game&&!!onRunway(game.plane.pos.x,game.plane.pos.z,200),pos:game&&[Math.round(game.plane.pos.x),Math.round(game.plane.pos.y),Math.round(game.plane.pos.z)],water:WATER.length,hills:HILLS.length,rivers:RIVERS.length,city:CITY_C.length,region:REGION.icao,meshes:scene.children.length,inW:inWater(geo(40.62,-73.82).x,geo(40.62,-73.82).z)}),planFlight,setPlan:P=>{PLAN=P;},loadRegion,skipToDescent,cycleTime,AIRPORTS,get REGION(){return REGION;},get scene(){return scene;},get camera(){return camera;},get renderer(){return renderer;},buildAircraft,setAircraftState,apEngage,apArmApp,apAdjust,vspeeds,mass,step,IN,act,startFlight,newGame,AIRCRAFT,progress,save,ENDS,RWYS,setPlane:id=>{progress.plane=id;},startAttract,setMission:i=>{progress.mission=i;}};
 boot();
 })();
 

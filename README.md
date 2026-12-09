@@ -52,9 +52,10 @@ A full 3D version, with **Allama Iqbal International Airport (OPLA), Lahore** as
 
 - **A flight-deck menu.** Glass panels over the live airport, with missions, the hangar and its spec bars, settings and controls in one place, plus world routes, career and a free camera.
 - **Explore.** Fly a free camera round any of the eight cities to see the landmarks, the airport and the aircraft up close.
-- **Thirteen aircraft with real numbers.**
+- **Seventeen aircraft with real numbers.**
   - **Bombers and transports:** Tu-95MS, C-130J, C-17A, B-52H, B-1B and Tu-160.
   - **Airliners:** Boeing 737-800, 747-400, 777-300ER and 787-9, and Airbus A320, A350-900 and A380-800.
+  - **Private jets:** Gulfstream G650ER, Bombardier Global 7500, Dassault Falcon 8X and Embraer Phenom 300E.
   - **Published data:** each one uses its published empty, landing and takeoff weights, fuel, wing area, span, thrust, speed limits and flap detents. Lift is calibrated from the real approach speed, so a heavy 777 needs the runway and a light A320 floats.
 - **Real airliner shapes.**
   - **Fuselages:** proportions from published three-views, the 747's upper deck and the A380's double deck.
@@ -62,8 +63,9 @@ A full 3D version, with **Allama Iqbal International Airport (OPLA), Lahore** as
   - **Engines and gear:** high-bypass engines on pylons and the real bogies (the 777's six-wheel trucks, the 747's and A380's body gear).
   - **Details:** windows, doors, an APU exhaust, strobes and beacons.
   - **Paint:** every airliner wears the game's own invented house colours. There are no airline liveries or manufacturer logos.
+- **Private jets with their own look.** Engines on the rear fuselage, T-tails (and the Falcon's third engine in the tail), big oval cabin windows, and an invented paint scheme for each: midnight blue and gold, graphite, bordeaux and champagne, and lagoon teal.
 - **3D cockpits** (<kbd>C</kbd> cycles chase, cockpit and tower).
-  - **Airliners:** a glass cockpit built as real geometry.
+  - **Airliners and private jets:** a glass cockpit built as real geometry (with a sidestick in the Falcon).
     - Live displays: PFD (attitude, speed and altitude tapes, vertical speed, heading, flight director, ILS deviation and flight modes), ND (map with runways and the route to the runway) and engine and systems pages.
     - Controls: an MCP or FCU you can click, an overhead panel, a moving yoke or Airbus sidestick, and thrust, flap, speedbrake and gear levers.
   - **Bombers and transports:** a classic panel of round gauges. Soviet types get the turquoise of the real thing.
@@ -169,6 +171,7 @@ On touch screens, a stick on the left flies the aircraft and a slider on the rig
   - Boeing *Airplane Characteristics for Airport Planning* and Airbus *Aircraft Characteristics: Airport and Maintenance Planning* documents.
   - EASA and FAA type-certificate data, and USAF fact sheets.
   - Standard references for the Tupolev types.
+  - Private jets: UK CAA and EASA type certificate data sheets (Gulfstream GVI, Bombardier BD-700-2A12, Dassault Falcon 7X/8X, Embraer EMB-505) and the makers' published specifications. Their flap detents, flap limit speeds and some reference speeds aren't published and are estimates from type training material; the Falcon 8X's wing area and speed limits are Falcon 7X figures. Fuel burn is set so the range on full tanks is about the published range plus reserves.
   - Reference speeds (Vref) and turboprop static thrust are estimates from published data. Planform details are approximate.
 - **Airports:**
   - Runway ends, displaced thresholds, lengths and widths come from [OurAirports](https://ourairports.com/data/) (public domain), which is compiled from the national AIPs. ILS is assumed on every runway end at the big international airports; Lahore's is verified.
@@ -191,6 +194,7 @@ The 3D game uses [three.js](https://threejs.org/) r128 from cdnjs and otherwise 
 | `b_airports.js` | The airports: runways, elevations, districts, water, hills and landmarks. Add an airport here |
 | `c_models.js` | Procedural bombers and transports built from fuselage stations, aerofoil slabs and engine pods |
 | `c_airliners.js` | Airliner specs and the airliner builder: fuselage texture, cranked wings, wingtips, nacelles, bogies |
+| `c_bizjets.js` | Business jet specs and paint schemes, built with the airliner builder (rear engines, T-tails) |
 | `d_world.js` | Sky, terrain, runways and their lighting, the city, landmarks, river, trees and clouds |
 | `d_airport.js` | Builds the taxiways, aprons, stands, jet bridges, buildings and parked airliners from the airport's map data |
 | `e_physics.js` | The 3D flight model, ground handling and touchdown checks |
@@ -299,7 +303,7 @@ Every push to `main` deploys both games to **GitHub Pages** through [`.github/wo
 
 The code is released under the [MIT License](LICENSE). © 2026 Harris Khalid ([@harrisbasra](https://github.com/harrisbasra)).
 
-"Ту-95 Bear" and the @harrisbasra™ name and branding identify the original game and are not covered by the code license. If you publish a fork, please give it your own name and keep the original credit. Aircraft names, including Boeing 737, 747, 777 and 787 and Airbus A320, A350 and A380, belong to their respective manufacturers and operators. They are used here only to describe the aircraft, and this project is not affiliated with or endorsed by any of them. Airport and landmark layouts are simplified.
+"Ту-95 Bear" and the @harrisbasra™ name and branding identify the original game and are not covered by the code license. If you publish a fork, please give it your own name and keep the original credit. Aircraft names, including Boeing 737, 747, 777 and 787, Airbus A320, A350 and A380, Gulfstream G650, Bombardier Global, Dassault Falcon and Embraer Phenom, belong to their respective manufacturers and operators. They are used here only to describe the aircraft, and this project is not affiliated with or endorsed by any of them. Airport and landmark layouts are simplified.
 
 The airport map data in `3d/data/` (every file except `world.js`) is derived from [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors, and is available under the [Open Database Licence](https://opendatacommons.org/licenses/odbl/).
 
