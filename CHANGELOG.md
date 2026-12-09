@@ -5,6 +5,15 @@ Notable changes to this project are recorded here. The format follows [Keep a Ch
 ## [Unreleased]
 
 ### Added
+- **Helicopters in the 3D game:** a new hangar category with the Airbus H125, Leonardo AW139 and Boeing CH-47F Chinook.
+  - **Flight model:** blade-element and momentum-theory rotor thrust, a governed rotor that droops when you ask for more power than the engines have, ground effect, translational lift and the vortex ring state. Each type is calibrated from its published hover ceiling, fast cruise and range.
+  - **Controls:** collective on <kbd>W</kbd> / <kbd>S</kbd>, cyclic on the arrows, pedals on <kbd>A</kbd> / <kbd>D</kbd>. Flight assist holds attitude, heading and a hover, and turns the collective keys into a climb-rate command.
+  - **Landing:** set down anywhere flat, including rooftops. Hard, fast, tilted or edge landings fail with a reason.
+  - **Autopilot:** heading, altitude, speed, NAV and VNAV, and an approach that slows to a hover over the runway and lets down.
+  - **Cockpit and panel:** a helicopter cockpit with cyclic, collective and pedals, and rotor speed and torque on the gauges and the instrument panel. New warnings for low rotor speed and the vortex ring state.
+  - **Sound:** rotor chop at each type's blade-passing frequency over the turbine whine.
+  - **Missions and routes:** every mission and world route works, with helicopter briefings. All three fly Lahore to Islamabad; the planner warns when a route is out of range.
+  - **Tests:** the fly-test has a helicopter pilot for missions 1, 2, 5 and 6 and for routes.
 - **Private jets in the 3D game:** a new hangar category with the Gulfstream G650ER, Bombardier Global 7500, Dassault Falcon 8X and Embraer Phenom 300E.
   - **Real numbers:** weights, fuel, wing area, span, length, thrust, VMO and MMO from type certificate data sheets and the makers' specifications. Unpublished flap speeds and reference speeds are marked as estimates in the source.
   - **Shapes:** engines on the rear fuselage, T-tails, the Falcon's centre engine and cruciform tail, big oval windows and a single airstair door.

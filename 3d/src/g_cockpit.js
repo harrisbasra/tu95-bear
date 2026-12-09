@@ -15,7 +15,7 @@ function ckDisplay(w,h,draw,parent,pos,tilt,fixed){const px=qual().px,cw=Math.ro
   const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h).rotateY(-Math.PI/2),new THREE.MeshBasicMaterial({map:tx,toneMapped:false}));m.position.set(...pos);if(tilt)m.rotation.z=-tilt;parent.add(m);
   const d={cv,c:cv.getContext('2d'),tx,draw,mesh:m,fixed};CK.displays.push(d);return d;}
 function buildCockpit(sp){
-  CK.displays=[];CK.levers={};CK.mcp=null;
+  CK.displays=[];CK.levers={};CK.mcp=null;if(sp.heli)return buildHeliCockpit(sp);
   const col=ckColors(sp),glass=!!sp.glass;const top=new THREE.Group(),grp=new THREE.Group();grp.position.y=-0.08;top.add(grp);
   const M=c=>new THREE.MeshLambertMaterial({color:c}),pm=M(col.panel),dm=M(col.dark),tm=M(col.trim),blk=M('#16191c'),metal=new THREE.MeshStandardMaterial({color:'#9aa0a4',metalness:0.8,roughness:0.35});
   const bx=(w,h,d,m,x,y,z,rz,up)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(d,h,w),m);b.position.set(x,y,z);if(rz)b.rotation.z=rz;(up?top:grp).add(b);return b;};
@@ -69,6 +69,7 @@ function detachCockpit(){if(CK.group)CK.group.visible=false;}
 // per frame: move the levers every frame, redraw one display at a time at the quality's update rate
 function updateCockpit(g,dt){if(!CK.group||!CK.group.visible)return;const p=g.plane,L=CK.levers,ci=p.cin||{pin:0,rin:0};
   for(const t of L.thr)t.rotation.z=0.45-p.thr*0.8+p.rev*0.3;
+  if(L.coll)L.coll.rotation.z=-0.32+p.thr*0.5;for(const pd of L.pedals||[])pd.g.position.x=pd.x+pd.s*(ci.yin||0)*0.05;
   L.flap.position.x=0.36-p.flapPos*0.16;L.sbk.position.x=0.32-Math.max(p.spd,p.gsp)*0.12;L.gear.position.y=p.gearDown?-0.47:-0.43;
   for(const y of L.yokes){y.piv.rotation.z=-ci.pin*0.12;y.wheel.rotation.x=ci.rin*0.75;}
   for(const s of L.sticks){s.rotation.z=ci.pin*0.3;s.rotation.x=ci.rin*0.3;}
@@ -229,16 +230,51 @@ function drawClassic(c,w,h,g){c.setTransform(w/1024,0,0,h/410,0,0);const sp=g?g.
   c.save();c.translate(290,310);c.fillStyle='#1b1d1c';c.beginPath();c.arc(0,0,r*0.85,0,7);c.fill();c.rotate(-p.hdg);c.strokeStyle='#eee';c.fillStyle='#eee';c.font=CKF(15);c.textAlign='center';
   for(let d=0;d<360;d+=10){c.save();c.rotate(d*D2R);c.beginPath();c.moveTo(0,-r*0.82);c.lineTo(0,d%30?-r*0.74:-r*0.68);c.stroke();if(d%30===0)c.fillText(d===0?'N':d===90?'E':d===180?'S':d===270?'W':String(d/10),0,-r*0.5);c.restore();}c.restore();
   c.fillStyle='#f2c46a';c.beginPath();c.moveTo(290,310-20);c.lineTo(282,316);c.lineTo(298,316);c.fill();txt(c,'Heading',290,310+r*0.85+22,'#e8e6dc',15,'center',false);
-  gauge(c,480,310,r*0.85,flapTarget(p)*100,0,100,'Flaps',flapName(p),25);
+  if(sp.heli)gauge(c,480,310,r*0.85,(p.torque||0)*100,0,120,'Torque %',String(Math.round((p.torque||0)*100)),20);else gauge(c,480,310,r*0.85,flapTarget(p)*100,0,100,'Flaps',flapName(p),25);
   // gear lamps and the autopilot state
   for(let i=0;i<3;i++){c.fillStyle=p.gearPos>=0.98?'#4c4':p.gearPos>0.02?'#d33':'#222';c.beginPath();c.arc(620+i*36,60,12,0,7);c.fill();}txt(c,'Gear',656,96,'#e8e6dc',15,'center',false);
   c.fillStyle=p.ap.on?'#4c4':'#222';c.beginPath();c.arc(620,150,12,0,7);c.fill();txt(c,`Autopilot ${p.ap.on?p.ap.lat+' '+p.ap.vert:'off'}`,640,156,'#e8e6dc',16,'left',false);
-  c.fillStyle=p.stalled?'#f33':'#311';c.fillRect(600,200,110,34);txt(c,'STALL',655,224,p.stalled?'#fff':'#633',18,'center');
+  if(sp.heli){const lo=!p.onGround&&(p.nr||1)<0.95;c.fillStyle=lo?'#f33':'#311';c.fillRect(600,200,110,34);txt(c,'LOW NR',655,224,lo?'#fff':'#633',18,'center');}
+  else{c.fillStyle=p.stalled?'#f33':'#311';c.fillRect(600,200,110,34);txt(c,'STALL',655,224,p.stalled?'#fff':'#633',18,'center');}
   const w2=warnings(g);c.fillStyle=w2.includes('Pull up')?'#f33':'#311';c.fillRect(720,200,120,34);txt(c,'PULL UP',780,224,w2.includes('Pull up')?'#fff':'#633',18,'center');
   txt(c,`Fuel ${Math.round(p.fuelKg/1000)} t   Weight ${Math.round(p.m/1000)} t`,600,300,'#e8e6dc',18,'left',false);}
-function drawClassicEng(c,w,h,g){c.setTransform(w/700,0,0,h/380,0,0);const sp=g?g.plane.spec:null;c.fillStyle=sp?ckColors(sp).panel:'#333';c.fillRect(0,0,700,380);if(!g)return;const p=g.plane,n=Math.min(sp.engines,8);
+function drawClassicEng(c,w,h,g){c.setTransform(w/700,0,0,h/380,0,0);const sp=g?g.plane.spec:null;c.fillStyle=sp?ckColors(sp).panel:'#333';c.fillRect(0,0,700,380);if(!g)return;const p=g.plane,n=sp.heli&&sp.engines>1?sp.engines+1:Math.min(sp.engines,8);
   const cols=n>4?4:n,rows=n>4?2:1,r=n>4?44:58;for(let i=0;i<n;i++){const x=90+(i%cols)*(540/Math.max(1,cols-1||1))*(cols>1?1:0)+(cols===1?260:0),y=rows>1?(i<4?90:240):130;
+    if(sp.heli){// the rotor speed, then each engine's share of the torque
+      if(i===0){gauge(c,cols===1?170:x,y,r,(p.nr||0)*100,0,120,'Rotor Nr %',String(Math.round((p.nr||0)*100)),20);if(cols===1){gauge(c,530,y,r,(p.torque||0)*100,0,120,'Torque %',String(Math.round((p.torque||0)*100)),20);continue;}}
+      else{gauge(c,x,y,r,(p.torque||0)*100,0,120,`Eng ${i} Tq %`,String(Math.round((p.torque||0)*100)),20);}continue;}
     const rpm=p.engineMax*(p.fuelKg>0?(sp.prop?70+p.rpm*30:20+p.rpm*82):0);gauge(c,x,y,r,rpm,0,110,`Eng ${i+1} %`,String(Math.round(rpm)),10);}
-  txt(c,`Power ${Math.round(p.thr*100)}%${p.ab>0.5?'  afterburner':''}${p.rev>0.1?'  reverse':''}`,350,360,'#e8e6dc',20,'center',false);}
+  txt(c,sp.heli?`Collective ${Math.round(p.thr*100)}%   Fuel ${Math.round(p.fuelKg)} kg`:`Power ${Math.round(p.thr*100)}%${p.ab>0.5?'  afterburner':''}${p.rev>0.1?'  reverse':''}`,350,360,'#e8e6dc',20,'center',false);}
 // raycast a click on the MCP or FCU
 function cockpitClick(g,nx,ny){if(!CK.mcp)return false;CK.raycaster=CK.raycaster||new THREE.Raycaster();CK.raycaster.setFromCamera({x:nx,y:ny},camera);const hit=CK.raycaster.intersectObject(CK.mcp.mesh);if(!hit.length)return false;return clickMCP(g,hit[0].uv.x);}
+// Helicopters: a low instrument panel under a wide canopy so you can see down past your feet, a cyclic stick, a
+// collective lever by your left hand, pedals, and the round gauges (with rotor speed and torque instead of flaps).
+// Built around the centreline; the pilot sits on the right, as in most helicopters (eye z from the spec).
+function buildHeliCockpit(sp){
+  const col=ckColors(sp),top=new THREE.Group(),grp=new THREE.Group();top.add(grp);const ez=sp.eye[2],wide=sp.rotor.D>15?1.35:sp.rotor.D>12?1.15:0.95;
+  const M=c=>new THREE.MeshLambertMaterial({color:c}),pm=M(col.panel),dm=M(col.dark),blk=M('#16191c'),metal=new THREE.MeshStandardMaterial({color:'#9aa0a4',metalness:0.8,roughness:0.35});
+  const bx=(w,h,d,m,x,y,z,rz,parent)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(d,h,w),m);b.position.set(x,y,z);if(rz)b.rotation.z=rz;(parent||grp).add(b);return b;};
+  // instrument panel on a pedestal, low enough to see over, and a short glare shield
+  const tilt=0.32,pw=wide*1.45;bx(pw,0.42,0.06,pm,0.82,-0.5,0,-tilt);bx(pw,0.03,0.12,dm,0.77,-0.28,0);
+  bx(0.28,0.42,0.5,dm,0.55,-0.85,0);
+  // canopy frame: a centre post, the roof bar and the door posts
+  bx(0.04,0.95,0.04,blk,0.62,0.12,0,-0.62);bx(wide*1.9,0.05,0.06,blk,0.1,0.6,0);
+  for(const s of [-1,1]){bx(0.05,1.1,0.05,blk,0.62,0.05,s*wide*0.9,-0.5);bx(0.05,1.5,0.05,blk,-0.35,-0.15,s*wide*0.98);bx(0.05,1.0,0.05,blk,-0.1,0.1,s*wide*0.98,0.3);}
+  // floor behind the chin window, the other seat, the overhead console on the bigger types
+  bx(wide*1.9,0.04,1.0,dm,-0.25,-1.05,0);
+  const seat=z=>{bx(0.5,0.12,0.5,dm,-0.1,-0.72,z);bx(0.5,0.75,0.1,dm,-0.38,-0.35,z,0.12);};seat(-ez);
+  if(sp.rotor.D>12)bx(0.45,0.08,0.7,dm,0.05,0.52,0);
+  // cyclic between the knees, collective by the left hand, pedals at the feet
+  const cyc=new THREE.Group();cyc.position.set(0.3,-1.02,ez);grp.add(cyc);{const st=new THREE.Mesh(new THREE.CylinderGeometry(0.016,0.022,0.62,10),blk);st.position.y=0.31;cyc.add(st);
+    const gr=new THREE.Mesh(new THREE.CylinderGeometry(0.024,0.022,0.12,12),M('#2a2c2e'));gr.position.y=0.66;gr.rotation.z=-0.2;cyc.add(gr);}
+  const coll=new THREE.Group();coll.position.set(-0.3,-0.8,ez-0.32);grp.add(coll);{const lv=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.03,0.03),metal);lv.position.x=0.31;coll.add(lv);
+    const hd=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.06,0.05),M('#202326'));hd.position.x=0.64;coll.add(hd);}
+  const pedals=[];for(const s of [-1,1]){const pg=new THREE.Group();pg.position.set(0.82,-1.0,ez+s*0.13);grp.add(pg);bx(0.08,0.14,0.04,metal,0,0.07,0,0.3,pg);pedals.push({g:pg,x:0.82,s});}
+  // the gear lever (if the gear retracts), on the panel to the left
+  const gear=new THREE.Group();gear.position.set(0.76,-0.45,-0.35);grp.add(gear);if(!sp.fixedGear){const l=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.08,0.02),metal);l.position.y=0.04;gear.add(l);
+    const k=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,0.03,12),M('#e8e6dc'));k.rotation.x=Math.PI/2;k.position.y=0.08;gear.add(k);}
+  CK.levers={thr:[],flap:new THREE.Group(),sbk:new THREE.Group(),gear,yokes:[],sticks:[cyc],coll,pedals};
+  // the round gauges: flight instruments in front of the pilot, rotor and engines in the middle
+  const d=ckDisplay(0.66,0.27,drawClassic,grp,[0.795,-0.47,ez],tilt);d.side=1;ckDisplay(0.46,0.25,drawClassicEng,grp,[0.795,-0.47,ez-0.62],tilt);
+  for(const dd of CK.displays)dd.draw(dd.c,dd.cv.width,dd.cv.height,null,dd);for(const dd of CK.displays)dd.tx.needsUpdate=true;
+  return top;}

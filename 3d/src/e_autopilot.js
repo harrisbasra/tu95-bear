@@ -9,10 +9,10 @@ function newAP(){return{on:false,at:false,vnav:false,lat:'HDG',vert:'ALT',hdg:0,
   steer:0,brake:false,revOn:false,end:null,fdP:0,fdR:0,lastIas:null,override:0,msg:''};}
 function apSync(p){const a=p.ap;a.hdg=Math.round(((p.hdg*R2D)+360)%360);a.alt=Math.round((p.pos.y+ELEV)/FT/100)*100*FT;a.spd=Math.round((p.ias||p.vel.length()*Math.sqrt(rho(p.pos.y)/1.225))*3.6/KT)*KT;}
 function apEngage(g,on){const p=g.plane,a=p.ap;if(on===undefined)on=!a.on;
-  if(on){if(p.onGround){toast(g,'The autopilot can only be engaged in the air');return;}if(p.agl<120){toast(g,'Climb above 120 m before engaging the autopilot');return;}
+  if(on){if(p.onGround){toast(g,'The autopilot can only be engaged in the air');return;}const minH=p.spec.heli?30:120;if(p.agl<minH){toast(g,`Climb above ${minH} m before engaging the autopilot`);return;}
     if(!a.on&&!a.at)apSync(p);a.on=true;a.at=true;a.lat=a.loc?'LOC':a.lat==='NAV'&&g.nav?'NAV':'HDG';a.vert=a.gs?'G/S':'ALT';toast(g,'Autopilot on');AU.blip(1200);}
   else{apOff(g,'Autopilot off');}}
-function apOff(g,why){const a=g.plane.ap;const was=a.on;a.on=false;a.flare=a.retard=false;a.loc=a.gs=false;a.app=false;a.rollout=false;a.brake=false;a.revOn=false;
+function apOff(g,why){const a=g.plane.ap;const was=a.on;a.on=false;a.flare=a.retard=false;a.loc=a.gs=false;a.app=false;a.rollout=false;a.land=false;a.brake=false;a.revOn=false;
   if(was){toast(g,why||'Autopilot off');AU.blip(520);setTimeout(()=>AU.blip(440),160);}}
 function apArmApp(g){const p=g.plane,a=p.ap;if(a.app){a.app=false;a.loc=a.gs=false;a.lat='HDG';a.vert='ALT';toast(g,'Approach mode off');return;}
   // a planned arrival runway wins; otherwise the runway ahead
@@ -24,7 +24,7 @@ function apVnav(g){const a=g.plane.ap;if(!g.nav){toast(g,'VNAV follows a flight 
 function apAdjust(g,what,dir){const a=g.plane.ap;if(a.vnav&&(what==='alt'||what==='spd')){a.vnav=false;toast(g,'VNAV off: selected altitude and speed');}
   if(what==='hdg')a.hdg=((Math.round(a.hdg/5)*5+dir*5)+360)%360;
   if(what==='alt')a.alt=Math.max(1000*FT,Math.round(a.alt/FT/500)*500*FT+dir*500*FT);
-  if(what==='spd')a.spd=clamp(Math.round(a.spd/KT/5)*5*KT+dir*5*KT,100*KT,g.plane.spec.vmoKmh);}
+  if(what==='spd')a.spd=clamp(Math.round(a.spd/KT/5)*5*KT+dir*5*KT,(g.plane.spec.heli?20:100)*KT,g.plane.spec.vmoKmh);}
 function apControl(g,dt,inp){
   const p=g.plane,sp=p.spec,a=p.ap,out={pin:null,rin:null,yin:null,thr:null};
   if(p.onGround)return a.on&&a.gs?{pin:-0.3,rin:0,yin:0,thr:0}:null;

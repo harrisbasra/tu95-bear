@@ -7,6 +7,7 @@ Needs Python 3 with Playwright (pip install playwright) and Google Chrome. Start
     MISSIONS=1,2,5,6 python3 scripts/flytest.py             # 6 is the hands-off autoland
     FINE=1 python3 scripts/flytest.py ...                   # print a detailed log of the last part of each flight
 
+Helicopters get their own scripted pilot (raw collective, cyclic and pedals, flight assist on), allowed 20 minutes a mission.
 Missions by index: 1 departure from 36R, 2 straight-in to 36R, 5 night crosswind arrival on 18L, 6 autoland on 36R.
 The render loop is frozen and physics is stepped by hand at 120 Hz, so a 10 km approach takes a few seconds.
 """
@@ -33,6 +34,49 @@ async ({id, mission}) => {
   const log = []; let t = 0, thr = 0.4, configured = false, maxSink = 0;
   const end = g.M.dest ? B.ENDS.find(e => e.name === g.M.dest) : null;
   const tmax = g.M.key === 'route' ? 2400 : 600;
+  // helicopters: a scripted pilot on the raw collective (thrSet), cyclic and pedals, with the flight assist on
+  let col = null;
+  const heliFly = (vsCmd, spdKmh, hover) => {
+    const att = {pitch: p.pitch, bank: p.bank}, hd = p.hdg, gF = p.vel.x*Math.sin(hd) - p.vel.z*Math.cos(hd), gR = p.vel.x*Math.cos(hd) + p.vel.z*Math.sin(hd);
+    if (col === null) col = p.thr;
+    col = clamp(col + (vsCmd - p.vs)*0.05*h*6 - p.vs*0, 0, 1); IN.thrSet = clamp(col + (vsCmd - p.vs)*0.03, 0, 1);
+    const acc = hover !== undefined ? clamp(-hover*0.04 - gF*0.5, -1.5, 1.2) : clamp((spdKmh/3.6 - gF)*0.25, -1.5, 1.5);
+    const D = 0.5*1.2*Math.max(0, gF)**2*sp.f, want = clamp(-Math.atan2(acc*p.m + D, p.m*9.81) + 0.02, -0.22, 0.2);
+    // like a player: keep a little stick in to keep moving, let go to hover (the flight assist's hover hold)
+    IN.pitch = hover !== undefined ? 0 : (x => Math.sign(x)*Math.max(Math.abs(x), 0.06))(clamp((want - att.pitch)*2.5, -1, 1));
+    return {gF, gR};
+  };
+  if (sp.heli) {
+    const P = g.M.route; const tmaxH = P ? 2400 : 1200;
+    while (t < tmaxH && g.status === 'play') {
+      const kmh = p.v*3.6; IN.yaw = 0; IN.roll = 0;
+      if (p.onGround && g.flags.landed && g.flags.flew) { IN.thrSet = 0; IN.pitch = 0; IN.brake = true; }
+      else if (g.M.key === 'depart' || (P && !g.flags.ap)) {
+        const v = heliFly(p.agl < 25 ? 3 : 6, p.agl < 25 ? 0 : 160);
+        IN.roll = clamp((-p.bank)*3 - v.gR*0.05, -1, 1);
+        if (p.agl > 30 && p.gearDown && !sp.fixedGear) B.act('gear');
+        if (P && p.agl > 120 && kmh > 100) { IN.thrSet = null; IN.pitch = 0; IN.roll = 0; B.apEngage(g, true); B.act('nav'); B.act('vnav'); g.flags.ap = true; }
+      } else if (P || g.M.key === 'autoland') {
+        IN.thrSet = null; IN.pitch = 0; IN.roll = 0;
+        if (P && !g.flags.skipped && p.agl > 400 && B.REGION.icao !== P.dest) { B.skipToDescent(g); g.flags.skipped = true; }
+        const near = P ? (B.REGION.icao === P.dest && g.nav && g.nav.dFaf < 6000) : t > 1;
+        if (near && !p.ap.app && !p.onGround) B.apArmApp(g);
+        if ((P ? B.REGION.icao === P.dest : true) && !p.gearDown && !sp.fixedGear && p.ap.gs) B.act('gear');
+      } else if (end) {
+        const rx = p.pos.x - end.T.x, rz = p.pos.z - end.T.z, along = -(rx*end.dx + rz*end.dz), lat = rx*(-end.dz) + rz*end.dx, rh = end.hdg*D2R;
+        if (!p.gearDown && along < 4000) B.act('gear');
+        const togo = along + 300, track = Math.atan2(p.vel.x, -p.vel.z);
+        const hover = togo < 120, ht = Math.max(8, togo*Math.tan(3*D2R));
+        let vs = hover ? (p.agl > 4 ? -1.0 : -0.5) : -Math.max(0, p.v)*Math.sin(3*D2R) + clamp((ht - p.agl)*0.15, -3, 3);
+        const v = heliFly(vs, clamp(togo*0.035 + 12, 0, 140), hover ? togo : undefined);
+        const bankCmd = p.v > 15 ? clamp(wrap(rh - clamp(lat*0.006, -0.5, 0.5) - track)*2, -0.3, 0.3) : clamp(-(lat*0.02 + v.gR*0.08), -0.15, 0.15);
+        IN.roll = hover ? 0 : clamp((bankCmd - p.bank)*3, -1, 1);
+        if (p.v < 15) IN.yaw = clamp(wrap(rh - p.hdg)*1.5, -1, 1);
+      }
+      for (let i = 0; i < 6; i++) { B.step(g, h); t += h; if (g.status !== 'play') break; }
+      if (window.__fine ? Math.round(t*10) % 20 === 0 : Math.round(t*10) % 100 === 0) log.push([Math.round(t), B.REGION.icao, Math.round(p.agl), Math.round(kmh), +p.vs.toFixed(1), +p.thr.toFixed(2), +(p.nr||0).toFixed(2), p.ap.lat, p.ap.vert, end ? Math.round(-((p.pos.x-end.T.x)*end.dx+(p.pos.z-end.T.z)*end.dz)) : (g.nav ? Math.round(g.nav.dFaf) : null)]);
+    }
+  }
   while (t < tmax && g.status === 'play') {
     const kmh = p.v*3.6;
     if (g.M.key === 'depart') {

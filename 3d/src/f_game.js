@@ -2,14 +2,14 @@
 /* ---------- missions ---------- */
 for(const a of AIRCRAFT){prepSpec(a);AIRCRAFT_BY_ID[a.id]=a;}
 const MISSIONS3=[
- {key:'free',name:'Free flight',summary:'Take off from 36R and explore Lahore. Land on any runway and stop to finish.',sky:'day',start:{rw:'36R',at:120}},
- {key:'depart',name:'Departure, runway 36R',summary:'Take off, raise the gear, retract the flaps and climb to 600 m.',sky:'day',start:{rw:'36R',at:120}},
- {key:'final',name:'Straight-in, runway 36R',summary:'You start 10 km out, lined up with 36R. Fly the glide path, land and stop.',sky:'day',start:{air:'36R',dist:10000},dest:'36R'},
+ {key:'free',name:'Free flight',summary:'Take off from 36R and explore Lahore. Land on any runway and stop to finish.',heliSummary:'Lift off from 36R and explore Lahore. Land anywhere flat (a runway, the grass or a rooftop) and stop to finish.',sky:'day',start:{rw:'36R',at:120}},
+ {key:'depart',name:'Departure, runway 36R',summary:'Take off, raise the gear, retract the flaps and climb to 600 m.',heliSummary:'Lift off, pick up speed and climb to 600 m above the ground.',sky:'day',start:{rw:'36R',at:120}},
+ {key:'final',name:'Straight-in, runway 36R',summary:'You start 10 km out, lined up with 36R. Fly the glide path, land and stop.',heliSummary:'You start 10 km out, lined up with 36R. Slow down along the glide path, come to a hover over the runway and set down.',sky:'day',start:{air:'36R',dist:10000},dest:'36R'},
  {key:'circuit',name:'Lahore circuit',summary:'Take off from 36L, fly the left-hand circuit through three rings, then land.',sky:'day',start:{rw:'36L',at:100},
   rings:[{x:-1300,z:-5200,y:320,nx:-1,nz:0},{x:-3400,z:0,y:450,nx:0,nz:1},{x:-1600,z:6200,y:320,nx:1,nz:0}]},
  {key:'oldcity',name:'Old City flypast',summary:'Fly through the rings at Minar-e-Pakistan and Badshahi Mosque, then return and land.',sky:'evening',start:{x:-600,z:-3200,agl:450,hdg:305,kmh:400},oldcity:true},
  {key:'night',name:'Night arrival, runway 18L',summary:'Land on 18L at night with a 6 m/s crosswind from the west.',sky:'night',wind:[6,0],start:{air:'18L',dist:12000},dest:'18L'},
- {key:'autoland',name:'Autoland, runway 36R',summary:'You’re 22 km out with the autopilot on. Arm the approach (X), lower the gear and flaps, and let it land.',sky:'day',start:{air:'36R',dist:22000,agl:900,ap:true},dest:'36R'}
+ {key:'autoland',name:'Autoland, runway 36R',summary:'You’re 22 km out with the autopilot on. Arm the approach (X), lower the gear and flaps, and let it land.',heliSummary:'You’re 22 km out with the autopilot on. Arm the approach (X) and it slows to a hover over the runway and lets down.',sky:'day',start:{air:'36R',dist:22000,agl:900,ap:true},dest:'36R'}
 ];
 let game=null;
 function toast(g,text){g.toasts.push({text,t:g.t});if(g.toasts.length>3)g.toasts.shift();}
@@ -18,7 +18,7 @@ function newGame(mi,mode){
   clearGame();
   const M=typeof mi==='object'?mi:MISSIONS3[mi],sp=currentSpec();
   const kind=M.start.air||M.start.agl&&!M.start.rw?'landing':'takeoff';const p=newPlane(sp,mode==='attract'?'takeoff':kind,M.route&&mode!=='attract'?{payload:M.route.payload,fuel:M.route.start==='approach'?Math.min(M.route.fuel,Math.max(sp.fuelCap*0.08,M.route.fuel-M.route.trip)):M.route.fuel}:null);const A=buildAircraft(sp);scene.add(A.g);
-  const g={mi:typeof mi==='object'?-1:mi,M:Object.assign({},M),mode,timeScale:1,status:'play',plane:p,A,wind:V(),t:0,time:0,toasts:[],stats:{sink:null,offset:0},flags:{},rings:[],fx:[],
+  const g={mi:typeof mi==='object'?-1:mi,M:Object.assign({},M,sp.heli&&M.heliSummary?{summary:M.heliSummary}:{}),mode,timeScale:1,status:'play',plane:p,A,wind:V(),t:0,time:0,toasts:[],stats:{sink:null,offset:0},flags:{},rings:[],fx:[],
     opts:{assist:progress.assist,landAssist:progress.landAssist},cam:{mode:progress.camMode||'chase',pos:V(),init:false,orbit:0},endT:0,shown:false};
   if(M.wind)g.wind.set(M.wind[0],0,M.wind[1]);
   applySky(mode==='attract'?'day':M.sky);
@@ -27,10 +27,10 @@ function newGame(mi,mode){
   else if(st.rw)placeOnRunway(p,st.rw,st.at);
   else if(st.air){const e=END(st.air);const agl=st.agl||st.dist*Math.tan(3*D2R)+sp.gearH;
     // start with a manoeuvring flap setting at a comfortable speed for this weight
-    const fi=sp.glass?sp.flaps.findIndex(f=>f.pos>=0.28):0,kmh=Math.max(sp.appKmh+50,stallKmh(sp,mass(p),sp.flaps[fi].pos)*1.4);
+    const fi=sp.glass?sp.flaps.findIndex(f=>f.pos>=0.28):0,kmh=sp.heli?140:Math.max(sp.appKmh+50,stallKmh(sp,mass(p),sp.flaps[fi].pos)*1.4);
     placeInAir(p,e.T.x-e.dx*st.dist,e.T.z-e.dz*st.dist,agl,e.hdg,kmh,0.35,fi);
     if(st.ap){g.opts.assist=true;p.ap.on=true;p.ap.at=true;apSync(p);p.ap.hdg=Math.round(e.hdg);p.ap.alt=Math.round((agl+ELEV)/FT/100)*100*FT;}}
-  else placeInAir(p,st.x,st.z,st.agl,st.hdg,Math.max(st.kmh,stallKmh(sp,mass(p),0)*1.4),0.55);
+  else placeInAir(p,st.x,st.z,st.agl,st.hdg,sp.heli?st.kmh:Math.max(st.kmh,stallKmh(sp,mass(p),0)*1.4),0.55);
   const ringDefs=M.rings&&mode==='play'?M.rings.slice():[];
   if(M.oldcity&&mode==='play'){const mn=LANDMARKS.minar,bd=LANDMARKS.badshahi;let dx=mn.x-st.x,dz=mn.z-st.z;const l=Math.hypot(dx,dz);dx/=l;dz/=l;
     ringDefs.push({x:mn.x-dx*260+dz*160,z:mn.z-dz*260-dx*160,y:150,nx:dx,nz:dz});
@@ -66,7 +66,7 @@ function missionUpdate(g,dt){
   // overspeed: over VMO or MMO (reported in a career flight)
   if(!p.onGround&&(p.ias*3.6>p.spec.vmoKmh*1.02||(p.spec.mmo&&p.mach>p.spec.mmo+0.01)))g.flags.overspeedT=(g.flags.overspeedT||0)+dt;
   switch(M.key){
-    case 'depart':if(!p.onGround&&p.agl>=600&&p.gearPos<0.03&&flapsUp(p))finish(g,true,'A clean departure from Lahore.');break;
+    case 'depart':if(!p.onGround&&p.agl>=600&&(p.gearPos<0.03||p.spec.fixedGear)&&flapsUp(p))finish(g,true,'A clean departure from Lahore.');break;
     case 'route':{if(!stopped)break;const P=M.route,dest=AIRPORT_BY_ICAO[P.dest];
       if(REGION.icao===P.dest){const rw=onRunway(p.pos.x,p.pos.z,5);finish(g,true,`Arrived at ${dest.name}${rw?', runway '+rw.id:''}. Touchdown at ${(g.stats.sink||0).toFixed(1)} m/s, ${g.stats.offset.toFixed(0)} m from the centreline.`);}
       else finish(g,false,`You landed at ${REGION.name||'the wrong airport'} instead of ${dest.name}. Follow the magenta route on the ND, or use NAV (N).`);break;}

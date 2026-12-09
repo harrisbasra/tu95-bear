@@ -15,6 +15,7 @@ function isaMSL(h){return isa(h-ELEV);}
 function cruiseTas(sp,alt){return sp.cruise.mach*isaMSL(alt).a;}
 // sfcK scales the fuel consumption of small engines (business jets), so the range on full tanks matches the published range
 function burnPerKm(sp,m,alt){const v=cruiseTas(sp,alt),M=sp.cruise.mach,T=m*G/sp.cruise.ld;let ff;
+  if(sp.heli)return sp.psfc*heliPower(sp,m*G,sp.cruise.kmh/3.6,isaMSL(alt).rho)/(sp.cruise.kmh/3.6)*1000;
   if(sp.engType==='turboprop')ff=6.9e-8*T*v/0.85;else ff=(sp.engType==='lowbypass'?1.6e-5:1.0e-5)*(1+0.6*M)*T*(sp.sfcK||1);return ff/v*1000;}
 const ENDS_OF=ap=>ap.rwys.flatMap(r=>r.ends.map((e,i)=>{const o=r.ends[1-i];return{n:e.n,lat:e.lat,lon:e.lon,hdg:gcBearing([e.lat,e.lon],[o.lat,o.lon]),len:gcDist([e.lat,e.lon],[o.lat,o.lon])-(e.disp||0),ils:(r.ils||[]).includes(e.n)};}));
 // the end whose direction best matches a heading (no wind, so the most direct runway), preferring ILS and length
@@ -26,10 +27,10 @@ function planFlight(sp,depI,destI,opts){opts=opts||{};const dep=AIRPORT_BY_ICAO[
   // waypoints: a local flight first flies 30 km out on the departure heading, then turns for the final approach fix
   const wps=depI===destI?[gcPoint([depEnd.lat,depEnd.lon],depEnd.hdg,30000+depEnd.len),faf]:[faf];
   // a whole flight level (thousands of feet above sea level), lower on short hops
-  const alt=Math.round((clamp(dist*0.035,3000,sp.cruise.alt)+Math.max(dep.elev,dest.elev))/FT/1000)*1000*FT;
+  const alt=Math.round((clamp(dist*0.035,Math.min(3000,sp.cruise.alt),sp.cruise.alt)+Math.max(dep.elev,dest.elev))/FT/1000)*1000*FT;
   const tas=cruiseTas(sp,alt),hours=dist/tas/3600+0.35;
   let payload=Math.round(sp.payload*(opts.load===undefined?0.6:opts.load));
-  const tripM=(sp.oew+payload+sp.fuelCap*0.3);let trip=burnPerKm(sp,tripM,alt)*dist/1000*1.06+600;const reserve=burnPerKm(sp,tripM,alt)*tas*3.6*0.75; // 45 minutes
+  const tripM=(sp.oew+payload+sp.fuelCap*0.3);let trip=burnPerKm(sp,tripM,alt)*dist/1000*1.06+Math.min(600,sp.fuelCap*0.04);/* taxi and approach, smaller for small tanks */const reserve=burnPerKm(sp,tripM,alt)*tas*3.6*0.75; // 45 minutes
   let fuel=Math.round(trip+reserve);let range=true;
   if(fuel>sp.fuelCap){range=false;fuel=sp.fuelCap;}
   if(sp.oew+payload+fuel>sp.mtow){payload=Math.max(0,Math.round(sp.mtow-sp.oew-fuel));}
@@ -59,7 +60,8 @@ function routeUpdate(g,dt){const P=g.M.route,p=g.plane;if(!P)return;
   let rest=passedFaf?gcDist(here,thrP):gcDist(here,wps[wi]);for(let i=wi;i<wps.length-1;i++)rest+=gcDist(wps[i],wps[i+1]);if(!passedFaf)rest+=18000;
   const dPath=rest,altT=Math.min(P.alt,dest.elev+Math.max(passedFaf?0:600,dPath*Math.tan(3*D2R)));
   const kt250=250*KT,iasCr=cruiseTas(p.spec,P.alt)*Math.sqrt(isaMSL(P.alt).rho/1.225)*3.6;
-  const spdT=wi>=wps.length-1&&dFaf<25000?Math.min(210*KT,p.spec.vmoKmh):msl<3050?kt250:Math.min(msl>P.alt-600?iasCr:290*KT,p.spec.vmoKmh*0.95);
+  let spdT=wi>=wps.length-1&&dFaf<25000?Math.min(210*KT,p.spec.vmoKmh):msl<3050?kt250:Math.min(msl>P.alt-600?iasCr:290*KT,p.spec.vmoKmh*0.95);
+  if(p.spec.heli)spdT=wi>=wps.length-1&&dFaf<25000?Math.min(120*KT,p.spec.cruise.kmh):p.spec.cruise.kmh;
   g.nav={track:gcBearing(here,target),dist:dDest,dFaf,altT,spdT,passed:passedFaf,target,remaining:dPath};
   // region changes
   if(!g.regionBusy){
@@ -79,7 +81,7 @@ function skipToDescent(g){const P=g.M.route,p=g.plane;if(!P){toast(g,'Skipping a
   const ll=toLatLon(p.pos.x,p.pos.z);const skipped=Math.max(0,gcDist([ll.lat,ll.lon],pt));
   const used=burnPerKm(p.spec,p.m,P.alt)*skipped/1000;p.fuelKg=Math.max(0,p.fuelKg-used);p.fuel=p.fuelKg/p.spec.fuelCap;g.time+=skipped/Math.max(100,cruiseTas(p.spec,P.alt));g.skippedKm=(g.skippedKm||0)+skipped/1000;
   scene.remove(g.A.g);setRegion(dest);REGION_OSM=window.TU95_OSM&&TU95_OSM[dest.icao]||null;for(const f of g.fx)scene.remove(f.s);g.fx=[];buildWorld();applySky(g.M.sky);scene.add(g.A.g);
-  const q=geo(pt[0],pt[1]);const hdg=gcBearing(pt,P.faf)*R2D;const alt=(60000+18000)*Math.tan(3*D2R);
-  p.gearDown=false;p.gearPos=0;p.flapIdx=0;p.flapPos=0;placeInAir(p,q.x,q.z,alt,(hdg+360)%360,250*KT,0.4,0);
-  p.ap.on=true;p.ap.at=true;p.ap.lat='NAV';p.ap.vnav=true;apSync(p);p.ap.spd=250*KT;g.timeScale=1;g.M.dest=P.arrEnd;g.cam.init=false;finishStep(p);
+  const q=geo(pt[0],pt[1]);const hdg=gcBearing(pt,P.faf)*R2D;const alt=p.spec.heli?Math.max(600,P.alt-dest.elev):(60000+18000)*Math.tan(3*D2R);
+  p.gearDown=false;p.gearPos=0;p.flapIdx=0;p.flapPos=0;p.gearDown=!!p.spec.fixedGear;p.gearPos=p.gearDown?1:0;placeInAir(p,q.x,q.z,alt,(hdg+360)%360,250*KT,0.4,0);
+  p.ap.on=true;p.ap.at=true;p.ap.lat='NAV';p.ap.vnav=true;apSync(p);p.ap.spd=p.spec.heli?p.spec.cruise.kmh:250*KT;g.timeScale=1;g.M.dest=P.arrEnd;g.cam.init=false;finishStep(p);
   toast(g,`Skipped ${Math.round(skipped/1000).toLocaleString('en-GB')} km and burned ${Math.round(used).toLocaleString('en-GB')} kg of fuel. Descending to ${dest.city}`);}

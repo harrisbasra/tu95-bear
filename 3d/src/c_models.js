@@ -49,6 +49,7 @@ function decalTex(kind){
   const t=new THREE.CanvasTexture(cv);t.anisotropy=4;return t;}
 function buildAircraft(sp){
   if(sp.geo)return buildAirliner(sp);
+  if(sp.heli)return buildHeli(sp);
   const S=shared(),M=sp.model;
   const bodyM=stdMat(M.color,{vertexColors:true}),wingM=stdMat(M.color),acc=stdMat(M.accent);
   const g=new THREE.Group();const parts={props:[],flaps:[],gear:[],swing:[],ab:[],lights:{},discs:[],blades:[]};
@@ -154,4 +155,6 @@ function setAircraftState(A,p,t){
   for(const s of P.swing)s.g.rotation.y=-p.sweep*s.s;
   for(const gl of P.gear){gl.leg.position.y=(1-p.gearPos)*gl.up;gl.leg.visible=p.gearPos>0.04;}
   for(const c of P.ab){c.visible=p.ab>0.03;c.scale.set(1,0.6+p.ab*0.7,1);}
+  // helicopter rotors: turn with the rotor speed; the disc shows the blur
+  for(const r of P.rotors||[]){const n=p.rpm||0;if(r.axis==='z')r.g.rotation.z+=r.dir*r.w*n*t;else r.g.rotation.y+=r.dir*r.w*n*t;r.disc.opacity=clamp(n,0,1)*(r.max||0.16);}
 }

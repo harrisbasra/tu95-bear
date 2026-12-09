@@ -52,10 +52,11 @@ A full 3D version, with **Allama Iqbal International Airport (OPLA), Lahore** as
 
 - **A flight-deck menu.** Glass panels over the live airport, with missions, the hangar and its spec bars, settings and controls in one place, plus world routes, career and a free camera.
 - **Explore.** Fly a free camera round any of the eight cities to see the landmarks, the airport and the aircraft up close.
-- **Seventeen aircraft with real numbers.**
+- **Twenty aircraft with real numbers.**
   - **Bombers and transports:** Tu-95MS, C-130J, C-17A, B-52H, B-1B and Tu-160.
   - **Airliners:** Boeing 737-800, 747-400, 777-300ER and 787-9, and Airbus A320, A350-900 and A380-800.
   - **Private jets:** Gulfstream G650ER, Bombardier Global 7500, Dassault Falcon 8X and Embraer Phenom 300E.
+  - **Helicopters:** Airbus H125, Leonardo AW139 and Boeing CH-47F Chinook.
   - **Published data:** each one uses its published empty, landing and takeoff weights, fuel, wing area, span, thrust, speed limits and flap detents. Lift is calibrated from the real approach speed, so a heavy 777 needs the runway and a light A320 floats.
 - **Real airliner shapes.**
   - **Fuselages:** proportions from published three-views, the 747's upper deck and the A380's double deck.
@@ -64,15 +65,24 @@ A full 3D version, with **Allama Iqbal International Airport (OPLA), Lahore** as
   - **Details:** windows, doors, an APU exhaust, strobes and beacons.
   - **Paint:** every airliner wears the game's own invented house colours. There are no airline liveries or manufacturer logos.
 - **Private jets with their own look.** Engines on the rear fuselage, T-tails (and the Falcon's third engine in the tail), big oval cabin windows, and an invented paint scheme for each: midnight blue and gold, graphite, bordeaux and champagne, and lagoon teal.
+- **Helicopters that fly like helicopters.**
+  - **Collective, cyclic and pedals:** <kbd>W</kbd> / <kbd>S</kbd> raise and lower the collective, the arrows tilt the rotor, <kbd>A</kbd> / <kbd>D</kbd> are the pedals.
+  - **A real rotor model:** thrust from blade-element and momentum theory, so hover, translational lift, ground effect, autorotation-like descents and the vortex ring state all come out of the same equations. Engines are governed to hold the rotor speed until they run out of power, then the rotor droops.
+  - **Calibrated from published figures:** each type's hover ceiling, fast cruise speed and range set its rotor efficiency, drag and fuel burn.
+  - **Flight assist** works like a modern stability system: it holds the attitude and heading, holds a hover when you let go at low speed, and the collective keys ask for a climb or descent rate. Turn it off in Settings to fly the raw collective and fight the torque yourself.
+  - **Land anywhere flat:** a runway, the grass or a rooftop. Come to a hover first and set down at under about 1 m/s.
+  - **Details:** turning main and tail rotors, the Chinook's two counter-rotating rotors, skids on the H125 and retractable wheels on the AW139.
 - **3D cockpits** (<kbd>C</kbd> cycles chase, cockpit and tower).
   - **Airliners and private jets:** a glass cockpit built as real geometry (with a sidestick in the Falcon).
     - Live displays: PFD (attitude, speed and altitude tapes, vertical speed, heading, flight director, ILS deviation and flight modes), ND (map with runways and the route to the runway) and engine and systems pages.
     - Controls: an MCP or FCU you can click, an overhead panel, a moving yoke or Airbus sidestick, and thrust, flap, speedbrake and gear levers.
   - **Bombers and transports:** a classic panel of round gauges. Soviet types get the turquoise of the real thing.
+  - **Helicopters:** a low panel under a wide canopy, with rotor speed and torque gauges, a cyclic, a collective lever and pedals. The pilot sits on the right.
   - **Free look and units:** drag to look around. The instruments read knots and feet, like the real aircraft.
 - **Autopilot and autothrottle** on every aircraft.
   - **Modes:** heading, altitude and speed hold.
   - **Approach mode:** captures the localiser and glide path, then flares, retards, rolls out on the centreline and brakes with reverse thrust. It's a full autoland.
+  - **Helicopters:** the approach slows down along the glide path to a hover over the runway, then lets down at about 1 m/s.
 - **Eight airports, one region at a time.**
   - **Pakistan:** Lahore (OPLA), Islamabad (OPIS) and Karachi (OPKC).
   - **Elsewhere:** Dubai (OMDB), London Heathrow (EGLL), New York JFK (KJFK), Istanbul (LTFM) and Jeddah (OEJN).
@@ -94,6 +104,7 @@ A full 3D version, with **Allama Iqbal International Airport (OPLA), Lahore** as
   - **Costs from the flight you actually flew:** the fuel the flight model burned at that airport's price, landing fees by aircraft weight, crew hours and maintenance.
   - **Fleet:** hard landings add wear, worn aircraft lose a little thrust, and below 25% they're grounded until a maintenance check. Lease, buy new or used, and sell.
   - **Bank:** a bank account with a statement, loans with interest and monthly repayments, and monthly summaries. You rise through the ranks as your hours build.
+  - **Airliners and transports:** private jets and helicopters aren't in the career yet.
   - **Virtual credits only.** Credits have no real value, and nothing in the game takes real money. The whole economy is tunable from one `ECON` object in `3d/src/f_career.js`. It is balanced for a game, not real airline finances: aircraft cost about a tenth of their real market value.
 - **Allama Iqbal International, mapped.**
   - **From OpenStreetMap:** taxiways (B to Z), aprons, stands, jet bridges and the footprints of the 2,500 buildings around the field.
@@ -135,6 +146,8 @@ A full 3D version, with **Allama Iqbal International Airport (OPLA), Lahore** as
 | **Career mode**: jobs from your aircraft's airport | **Glass cockpit** on final |
 | <img src="docs/screenshots/3d-jfk.png" alt="JFK from the air with Jamaica Bay behind"> | <img src="docs/screenshots/3d-night.png" alt="Night approach to 18L with the city lights to the west"> |
 | **New York JFK** from OpenStreetMap, with Jamaica Bay | **Night arrival** on 18L at Lahore |
+| <img src="docs/screenshots/3d-private-jet.png" alt="Gulfstream G650ER in midnight blue and gold, climbing over the fields east of Lahore at dusk"> | <img src="docs/screenshots/3d-helicopter.png" alt="Airbus H125 in white and crimson over Lahore at dusk"> |
+| **G650ER**: private jets with their own paint | **H125**: helicopters with a real rotor model |
 
 ### 3D controls
 
@@ -153,7 +166,9 @@ A full 3D version, with **Allama Iqbal International Airport (OPLA), Lahore** as
 | <kbd>C</kbd> | Camera: chase, cockpit, tower. Drag to look around; double-tap to recentre |
 | <kbd>P</kbd> / <kbd>Esc</kbd>, <kbd>R</kbd> | Pause, restart |
 
-On touch screens, a stick on the left flies the aircraft and a slider on the right sets the power. In the cockpit you can also tap the autopilot panel.
+In a helicopter, <kbd>W</kbd> / <kbd>S</kbd> work the collective (with flight assist on they ask for a climb or descent, and letting go holds the height), the arrows are the cyclic, and <kbd>A</kbd> / <kbd>D</kbd> are the pedals. Let go of the stick at low speed and the assist holds a hover. <kbd>G</kbd> works the AW139's wheels; there are no flaps or speedbrake.
+
+On touch screens, a stick on the left flies the aircraft and a slider on the right sets the power (the collective in a helicopter). In the cockpit you can also tap the autopilot panel.
 
 | Controller | Action |
 |---|---|
@@ -172,6 +187,7 @@ On touch screens, a stick on the left flies the aircraft and a slider on the rig
   - EASA and FAA type-certificate data, and USAF fact sheets.
   - Standard references for the Tupolev types.
   - Private jets: UK CAA and EASA type certificate data sheets (Gulfstream GVI, Bombardier BD-700-2A12, Dassault Falcon 7X/8X, Embraer EMB-505) and the makers' published specifications. Their flap detents, flap limit speeds and some reference speeds aren't published and are estimates from type training material; the Falcon 8X's wing area and speed limits are Falcon 7X figures. Fuel burn is set so the range on full tanks is about the published range plus reserves.
+  - Helicopters: EASA type certificate data sheets (AS 350 for the H125, AW139), Airbus and Leonardo technical data, and the US Army and Boeing CH-47 fact sheets. Rotor speeds, the CH-47F's maximum continuous power, hover ceiling and rotor spacing are estimates, and its range is twice the published mission radius. Shapes are approximate.
   - Reference speeds (Vref) and turboprop static thrust are estimates from published data. Planform details are approximate.
 - **Airports:**
   - Runway ends, displaced thresholds, lengths and widths come from [OurAirports](https://ourairports.com/data/) (public domain), which is compiled from the national AIPs. ILS is assumed on every runway end at the big international airports; Lahore's is verified.
@@ -195,9 +211,11 @@ The 3D game uses [three.js](https://threejs.org/) r128 from cdnjs and otherwise 
 | `c_models.js` | Procedural bombers and transports built from fuselage stations, aerofoil slabs and engine pods |
 | `c_airliners.js` | Airliner specs and the airliner builder: fuselage texture, cranked wings, wingtips, nacelles, bogies |
 | `c_bizjets.js` | Business jet specs and paint schemes, built with the airliner builder (rear engines, T-tails) |
+| `c_helis.js` | Helicopter specs, paint and the helicopter builder: body, rotors, skids or wheels |
 | `d_world.js` | Sky, terrain, runways and their lighting, the city, landmarks, river, trees and clouds |
 | `d_airport.js` | Builds the taxiways, aprons, stands, jet bridges, buildings and parked airliners from the airport's map data |
 | `e_physics.js` | The 3D flight model, ground handling and touchdown checks |
+| `e_heli.js` | The helicopter flight model (rotor, power and governor, ground effect, landings) and the helicopter autopilot |
 | `e_autopilot.js` | Autopilot and autothrottle, approach mode and autoland |
 | `f_game.js` | Missions, rings, effects and cameras |
 | `f_career.js` | Career mode: the `ECON` settings, jobs, settlement, fleet, bank, loans and months |
@@ -303,7 +321,7 @@ Every push to `main` deploys both games to **GitHub Pages** through [`.github/wo
 
 The code is released under the [MIT License](LICENSE). © 2026 Harris Khalid ([@harrisbasra](https://github.com/harrisbasra)).
 
-"Ту-95 Bear" and the @harrisbasra™ name and branding identify the original game and are not covered by the code license. If you publish a fork, please give it your own name and keep the original credit. Aircraft names, including Boeing 737, 747, 777 and 787, Airbus A320, A350 and A380, Gulfstream G650, Bombardier Global, Dassault Falcon and Embraer Phenom, belong to their respective manufacturers and operators. They are used here only to describe the aircraft, and this project is not affiliated with or endorsed by any of them. Airport and landmark layouts are simplified.
+"Ту-95 Bear" and the @harrisbasra™ name and branding identify the original game and are not covered by the code license. If you publish a fork, please give it your own name and keep the original credit. Aircraft names, including Boeing 737, 747, 777 and 787, Airbus A320, A350 and A380, Gulfstream G650, Bombardier Global, Dassault Falcon, Embraer Phenom, Airbus H125, Leonardo AW139 and Boeing CH-47 Chinook, belong to their respective manufacturers and operators. They are used here only to describe the aircraft, and this project is not affiliated with or endorsed by any of them. Airport and landmark layouts are simplified.
 
 The airport map data in `3d/data/` (every file except `world.js`) is derived from [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors, and is available under the [Open Database Licence](https://opendatacommons.org/licenses/odbl/).
 

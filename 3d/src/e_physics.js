@@ -30,6 +30,7 @@ function vspeeds(sp,m){const ld=sp.flaps[sp.ldgFlap].pos,to=sp.flaps[sp.toFlap].
   return{vref:vsl*1.23,vapp:vsl*1.23+5*KT,vr:vst*1.1,v2:vst*1.2,vs:vsl};}
 // Turns published numbers into flight-model coefficients. Run once per aircraft.
 function prepSpec(a){
+  if(a.heli)return prepHeli(a);
   a.cat=a.cat||'military';a.glass=a.cat==='airliner'||a.cat==='bizjet';a.engType=a.engType||(a.prop?'turboprop':'turbofan');
   if(!a.flaps)a.flaps=[{n:'Up',pos:0},{n:'Takeoff',pos:0.45,vfe:a.flapMax},{n:'Landing',pos:1,vfe:a.flapMax}];
   if(a.toFlap===undefined)a.toFlap=1;if(a.ldgFlap===undefined)a.ldgFlap=a.flaps.length-1;
@@ -58,10 +59,10 @@ function newPlane(sp,kind,load){const L=load||loadout(sp,kind||'takeoff');
     sweep:sp.swing?sp.swing.min:0,payload:L.payload,fuelKg:L.fuel,fuel:L.fuel/sp.fuelCap,engineMax:1,alive:true,v:0,agl:0,alpha:0,beta:0,stalled:false,liftT:0,
     hdg:0,pitch:0,bank:0,vs:0,ias:0,mach:0,spd:0,gsp:0,rev:0,ff:0,m:sp.oew+L.payload+L.fuel,ap:newAP()};}
 function restY(p){return-(p.spec.mainX*Math.sin(p.pitch)-p.spec.gearH*Math.cos(p.pitch));}
-function placeOnRunway(p,endName,at){const e=END(endName);p.hdg=e.hdg*D2R;p.pitch=0;p.bank=0;p.q.copy(quatFrom(p.hdg,0,0));
+function placeOnRunway(p,endName,at){const e=END(endName);if(p.spec.heli)return placeHeliGround(p,e.T.x+e.dx*at,e.T.z+e.dz*at,e.hdg);p.hdg=e.hdg*D2R;p.pitch=0;p.bank=0;p.q.copy(quatFrom(p.hdg,0,0));
   p.pos.set(e.T.x+e.dx*at,0,e.T.z+e.dz*at);p.pos.y=restY(p);p.vel.set(0,0,0);p.onGround=true;p.gearDown=true;p.gearPos=1;p.flapIdx=p.spec.toFlap;p.flapPos=flapTarget(p);axes(p);}
 function sweepTarget(p,kmh){const w=p.spec.swing;if(!flapsUp(p)||p.flapPos>0.02||p.gearDown)return w.min;return lerp(w.min,w.max,smooth((kmh-480)/600));}
-function placeInAir(p,x,z,agl,hdgDeg,kmh,thr,flapIdx){
+function placeInAir(p,x,z,agl,hdgDeg,kmh,thr,flapIdx){if(p.spec.heli)return placeHeliAir(p,x,z,agl,hdgDeg,kmh);
   const sp=p.spec,v=kmh/3.6*Math.sqrt(1.225/rho(agl));p.pos.set(x,agl,z);p.hdg=hdgDeg*D2R;p.thr=thr;p.rpm=thr;p.gearDown=false;p.gearPos=0;p.flapIdx=flapIdx||0;p.flapPos=flapTarget(p);p.onGround=false;
   if(sp.swing)p.sweep=sweepTarget(p,kmh);const sw=sp.swing?(p.sweep-sp.swing.min)/(sp.swing.max-sp.swing.min):0;
   const q=0.5*rho(agl)*v*v,CL0=sp.cl0+flapCamber(sp,p.flapPos*(1-sw)),CLn=mass(p)*G/(q*sp.S);const a=clamp((CLn-CL0)/(sp.cla*(1-0.3*sw))-sp.inc,-0.05,0.2);
@@ -72,7 +73,7 @@ function thrustAvail(sp,v,M,r){const dr=r/1.225;
   if(sp.engType==='turboprop'){const Ts=sp.T,P=sp.power*0.85;return Ts/Math.sqrt(1+Math.pow(Ts*v/P,2))*Math.pow(dr,0.7);}
   if(sp.engType==='lowbypass')return sp.T*(1-0.35*M+0.38*M*M)*Math.pow(dr,0.75);
   return sp.T*Math.max(0.2,1-0.85*M+0.62*M*M)*Math.pow(dr,0.8);}
-function stepPlane(g,dt){
+function stepPlane(g,dt){if(g.plane.spec.heli)return stepHeli(g,dt);
   const p=g.plane,sp=p.spec;if(!p.alive)return;
   const MASS=mass(p),S=sp.S,ctl=g.mode==='play'&&g.status==='play';p.m=MASS;
   axes(p);

@@ -14,13 +14,15 @@ function currentPlan(){const sp=AIRCRAFT_BY_ID[$('#m-plane').value]||currentSpec
 function planInfo(){MAP.dep=$('#m-dep').value;MAP.dest=$('#m-dest').value;const P=currentPlan(),sp=AIRCRAFT_BY_ID[P.spec];const dl=$('#m-info');dl.innerHTML='';
   const add=(k,v,warn)=>{const a=document.createElement('dt');a.textContent=k;const b=document.createElement('dd');b.textContent=v;if(warn)b.className='warn';dl.append(a,b);};
   const h=Math.floor(P.hours),m=Math.round((P.hours-h)*60);
+  // weights in kilograms for light aircraft, tonnes for the rest
+  const wt=kg=>sp.mtow<10000?`${Math.round(kg).toLocaleString('en-GB')} kg`:`${(kg/1000).toFixed(1)} t`;
   if(P.dep===P.dest)add('Flight','A local flight: take off, fly round and land');
   else{add('Distance',`${Math.round(P.dist/1000).toLocaleString('en-GB')} km (${Math.round(P.dist/1852).toLocaleString('en-GB')} nm)`);
-    add('Cruise',`FL${Math.round((P.alt-0)/FT/100)} at Mach ${sp.cruise.mach.toFixed(2)}, about ${Math.round(P.tas*3.6)} km/h`);add('Block time',`${h} h ${String(m).padStart(2,'0')} min`);}
+    add('Cruise',sp.heli?`${Math.round(P.alt).toLocaleString('en-GB')} m at about ${Math.round(sp.cruise.kmh)} km/h`:`FL${Math.round((P.alt-0)/FT/100)} at Mach ${sp.cruise.mach.toFixed(2)}, about ${Math.round(P.tas*3.6)} km/h`);add('Block time',`${h} h ${String(m).padStart(2,'0')} min`);}
   add('Runways',`${P.depEnd} out, ${P.arrEnd} in`);
-  add('Fuel',`${(P.fuel/1000).toFixed(1)} t of ${(sp.fuelCap/1000).toFixed(0)} t (trip ${(P.trip/1000).toFixed(1)} t plus reserves)`,!P.range);
-  add('Payload',sp.pax?`${(P.payload/1000).toFixed(1)} t, about ${P.pax} passengers`:`${(P.payload/1000).toFixed(1)} t`);
-  add('Takeoff weight',`${((sp.oew+P.payload+P.fuel)/1000).toFixed(0)} t (max ${(sp.mtow/1000).toFixed(0)} t)`);
+  add('Fuel',`${wt(P.fuel)} of ${wt(sp.fuelCap)} (trip ${wt(P.trip)} plus reserves)`,!P.range);
+  add('Payload',sp.pax?`${wt(P.payload)}, about ${P.pax} passengers`:wt(P.payload));
+  add('Takeoff weight',`${wt(sp.oew+P.payload+P.fuel)} (max ${wt(sp.mtow)})`);
   if(!P.range)add('Range','Beyond this aircraft’s range: you will run out of fuel. Pick a closer airport or another aircraft.',true);
   $('#m-fly').disabled=!P.range;MAP.plan=P;drawMap();}
 // equirectangular map, sized to the canvas
