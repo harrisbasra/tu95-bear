@@ -6,6 +6,7 @@ Needs Python 3 with Playwright (pip install playwright) and Google Chrome. Start
     python3 scripts/flytest.py http://localhost:8080/3d/ b738 a388
     MISSIONS=1,2,5,6 python3 scripts/flytest.py             # 6 is the hands-off autoland
     FINE=1 python3 scripts/flytest.py ...                   # print a detailed log of the last part of each flight
+    FINAL=1 ROUTES=OPLA:OPIS python3 scripts/flytest.py ... # on routes, skip to final (10 km out) instead of to the descent
 
 Helicopters get their own scripted pilot (raw collective, cyclic and pedals, flight assist on), allowed 20 minutes a mission.
 Missions by index: 1 departure from 36R, 2 straight-in to 36R, 5 night crosswind arrival on 18L, 6 autoland on 36R.
@@ -58,7 +59,7 @@ async ({id, mission}) => {
         if (P && p.agl > 120 && kmh > 100) { IN.thrSet = null; IN.pitch = 0; IN.roll = 0; B.apEngage(g, true); B.act('nav'); B.act('vnav'); g.flags.ap = true; }
       } else if (P || g.M.key === 'autoland') {
         IN.thrSet = null; IN.pitch = 0; IN.roll = 0;
-        if (P && !g.flags.skipped && p.agl > 400 && B.REGION.icao !== P.dest) { B.skipToDescent(g); g.flags.skipped = true; }
+        if (P && !g.flags.skipped && p.agl > 400 && B.REGION.icao !== P.dest) { B[window.__skip || 'skipToDescent'](g); g.flags.skipped = true; }
         const near = P ? (B.REGION.icao === P.dest && g.nav && g.nav.dFaf < 6000) : t > 1;
         if (near && !p.ap.app && !p.onGround) B.apArmApp(g);
         if ((P ? B.REGION.icao === P.dest : true) && !p.gearDown && !sp.fixedGear && p.ap.gs) B.act('gear');
@@ -99,7 +100,7 @@ async ({id, mission}) => {
         IN.thrSet = g.flags.ap ? null : thr;
       } else {
         IN.pitch = 0; IN.roll = 0; IN.thrSet = null;
-        if (!g.flags.skipped && p.agl > 2500 && B.REGION.icao !== P.dest) { B.skipToDescent(g); g.flags.skipped = true; }
+        if (!g.flags.skipped && p.agl > 2500 && B.REGION.icao !== P.dest) { B[window.__skip || 'skipToDescent'](g); g.flags.skipped = true; }
         if (B.REGION.icao === P.dest && g.nav) {
           if (!p.ap.app && g.nav.dFaf < 6000) B.apArmApp(g);
           if (g.nav.dFaf < 14000 && !p.gearDown) B.act('gear');
@@ -176,6 +177,7 @@ with sync_playwright() as pw:
     page.add_init_script(INIT)
     import os
     if os.environ.get('FINE'): page.add_init_script('window.__fine=1')
+    if os.environ.get('FINAL'): page.add_init_script("window.__skip='skipToFinal'")
     page.goto(URL, wait_until='commit')
     page.wait_for_function('window.__bear3d && !document.querySelector("#menu").classList.contains("hidden")', timeout=60000)
     if os.environ.get('CAREER'):

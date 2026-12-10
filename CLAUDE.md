@@ -27,7 +27,7 @@ Owner: Harris Khalid (@harrisbasra). The game, its name and the @harrisbasra™ 
 ## Accuracy rules
 - Real-world data (runway thresholds, lengths, elevations, aircraft facts) must come from published sources; say in the UI/README when something is simplified or approximate.
 - No real airline liveries or manufacturer logos. Aircraft and landmark names are used descriptively only.
-- Routes: `ROUTES=OPLA:OPIS,EGLL:KJFK python3 scripts/flytest.py http://localhost:8080/3d/ a320 b77w`. Career: `CAREER=4 python3 scripts/flytest.py`.
+- Routes: `ROUTES=OPLA:OPIS,EGLL:KJFK python3 scripts/flytest.py http://localhost:8080/3d/ a320 b77w` (add `FINAL=1` to use the skip to final). Career: `CAREER=4 python3 scripts/flytest.py`.
 - Fly-test changes to physics with `MISSIONS=1,2,5,6 python3 scripts/flytest.py` (needs `npm start` running, Python Playwright and Google Chrome) for every aircraft before shipping. All must pass.
 - OSM-derived data must keep the "© OpenStreetMap contributors" credit (checked by `npm run check`).
 

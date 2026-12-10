@@ -78,8 +78,8 @@ function stepHeli(g,dt){
   else p.colI=0;
   // a landing hint: coming down low while still moving fast usually ends nose-first in the ground
   p.hintT=Math.max(0,(p.hintT||0)-dt);
-  if(ctl&&g.mode==='play'&&!p.onGround&&!apc&&p.agl<25&&p.vs<-1&&Math.hypot(p.vel.x,p.vel.z)>11&&!p.hintT){p.hintT=10;
-    toast(g,`Too fast to land. Lift the nose with ${progress.invert?'↓':'↑'} to slow to a hover, then hold S to let down. ${progress.invert?'↑':'↓'} tilts the nose down.`);}
+  if(ctl&&g.mode==='play'&&!p.onGround&&!apc&&p.agl<80&&p.vs<-1&&Math.hypot(p.vel.x,p.vel.z)>11&&!p.hintT){p.hintT=12;
+    toast(g,`Too fast to land. Lift the nose with ${progress.invert?'↓':'↑'} to slow to a hover, then hold S to let down (${progress.invert?'↑':'↓'} tilts the nose down). Or press X: the autopilot flies the approach and lands.`);}
   // landing assist: cushion the last few metres (limit the sink rate to about 1 m/s)
   if(ctl&&g.opts.landAssist&&!p.onGround&&p.agl<5&&p.vs<-1.1&&!apc){p.thr=Math.max(p.thr,heliHoverCollective(sp,MASS,p.pos.y)*1.05);}
   // --- rotor: inflow, thrust and power ---

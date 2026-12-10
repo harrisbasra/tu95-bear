@@ -80,8 +80,27 @@ function skipToDescent(g){const P=g.M.route,p=g.plane;if(!P){toast(g,'Skipping a
   const back=gcBearing(P.faf,AIRPORT_BY_ICAO[P.dep].ref);const pt=gcPoint(P.faf,back,60000);const thr=[ae.lat,ae.lon];
   const ll=toLatLon(p.pos.x,p.pos.z);const skipped=Math.max(0,gcDist([ll.lat,ll.lon],pt));
   const used=burnPerKm(p.spec,p.m,P.alt)*skipped/1000;p.fuelKg=Math.max(0,p.fuelKg-used);p.fuel=p.fuelKg/p.spec.fuelCap;g.time+=skipped/Math.max(100,cruiseTas(p.spec,P.alt));g.skippedKm=(g.skippedKm||0)+skipped/1000;
-  scene.remove(g.A.g);setRegion(dest);REGION_OSM=window.TU95_OSM&&TU95_OSM[dest.icao]||null;for(const f of g.fx)scene.remove(f.s);g.fx=[];buildWorld();applySky(g.M.sky);scene.add(g.A.g);
+  arriveRegion(g,dest);
   const q=geo(pt[0],pt[1]);const hdg=gcBearing(pt,P.faf)*R2D;const alt=p.spec.heli?Math.max(600,P.alt-dest.elev):(60000+18000)*Math.tan(3*D2R);
   p.gearDown=false;p.gearPos=0;p.flapIdx=0;p.flapPos=0;p.gearDown=!!p.spec.fixedGear;p.gearPos=p.gearDown?1:0;placeInAir(p,q.x,q.z,alt,(hdg+360)%360,250*KT,0.4,0);
   p.ap.on=true;p.ap.at=true;p.ap.lat='NAV';p.ap.vnav=true;apSync(p);p.ap.spd=p.spec.heli?p.spec.cruise.kmh:250*KT;g.timeScale=1;g.M.dest=P.arrEnd;g.cam.init=false;finishStep(p);
   toast(g,`Skipped ${Math.round(skipped/1000).toLocaleString('en-GB')} km and burned ${Math.round(used).toLocaleString('en-GB')} kg of fuel. Descending to ${dest.city}`);}
+// load the destination's region around the aircraft (one region is in memory at a time)
+function arriveRegion(g,dest){scene.remove(g.A.g);setRegion(dest);REGION_OSM=window.TU95_OSM&&TU95_OSM[dest.icao]||null;for(const f of g.fx)scene.remove(f.s);g.fx=[];buildWorld();applySky(g.M.sky);scene.add(g.A.g);}
+// Skip to final: about 10 km from the arrival runway on its extended centreline, on the 3° glide path, gear down,
+// approach flap and speed, with the autopilot flying the approach (disconnect it to land by hand).
+// Fuel and time for the distance skipped are charged at the cruise burn, as for the skip to the descent.
+const FINAL_KM=10;
+function skipToFinal(g){const P=g.M.route,p=g.plane;if(!P){toast(g,'Skipping to final is for flights between airports');return;}if(p.onGround){toast(g,'Take off first');return;}
+  const dest=AIRPORT_BY_ICAO[P.dest],ae=ENDS_OF(dest).find(e=>e.n===P.arrEnd),thr=[ae.lat,ae.lon],pt=gcPoint(thr,ae.hdg+Math.PI,FINAL_KM*1000);
+  const ll=toLatLon(p.pos.x,p.pos.z),here=REGION.icao===P.dest?[ll.lat,ll.lon]:null,skipped=here?gcDist(here,pt):gcDist([ll.lat,ll.lon],pt);
+  if(here&&gcDist(here,thr)<(FINAL_KM+4)*1000){toast(g,'You are already close to the runway');return;}
+  const used=burnPerKm(p.spec,p.m,P.alt)*skipped/1000;p.fuelKg=Math.max(0,p.fuelKg-used);p.fuel=p.fuelKg/p.spec.fuelCap;g.time+=skipped/Math.max(100,cruiseTas(p.spec,P.alt));g.skippedKm=(g.skippedKm||0)+skipped/1000;
+  if(!here)arriveRegion(g,dest);
+  const sp=p.spec,e=END(P.arrEnd),d=FINAL_KM*1000,agl=d*Math.tan(3*D2R)+sp.gearH;
+  const fi=sp.heli?0:sp.glass?sp.flaps.findIndex(f=>f.pos>=0.28):0,kmh=sp.heli?140:Math.max(sp.appKmh+50,stallKmh(sp,mass(p),sp.flaps[Math.max(0,fi)].pos)*1.4);
+  placeInAir(p,e.T.x-e.dx*d,e.T.z-e.dz*d,agl,e.hdg,kmh,0.35,Math.max(0,fi));
+  p.gearDown=true;p.gearPos=1;p.thr=p.rpm=0.35;
+  g.opts.assist=true;g.timeScale=1;g.M.dest=P.arrEnd;g.cam.init=false;g.wi=(P.wps||[P.faf]).length;
+  p.ap.on=true;p.ap.at=!sp.heli;p.ap.vnav=false;apSync(p);p.ap.hdg=Math.round(e.hdg);p.ap.alt=Math.round((agl+ELEV)/FT/100)*100*FT;p.ap.spd=Math.round(kmh);p.ap.lat='HDG';p.ap.vert='ALT';p.ap.app=false;apArmApp(g);finishStep(p);
+  toast(g,`Skipped ${Math.round(skipped/1000).toLocaleString('en-GB')} km and burned ${Math.round(used).toLocaleString('en-GB')} kg of fuel. On final for runway ${P.arrEnd}, ${FINAL_KM} km out`);}

@@ -244,6 +244,7 @@ a{color:var(--accent)}
 .hud-btn:hover{border-color:var(--accent);box-shadow:0 0 16px rgba(62,230,255,.3)}
 .hud-btn.cam{right:calc(env(safe-area-inset-right,0px) + 58px);width:auto;padding:0 12px;font-size:14px}
 .hud-btn.time{right:calc(env(safe-area-inset-right,0px) + 148px);width:auto;padding:0 12px;font-size:14px}.hud-btn.skip{right:calc(env(safe-area-inset-right,0px) + 204px);width:auto;padding:0 12px;font-size:14px}
+.hud-btn.final{right:calc(env(safe-area-inset-right,0px) + 204px);width:auto;padding:0 12px;font-size:14px}.hud-btn.skip:not(.hidden)~.hud-btn.final{right:calc(env(safe-area-inset-right,0px) + 318px)}
 .touch{position:fixed;left:0;right:0;bottom:calc(var(--panel-h,120px) + 8px);display:flex;justify-content:space-between;align-items:flex-end;padding:0 calc(env(safe-area-inset-right,0px) + 10px) 0 calc(env(safe-area-inset-left,0px) + 10px);pointer-events:none}
 .stick{width:132px;height:132px;border-radius:50%;border:1px solid var(--line-hi);background:radial-gradient(circle,rgba(62,230,255,.08),rgba(8,12,22,.45));position:relative;pointer-events:auto;touch-action:none;box-shadow:0 0 24px rgba(62,230,255,.12) inset}
 .stick .knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e9fbff,#6fd9ef);box-shadow:0 0 20px rgba(62,230,255,.5)}
@@ -362,7 +363,7 @@ a{color:var(--accent)}
               <kbd>Z · X · T</kbd><span>Autopilot · arm the approach · autothrottle</span>
               <kbd>N · J</kbd><span>NAV (follow the route) · VNAV (cruise level and descent)</span>
               <kbd>, .  − =  9 0</kbd><span>Autopilot heading, altitude and speed down / up</span>
-              <kbd>Y · K</kbd><span>Speed up time · skip to the descent</span>
+              <kbd>Y · K · L</kbd><span>Speed up time · skip to the descent · skip to final (about 10 km out)</span>
               <kbd>C</kbd><span>Camera: chase, cockpit, tower. Drag to look around</span>
               <kbd>P / Esc · R</kbd><span>Pause · restart</span>
               <kbd>Controller</kbd><span>Left stick flies, L2 / R2 rudder, R1 / L1 power, ✕ brakes, □ gear, D-pad flaps and autopilot, △ camera</span>
@@ -428,6 +429,7 @@ a{color:var(--accent)}
 <button id="btn-cam" class="hud-btn cam hidden">Camera</button>
 <button id="btn-time" class="hud-btn time hidden" aria-label="Time acceleration">×1</button>
 <button id="btn-skip" class="hud-btn skip hidden">Skip ahead</button>
+<button id="btn-final" class="hud-btn final hidden" title="About 10 km out on final, with the autopilot flying the approach">Skip to final</button>
 <button id="btn-pause" class="hud-btn hidden" aria-label="Pause">II</button>
 <div id="touch" class="touch hidden">
   <div class="stick" id="stick"><div class="knob" id="knob"></div></div>

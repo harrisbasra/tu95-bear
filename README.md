@@ -73,7 +73,7 @@ A full 3D version, with **Allama Iqbal International Airport (OPLA), Lahore** as
   - **A real rotor model:** thrust from blade-element and momentum theory, so hover, translational lift, ground effect, autorotation-like descents and the vortex ring state all come out of the same equations. Engines are governed to hold the rotor speed until they run out of power, then the rotor droops.
   - **Calibrated from published figures:** each type's hover ceiling, fast cruise speed and range set its rotor efficiency, drag and fuel burn.
   - **Flight assist** works like a modern stability system: it holds the attitude and heading, holds a hover when you let go at low speed, and the collective keys ask for a climb or descent rate. Turn it off in Settings to fly the raw collective and fight the torque yourself.
-  - **To land:** slow to a hover first by lifting the nose with <kbd>↑</kbd> (with **Invert** on in Settings, use <kbd>↓</kbd>), then hold <kbd>S</kbd> and let it settle. The other arrow tilts the nose down, so the helicopter speeds up and dives. With flight assist on, the descent rate is capped at low speed to keep you out of the vortex ring state, and the last few metres are cushioned. A wheeled AW139 needs its gear down (<kbd>G</kbd>).
+  - **To land:** slow to a hover first by lifting the nose with <kbd>↑</kbd> (with **Invert** on in Settings, use <kbd>↓</kbd>), then hold <kbd>S</kbd> and let it settle. The other arrow tilts the nose down, so the helicopter speeds up and dives. With flight assist on, the descent rate is capped at low speed to keep you out of the vortex ring state, and the last few metres are cushioned. A wheeled AW139 needs its gear down (<kbd>G</kbd>). On a flight between airports, the easiest way is to arm the approach (<kbd>X</kbd>) or skip to final (<kbd>L</kbd>): the autopilot flies down the glide path, slows to a hover over the runway and lands.
   - **Land anywhere flat:** a runway, the grass or a rooftop. Come to a hover first and set down at under about 1 m/s.
   - **Details:** turning main and tail rotors, the Chinook's two counter-rotating rotors, skids on the H125 and retractable wheels on the AW139.
 - **3D cockpits** (<kbd>C</kbd> cycles chase, cockpit and tower).
@@ -101,7 +101,7 @@ A full 3D version, with **Allama Iqbal International Airport (OPLA), Lahore** as
 - **Fly between them.** Pick a departure and a destination on the world map, then fly the whole trip.
   - **Planning:** the planner chooses the runways, a cruise level and the fuel for your aircraft and load, and warns you when a route is beyond its range.
   - **Navigation:** NAV follows the great-circle route to the final approach fix; VNAV holds the cruise level, then descends on a 3° path.
-  - **Long cruises:** speed up time (up to ×32) or skip straight to the descent. Skipping burns the fuel the skipped cruise would have used.
+  - **Long cruises:** speed up time (up to ×32), skip straight to the descent, or skip to final: about 10 km out on the runway's centreline, gear down and configured, with the autopilot flying the approach (take over whenever you like). Skipping burns the fuel the skipped cruise would have used.
 - **Career mode.** Start with a used 737-800 at your home base and fly passenger and cargo jobs between the eight airports.
   - **What you're paid:** distance and load, plus bonuses or penalties for arriving on time and for the landing (touchdown rate and centreline).
   - **Penalties:** fines for overspeed, part payment and compensation for diversions, and a hull loss if you crash.
@@ -165,7 +165,7 @@ A full 3D version, with **Allama Iqbal International Airport (OPLA), Lahore** as
 | <kbd>G</kbd> / <kbd>B</kbd> / <kbd>Q</kbd> | Gear / brakes / speedbrake |
 | <kbd>Z</kbd> / <kbd>X</kbd> / <kbd>T</kbd> | Autopilot on or off / arm the approach / autothrottle |
 | <kbd>N</kbd> / <kbd>J</kbd> | NAV (follow the route) / VNAV (cruise level and descent path) |
-| <kbd>Y</kbd> / <kbd>K</kbd> | Speed up time (on the autopilot, above 900 m) / skip to the descent |
+| <kbd>Y</kbd> / <kbd>K</kbd> / <kbd>L</kbd> | Speed up time (on the autopilot, above 900 m) / skip to the descent / skip to final, about 10 km out |
 | <kbd>,</kbd> <kbd>.</kbd> · <kbd>−</kbd> <kbd>=</kbd> · <kbd>9</kbd> <kbd>0</kbd> | Autopilot heading, altitude and speed down / up |
 | <kbd>C</kbd> | Camera: chase, cockpit, tower. Drag to look around; double-tap to recentre |
 | <kbd>P</kbd> / <kbd>Esc</kbd>, <kbd>R</kbd> | Pause, restart |
@@ -225,7 +225,7 @@ The 3D game uses [three.js](https://threejs.org/) r128 from cdnjs and otherwise 
 | `e_autopilot.js` | Autopilot and autothrottle, approach mode and autoland |
 | `f_game.js` | Missions, rings, effects and cameras |
 | `f_career.js` | Career mode: the `ECON` settings, jobs, settlement, fleet, bank, loans and months |
-| `f_route.js` | Flights between airports: planning, great-circle navigation, region hand-offs, time acceleration and skipping ahead |
+| `f_route.js` | Flights between airports: planning, great-circle navigation, region hand-offs, time acceleration, and skipping to the descent or to final |
 | `g_cockpit.js` | 3D cockpits, with live canvas displays and clickable autopilot panels |
 | `g_pad.js` | Gamepad input, rumble, and the DualSense lightbar, LEDs and adaptive triggers over WebHID |
 | `g_map.js` | The world map and flight planner |

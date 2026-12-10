@@ -5,6 +5,7 @@ Notable changes to this project are recorded here. The format follows [Keep a Ch
 ## [Unreleased]
 
 ### Added
+- **Skip to final** on flights between airports (<kbd>L</kbd> or the new button): about 10 km out on the arrival runway's centreline, on the 3° glide path, gear down with approach flap and speed, and the autopilot's approach armed. It works from the cruise or after skipping to the descent, and charges the fuel and time of the distance skipped. The fly-test can use it on routes with `FINAL=1`.
 - **Detailed private jet and helicopter models,** built in code from published dimensions and three-view drawings:
   - **Jets:** a lofted fuselage with a drooped radome, creased windscreen, belly fairing and APU exhaust; wings with proper sections, Fowler flaps that slide aft, spoilers, polished leading edges and blended winglets; nacelles with an intake lip, fan blades, spinner and core plug; a dorsal fin fillet and T-tail bullet fairing; trailing-link gear, probes, antennas and static wicks. The Falcon's centre engine breathes through an S-duct on top of the fuselage.
   - **Helicopters:** smooth bodies, canopy glass, rotor heads with swashplate, pitch links and grips, aerofoil blades with abrasion strips and tip caps, bent-tube skids, and wheels on oleo legs.
@@ -43,7 +44,7 @@ Notable changes to this project are recorded here. The format follows [Keep a Ch
 
 ### Fixed
 - **Helicopters crashed when let down from a hover with flight assist on.** Holding the collective down asked for up to 6 m/s straight down, which flew into the vortex ring state, and the rotor could no longer arrest the sink. The assist now caps the descent at low airspeed to a quarter of the rotor's hover induced velocity (about 2.5 m/s in the H125), and opens up to the full rate as forward speed builds.
-- **A landing hint for helicopters:** coming down low while still moving fast shows how to slow to a hover with the right arrow key, and warns that the other one tilts the nose down.
+- **A landing hint for helicopters:** coming down below 80 m while still moving fast shows how to slow to a hover with the right arrow key, warns that the other one tilts the nose down, and suggests the autopilot approach (<kbd>X</kbd>). Holding the collective down on a route after the skip otherwise came down at cruise speed.
 - **Flying off the scenery:** on long flights the ground could disappear, leaving only sky and fog. A low-detail ground now follows you to the horizon, clouds stay around you, and the en-route scenery re-centres every 25 km.
 - **Dusk colours:** the dusk sky and haze were a muddy brown. The sky now has a deep blue zenith, a warm horizon band and a glow round the sun, with blue-grey haze below.
 
