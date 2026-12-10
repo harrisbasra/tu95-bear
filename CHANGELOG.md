@@ -5,8 +5,9 @@ Notable changes to this project are recorded here. The format follows [Keep a Ch
 ## [Unreleased]
 
 ### Added
-- **Detailed private jet models,** built in code from published dimensions and three-view drawings:
+- **Detailed private jet and helicopter models,** built in code from published dimensions and three-view drawings:
   - **Jets:** a lofted fuselage with a drooped radome, creased windscreen, belly fairing and APU exhaust; wings with proper sections, Fowler flaps that slide aft, spoilers, polished leading edges and blended winglets; nacelles with an intake lip, fan blades, spinner and core plug; a dorsal fin fillet and T-tail bullet fairing; trailing-link gear, probes, antennas and static wicks. The Falcon's centre engine breathes through an S-duct on top of the fuselage.
+  - **Helicopters:** smooth bodies, canopy glass, rotor heads with swashplate, pitch links and grips, aerofoil blades with abrasion strips and tip caps, bent-tube skids, and wheels on oleo legs.
   - **Finish:** clear-coated paint, with panel lines, rivets, door seams and recessed windows in normal maps drawn when a model is first built (about a tenth of a second). The flight model and contact points are unchanged.
 - **Gulfstream G500** in the private jets: weights and speed limits from the UK CAA type certificate data sheet, thrust from the EASA engine data sheet, with fly-by-wire sidesticks and an invented slate and copper scheme. Its wing area, reference speed and flap speeds are estimates.
 - **Helicopters in the 3D game:** a new hangar category with the Airbus H125, Leonardo AW139 and Boeing CH-47F Chinook.

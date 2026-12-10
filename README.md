@@ -64,8 +64,9 @@ A full 3D version, with **Allama Iqbal International Airport (OPLA), Lahore** as
   - **Engines and gear:** high-bypass engines on pylons and the real bogies (the 777's six-wheel trucks, the 747's and A380's body gear).
   - **Details:** windows, doors, an APU exhaust, strobes and beacons.
   - **Paint:** every airliner wears the game's own invented house colours. There are no airline liveries or manufacturer logos.
-- **Detailed private jets.** Each is built in code from its published dimensions and three-view drawings, with nothing downloaded.
+- **Detailed private jets and helicopters.** Each is built in code from its published dimensions and three-view drawings, with nothing downloaded.
   - **Private jets:** a lofted fuselage with a drooped radome and a creased windscreen, a belly fairing, and an upswept tail cone ending in the APU exhaust. Wings have proper sections, Fowler flaps that slide aft as they lower, spoilers, polished leading edges and blended winglets. Nacelles have an intake lip, fan blades, a spinner and a core plug. The Falcon breathes through an S-duct on top of the fuselage.
+  - **Helicopters:** a smooth body, canopy glass that reflects the sky, a rotor head with swashplate, pitch links and blade grips, aerofoil blades with abrasion strips and tip caps, and bent-tube skids or wheels on oleo legs.
   - **Paint and finish:** clear-coated paint with panel lines, rivets, door seams and recessed windows. Each jet has an invented paint scheme: midnight blue and gold, slate and copper, graphite, bordeaux and champagne, and lagoon teal. Small details such as probes, antennas and gear doors are representative rather than exact.
 - **Helicopters that fly like helicopters.**
   - **Collective, cyclic and pedals:** <kbd>W</kbd> / <kbd>S</kbd> raise and lower the collective, the arrows tilt the rotor, <kbd>A</kbd> / <kbd>D</kbd> are the pedals.
@@ -148,8 +149,8 @@ A full 3D version, with **Allama Iqbal International Airport (OPLA), Lahore** as
 | **Career mode**: jobs from your aircraft's airport | **Glass cockpit** on final |
 | <img src="docs/screenshots/3d-jfk.png" alt="JFK from the air with Jamaica Bay behind"> | <img src="docs/screenshots/3d-night.png" alt="Night approach to 18L with the city lights to the west"> |
 | **New York JFK** from OpenStreetMap, with Jamaica Bay | **Night arrival** on 18L at Lahore |
-| <img src="docs/screenshots/3d-private-jet.png" alt="The detailed Gulfstream G650ER in midnight blue and gold, banking over Lahore at dusk with Allama Iqbal International below"> | <img src="docs/screenshots/3d-helicopter.png" alt="Airbus H125 in white and crimson over Lahore at dusk"> |
-| **G650ER**: detailed private jets with their own paint | **H125**: helicopters with a real rotor model |
+| <img src="docs/screenshots/3d-private-jet.png" alt="The detailed Gulfstream G650ER in midnight blue and gold, banking over Lahore at dusk with Allama Iqbal International below"> | <img src="docs/screenshots/3d-helicopter.png" alt="The detailed Airbus H125 in white and crimson, flying over the fields and houses of Lahore at dusk"> |
+| **G650ER**: detailed private jets with their own paint | **H125**: detailed helicopters with a real rotor model |
 
 ### 3D controls
 
@@ -213,8 +214,9 @@ The 3D game uses [three.js](https://threejs.org/) r128 from cdnjs and otherwise 
 | `c_models.js` | Procedural bombers and transports built from fuselage stations, aerofoil slabs and engine pods |
 | `c_airliners.js` | Airliner specs and the airliner builder: fuselage texture, cranked wings, wingtips, nacelles, bogies |
 | `c_bizjets.js` | Business jet specs and paint schemes |
-| `c_helis.js` | Helicopter specs, paint and the helicopter builder: body, rotors, skids or wheels |
+| `c_helis.js` | Helicopter specs and shapes |
 | `c_jetmodel.js` | Detailed business jet models: lofted body, wings, nacelles, tail, gear, and the paint, roughness and normal maps |
+| `c_helimodel.js` | Detailed helicopter models: body, rotor heads and blades, skids or wheels, and their maps |
 | `d_world.js` | Sky, terrain, runways and their lighting, the city, landmarks, river, trees and clouds |
 | `d_airport.js` | Builds the taxiways, aprons, stands, jet bridges, buildings and parked airliners from the airport's map data |
 | `e_physics.js` | The 3D flight model, ground handling and touchdown checks |

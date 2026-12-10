@@ -50,7 +50,7 @@ function decalTex(kind){
 function buildAircraft(sp){
   if(sp.hd)return buildJetHD(sp);
   if(sp.geo)return buildAirliner(sp);
-  if(sp.heli)return buildHeli(sp);
+  if(sp.heli)return buildHeliHD(sp);
   const S=shared(),M=sp.model;
   const bodyM=stdMat(M.color,{vertexColors:true}),wingM=stdMat(M.color),acc=stdMat(M.accent);
   const g=new THREE.Group();const parts={props:[],flaps:[],gear:[],swing:[],ab:[],lights:{},discs:[],blades:[]};
