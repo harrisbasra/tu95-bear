@@ -2493,11 +2493,18 @@ function stepHeli(g,dt){
   let apc=null;if(ctl&&p.ap.on){apc=apHeli(g,dt,{pin,rin,yin,thrMoved:IN.thrSet!==null||(!assist&&p.thr!==thrBefore)||(assist&&vsCmd!==0&&vsCmd!==null)});if(apc){pin=0;rin=0;yin=0;}}
   if(g.mode==='attract'){pin=0;rin=0;yin=0;}
   let vsT=apc?apc.vs:vsCmd!==null?vsCmd*Math.min(6,sp.roc||6):null;
+  // vortex ring protection: at low airspeed the commanded descent stays below a quarter of the hover induced
+  // velocity (the state sets in at about 0.35 of it), opening up to the full rate as forward speed builds
+  if(vsT!==null&&vsT<0&&!apc){const vh=Math.sqrt(MASS*G/(2*r*sp.rotorA)),gsA=Math.hypot(va.x,va.z);vsT=Math.max(vsT,-lerp(0.25*vh,Math.min(6,sp.roc||6),smooth((gsA-8)/8)));}
   // landing assist: the lower you are, the slower the descent you can command
   if(vsT!==null&&!apc&&g.opts.landAssist)vsT=Math.max(vsT,-(0.7+Math.max(0,p.agl)*0.3));
   if(vsT!==null&&!p.onGround){const hov=heliHoverCollective(sp,MASS,p.pos.y)/Math.max(0.4,Math.cos(p.bank)*Math.cos(p.pitch));
     p.colI=clamp((p.colI||0)+(vsT-p.vs)*0.02*dt,-0.25,0.25);p.thr=clamp(lerp(p.thr,hov*(Va>18?0.9:1)+(vsT-p.vs)*0.035+p.colI,Math.min(1,dt*4)),0,1);}
   else p.colI=0;
+  // a landing hint: coming down low while still moving fast usually ends nose-first in the ground
+  p.hintT=Math.max(0,(p.hintT||0)-dt);
+  if(ctl&&g.mode==='play'&&!p.onGround&&!apc&&p.agl<25&&p.vs<-1&&Math.hypot(p.vel.x,p.vel.z)>11&&!p.hintT){p.hintT=10;
+    toast(g,`Too fast to land. Lift the nose with ${progress.invert?'↓':'↑'} to slow to a hover, then hold S to let down. ${progress.invert?'↑':'↓'} tilts the nose down.`);}
   // landing assist: cushion the last few metres (limit the sink rate to about 1 m/s)
   if(ctl&&g.opts.landAssist&&!p.onGround&&p.agl<5&&p.vs<-1.1&&!apc){p.thr=Math.max(p.thr,heliHoverCollective(sp,MASS,p.pos.y)*1.05);}
   // --- rotor: inflow, thrust and power ---

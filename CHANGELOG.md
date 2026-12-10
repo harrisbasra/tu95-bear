@@ -42,6 +42,8 @@ Notable changes to this project are recorded here. The format follows [Keep a Ch
 - **Explore mode:** a free camera for flying round each city, with jump-to buttons for the landmarks, the terminal, the runways and the aircraft.
 
 ### Fixed
+- **Helicopters crashed when let down from a hover with flight assist on.** Holding the collective down asked for up to 6 m/s straight down, which flew into the vortex ring state, and the rotor could no longer arrest the sink. The assist now caps the descent at low airspeed to a quarter of the rotor's hover induced velocity (about 2.5 m/s in the H125), and opens up to the full rate as forward speed builds.
+- **A landing hint for helicopters:** coming down low while still moving fast shows how to slow to a hover with the right arrow key, and warns that the other one tilts the nose down.
 - **Flying off the scenery:** on long flights the ground could disappear, leaving only sky and fog. A low-detail ground now follows you to the horizon, clouds stay around you, and the en-route scenery re-centres every 25 km.
 - **Dusk colours:** the dusk sky and haze were a muddy brown. The sky now has a deep blue zenith, a warm horizon band and a glow round the sun, with blue-grey haze below.
 
