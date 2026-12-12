@@ -115,6 +115,7 @@ a{color:var(--accent)}
 .pl .pn{font-family:var(--display);font-weight:700;font-size:17px;line-height:1.15}.pl .pr{font-size:13px;color:#9fb0c0;line-height:1.25}.pl .pk{font-size:12px;color:#6f8396;margin-top:auto;padding-top:4px}
 .sr-foot{position:absolute;left:calc(env(safe-area-inset-left,0px) + 32px);right:calc(env(safe-area-inset-right,0px) + 32px);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted);flex-wrap:wrap}
 .sr-foot .tag{font-family:var(--cond);font-weight:600;letter-spacing:.2em;text-transform:uppercase;font-size:11px;color:#04121a;background:var(--accent);padding:1px 7px;border-radius:5px}
+.stats-note{margin:8px 2px 0;font-size:13px;line-height:1.4;color:var(--muted)}
 .sr-foot #tip{flex:1;min-width:180px;transition:opacity .4s,transform .4s}.sr-foot #tip.out{opacity:0;transform:translateY(6px)}
 /* the drawer: missions, aircraft details, settings and controls */
 .dr-scrim{position:absolute;inset:0;z-index:3;background:rgba(2,4,9,.45)}
@@ -361,8 +362,10 @@ a{color:var(--accent)}
             <div class="opts">
               <label>Sound<input type="checkbox" id="o-sound" checked></label>
               <label>Controller rumble<input type="checkbox" id="o-rumble" checked></label>
+              <label>Share anonymous statistics<input type="checkbox" id="o-stats" checked></label>
               <label>Graphics<select id="o-quality"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low (phones)</option></select></label>
             </div>
+            <p class="stats-note">Anonymous statistics (Google Analytics) count visits, countries, devices, and which aircraft and missions are flown, so we know what to improve. No names, emails or account details are sent, and no advertising features are used.</p>
             <div class="sec-h">Controller</div>
             <div class="pad-row"><p id="pad-status"></p><button id="pad-hid" class="ghost" hidden>Connect DualSense lights and triggers</button></div>
           </section>
@@ -3637,6 +3640,29 @@ function careerProfile(body){const c=CAREER,P=c.pilot;const next=RANKS.find(r=>r
 function careerResultRows(r,add){for(const [k,v] of r.lines)add(k,cr(v));for(const [k,v] of r.costs)add(k,cr(-v));add('Net for the flight',cr(r.net));add('Bank balance',cr(r.cash));add('Aircraft condition',`${Math.round(r.fleet.condition)}%`);}
 function wireCareer(){$('#btn-career').addEventListener('click',openCareer);}
 
+/* ---------- anonymous usage statistics ---------- */
+// Google Analytics 4, through the Firebase project's measurement ID (TU95_FIREBASE.measurementId). It counts
+// visits, countries and devices, and a few game events: which aircraft, mission or route is flown and how the
+// flight ended. It sends no names, emails or account ids.
+// - Off when there is no measurement ID, on localhost, in automated browsers (the fly-tests), when the browser
+//   asks not to be tracked, or when the player turns "Share anonymous statistics" off in Settings.
+// - No advertising features. In the EEA, the UK and Switzerland it runs without cookies (Consent Mode with
+//   analytics storage denied), so no consent banner is needed there.
+const STATS={on:false,
+  init(){const id=window.TU95_FIREBASE&&TU95_FIREBASE.measurementId;
+    if(!id||progress.stats===false||navigator.webdriver||navigator.doNotTrack==='1'||/^(localhost|127\.|\[::1\])/.test(location.hostname))return;
+    window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};
+    const EEA=['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IS','IE','IT','LV','LI','LT','LU','MT','NL','NO','PL','PT','RO','SK','SI','ES','SE','GB','CH'];
+    gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
+    gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:EEA});
+    gtag('js',new Date());gtag('config',id,{allow_google_signals:false,allow_ad_personalization_signals:false});
+    const s=document.createElement('script');s.async=true;s.src=`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;document.head.appendChild(s);this.on=true;},
+  event(name,params){if(this.on)try{gtag('event',name,params||{});}catch(e){}},
+  // the player turned statistics off: stop sending for the rest of this visit
+  setOn(v){progress.stats=v;save();if(!v)this.on=false;else if(!this.on)this.init();}};
+// what a flight was, for the events
+function statsFlight(g){const sp=g.plane.spec,P=g.M.route;return{aircraft:sp.id,category:sp.cat||'military',mission:P?'route':(g.M.key||'mission'),route:P?`${P.dep}-${P.dest}`:undefined,career:g.career?1:0};}
+
 
 /* ---------- units ---------- */
 // The game panel uses km/h and metres by default; "aviation units" switches it to knots and feet, as real cockpits use.
@@ -3813,7 +3839,7 @@ const CLOUD={ready:false,user:null,api:null,state:'',timer:null,
       this.api={auth,fs,au,db};this.ready=true;
       auth.onAuthStateChanged(au,async u=>{this.user=u;if(u){await this.load();}renderCloud();});
       addEventListener('online',()=>{this.state='';renderCloud();this.saveCareer();});addEventListener('offline',()=>{this.state='offline';renderCloud();});renderCloud();}catch(e){console.warn('Cloud saves unavailable',e);}},
-  async signIn(){if(!this.ready)return;const {auth,au}=this.api;try{await auth.signInWithPopup(au,new auth.GoogleAuthProvider());}catch(e){toastMenu(e&&e.code==='auth/unauthorized-domain'?'Sign-in isn’t enabled for this site yet.':'Sign-in was cancelled or blocked.');}},
+  async signIn(){if(!this.ready)return;const {auth,au}=this.api;try{await auth.signInWithPopup(au,new auth.GoogleAuthProvider());STATS.event('login',{method:'google'});}catch(e){toastMenu(e&&e.code==='auth/unauthorized-domain'?'Sign-in isn’t enabled for this site yet.':'Sign-in was cancelled or blocked.');}},
   async signOut(){if(this.ready)await this.api.auth.signOut(this.api.au);},
   ref(){return this.api.fs.doc(this.api.db,'pilots',this.user.uid);},
   // On sign-in: stars merge to the best of both; for the career (which can't be merged safely) the newer one wins,
@@ -3919,18 +3945,18 @@ function buildMenu(){
   const cat=progress.cat||currentSpec().cat||'military';for(const t of document.querySelectorAll('.cats [data-cat]'))t.setAttribute('aria-selected',String(t.dataset.cat===cat));
   const box=$('#planes');if(box.dataset.cat!==cat){box.dataset.cat=cat;box.innerHTML='';AIRCRAFT.filter(sp=>(sp.cat||'military')===cat).forEach(sp=>{const b=document.createElement('button');b.className='pl';b.setAttribute('role','radio');b.dataset.id=sp.id;
       const n=document.createElement('span');n.className='pn';n.textContent=sp.name;const r=document.createElement('span');r.className='pr';r.textContent=sp.role;const k=document.createElement('span');k.className='pk';k.textContent=sp.pax?`${sp.pax} seats`:sp.nick;b.append(n,r,k);
-      b.addEventListener('click',()=>{if(progress.plane===sp.id)return;progress.plane=sp.id;save();buildMenu();startAttract();});box.appendChild(b);});}
+      b.addEventListener('click',()=>{if(progress.plane===sp.id)return;progress.plane=sp.id;save();STATS.event('select_aircraft',{aircraft:sp.id,category:sp.cat||'military'});buildMenu();startAttract();});box.appendChild(b);});}
   for(const b of box.children)b.setAttribute('aria-checked',String(b.dataset.id===progress.plane));
   const sp=currentSpec();$('#pinfo').innerHTML='';const s=document.createElement('strong');s.textContent=sp.family?`${sp.family}, ${sp.name} “${sp.nick}”. `:`${sp.name} “${sp.nick}”. `;const thr=sp.heli?`${sp.engines===1?'one':sp.engines} × ${Math.round(sp.power/sp.engines/1000).toLocaleString('en-GB')} kW turboshaft${sp.engines>1?'s':''}`:sp.engType==='turboprop'?`${sp.engines} × ${Math.round(sp.power/sp.engines/1000).toLocaleString('en-GB')} kW turboprops`:`${sp.engines} × ${Math.round(sp.T/sp.engines/1000)} kN`;
   $('#pinfo').append(s,document.createTextNode(sp.heli?`${sp.feel} Max takeoff weight ${(sp.mtow/1000).toFixed(1)} t, ${thr}. It cruises at about ${spdText(sp.cruise.kmh)}, never exceed ${spdText(sp.vne)}, and hovers out of ground effect up to ${sp.hoge.toLocaleString('en-GB')} m at full weight.`:`${sp.feel} Max takeoff weight ${Math.round(sp.mtow/1000)} t, ${thr}. At mission weights it lifts off near ${spdText(sp.rotKmh)} and approaches at about ${spdText(sp.appKmh)}.`));
-  $('#o-assist').checked=progress.assist;$('#o-land').checked=progress.landAssist;$('#o-invert').checked=progress.invert;$('#o-sound').checked=progress.sound;$('#o-rumble').checked=progress.rumble!==false;renderPad();$('#o-quality').value=progress.quality;$('#o-units').checked=progress.units==='aviation';
+  $('#o-assist').checked=progress.assist;$('#o-land').checked=progress.landAssist;$('#o-invert').checked=progress.invert;$('#o-sound').checked=progress.sound;$('#o-rumble').checked=progress.rumble!==false;renderPad();$('#o-quality').value=progress.quality;$('#o-units').checked=progress.units==='aviation';$('#o-stats').checked=progress.stats!==false;
   $('#pilot').value=progress.name||'';menuDetails();}
 function show(el,v){el.classList.toggle('hidden',!v);}
 // a type's full name: the maker from its family, then its own name (Gulfstream G650ER); military types by name
 function fullName(sp){return sp.family?`${sp.family.split(' ')[0]} ${sp.name}`:sp.name;}
 let isTouch=matchMedia('(pointer: coarse)').matches;
 function startAttract(){game=newGame(progress.mission||0,'attract');}
-function toMenu(){if(PLAN&&PLAN.job)PLAN=null;show($('#result'),false);show($('#pause'),false);show($('#touch'),false);show($('#btn-pause'),false);show($('#btn-cam'),false);show($('#btn-time'),false);show($('#btn-skip'),false);show($('#btn-final'),false);show($('#map'),false);startAttract();buildMenu();show($('#menu'),true);}
+function toMenu(){if(game&&game.mode!=='attract'&&game.status==='play')STATS.event('flight_quit',Object.assign(statsFlight(game),{minutes:Math.round(game.time/60)}));if(PLAN&&PLAN.job)PLAN=null;show($('#result'),false);show($('#pause'),false);show($('#touch'),false);show($('#btn-pause'),false);show($('#btn-cam'),false);show($('#btn-time'),false);show($('#btn-skip'),false);show($('#btn-final'),false);show($('#map'),false);startAttract();buildMenu();show($('#menu'),true);}
 // map data that couldn't be loaded is remembered, and the airport is built with the generic layout instead
 const NO_DATA=new Set();const hasData=i=>!!(window.TU95_OSM&&TU95_OSM[i]);
 async function ensureData(icao){const ap=AIRPORT_BY_ICAO[icao];if(ap&&ap.osm&&!hasData(icao)&&!NO_DATA.has(icao)){try{await loadScript(`data/${icao}.js`);}catch(e){NO_DATA.add(icao);console.warn(e.message);}}}
@@ -3940,8 +3966,8 @@ function startFlight(){AU.init();IN.spd=false;
   if(!REGION||REGION.icao!==need||pending){const ld=$('#loading');ld.textContent=`Loading ${AIRPORT_BY_ICAO[need].city}…`;show(ld,true);
     Promise.all(PLAN?[ensureData(PLAN.dep),ensureData(PLAN.dest)]:[]).then(()=>REGION&&REGION.icao===need?null:loadRegion(need)).then(()=>{show(ld,false);startFlight();});return;}
   show($('#menu'),false);show($('#result'),false);show($('#pause'),false);show($('#map'),false);game=newGame(M,'play');show($('#btn-pause'),true);show($('#btn-cam'),true);show($('#touch'),isTouch);
-  toast(game,game.M.summary);acc=0;}
-function showResult(g){show($('#touch'),false);show($('#btn-pause'),false);show($('#btn-cam'),false);show($('#btn-time'),false);show($('#btn-skip'),false);show($('#btn-final'),false);const ok=g.status==='success';
+  toast(game,game.M.summary);acc=0;STATS.event('flight_start',statsFlight(game));}
+function showResult(g){STATS.event('flight_end',Object.assign(statsFlight(g),{result:g.status==='success'?'success':'fail',stars:g.status==='success'?g.starsWon||0:0,minutes:Math.round(g.time/60),sink:g.stats.sink===null?undefined:Math.round(g.stats.sink*10)/10}));show($('#touch'),false);show($('#btn-pause'),false);show($('#btn-cam'),false);show($('#btn-time'),false);show($('#btn-skip'),false);show($('#btn-final'),false);const ok=g.status==='success';
   $('#r-title').textContent=ok?'Mission complete':'Mission failed';$('#r-reason').textContent=g.reason;const st=ok?g.starsWon:0;$('#r-stars').innerHTML=ok?`${'★'.repeat(st)}<span class="off">${'★'.repeat(3-st)}</span>`:'';
   const dl=$('#r-stats');dl.innerHTML='';const add=(k,v)=>{const a=document.createElement('dt');a.textContent=k;const b=document.createElement('dd');b.textContent=v;dl.append(a,b);};
   add('Pilot',progress.name||'Unnamed pilot');add('Aircraft',g.plane.spec.name);add('Flight time',`${Math.floor(g.time/60)}:${String(Math.floor(g.time%60)).padStart(2,'0')}`);
@@ -3996,7 +4022,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const 
 function wire(){
   $('#btn-go').addEventListener('click',()=>{PLAN=null;startFlight();});wireMap();wireCareer();wireExplore();
   wireMenu();
-  $('#o-assist').addEventListener('change',e=>{progress.assist=e.target.checked;save();});$('#o-land').addEventListener('change',e=>{progress.landAssist=e.target.checked;save();});
+  $('#o-stats').addEventListener('change',e=>STATS.setOn(e.target.checked));$('#o-assist').addEventListener('change',e=>{progress.assist=e.target.checked;save();});$('#o-land').addEventListener('change',e=>{progress.landAssist=e.target.checked;save();});
   $('#o-invert').addEventListener('change',e=>{progress.invert=e.target.checked;save();});$('#o-sound').addEventListener('change',e=>{AU.init();AU.setOn(e.target.checked);});
   $('#o-units').addEventListener('change',e=>{progress.units=e.target.checked?'aviation':'metric';save();});
   $('#o-quality').addEventListener('change',e=>{progress.quality=e.target.value;save();CK.built=null;if(CK.group&&CK.group.parent)CK.group.parent.remove(CK.group);renderer.shadowMap.enabled=qual().shadows;resize();scene.traverse(o=>{if(o.material)o.material.needsUpdate=true;});});
@@ -4038,8 +4064,8 @@ function boot(){
   renderer=new THREE.WebGLRenderer({canvas:glCanvas,antialias:true,logarithmicDepthBuffer:true});maxAniso=renderer.capabilities.getMaxAnisotropy();
   renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.shadowMap.enabled=qual().shadows;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   camera=new THREE.PerspectiveCamera(60,1,0.5,60000);wire();
-  loadRegion(progress.region||'OPLA').then(()=>{resize();startAttract();buildMenu();show($('#loading'),false);show($('#menu'),true);requestAnimationFrame(frame);CLOUD.init();});}
-window.__bear3d={get game(){return game;},updateFarWorld,applySky,CLOUD,loadCareer,saveCareer,ECON,get CAREER(){return CAREER;},newCareer,jobsAt,jobQuote,canFly,startJob,buyAircraft,takeLoan,repairAircraft,sellAircraft,advanceDays,debug:()=>({obst:game&&obstacleH(game.plane.pos.x,game.plane.pos.z),grid:game&&W3.grid.get(gridKey(game.plane.pos.x,game.plane.pos.z)),boxes:game&&(W3.boxes.get(Math.floor(game.plane.pos.x/100)+","+Math.floor(game.plane.pos.z/100))||[]).length,apl:game&&approachLimit(game.plane.pos.x,game.plane.pos.z),onRw:game&&!!onRunway(game.plane.pos.x,game.plane.pos.z,200),pos:game&&[Math.round(game.plane.pos.x),Math.round(game.plane.pos.y),Math.round(game.plane.pos.z)],water:WATER.length,hills:HILLS.length,rivers:RIVERS.length,city:CITY_C.length,region:REGION.icao,meshes:scene.children.length,inW:inWater(geo(40.62,-73.82).x,geo(40.62,-73.82).z)}),planFlight,setPlan:P=>{PLAN=P;},loadRegion,skipToDescent,skipToFinal,cycleTime,AIRPORTS,get REGION(){return REGION;},get scene(){return scene;},get camera(){return camera;},get renderer(){return renderer;},buildAircraft,setAircraftState,apEngage,apArmApp,apAdjust,vspeeds,mass,step,IN,act,startFlight,newGame,AIRCRAFT,progress,save,ENDS,RWYS,setPlane:id=>{progress.plane=id;},startAttract,setMission:i=>{progress.mission=i;}};
+  loadRegion(progress.region||'OPLA').then(()=>{resize();startAttract();buildMenu();show($('#loading'),false);show($('#menu'),true);requestAnimationFrame(frame);CLOUD.init();STATS.init();});}
+window.__bear3d={get game(){return game;},STATS,updateFarWorld,applySky,CLOUD,loadCareer,saveCareer,ECON,get CAREER(){return CAREER;},newCareer,jobsAt,jobQuote,canFly,startJob,buyAircraft,takeLoan,repairAircraft,sellAircraft,advanceDays,debug:()=>({obst:game&&obstacleH(game.plane.pos.x,game.plane.pos.z),grid:game&&W3.grid.get(gridKey(game.plane.pos.x,game.plane.pos.z)),boxes:game&&(W3.boxes.get(Math.floor(game.plane.pos.x/100)+","+Math.floor(game.plane.pos.z/100))||[]).length,apl:game&&approachLimit(game.plane.pos.x,game.plane.pos.z),onRw:game&&!!onRunway(game.plane.pos.x,game.plane.pos.z,200),pos:game&&[Math.round(game.plane.pos.x),Math.round(game.plane.pos.y),Math.round(game.plane.pos.z)],water:WATER.length,hills:HILLS.length,rivers:RIVERS.length,city:CITY_C.length,region:REGION.icao,meshes:scene.children.length,inW:inWater(geo(40.62,-73.82).x,geo(40.62,-73.82).z)}),planFlight,setPlan:P=>{PLAN=P;},loadRegion,skipToDescent,skipToFinal,cycleTime,AIRPORTS,get REGION(){return REGION;},get scene(){return scene;},get camera(){return camera;},get renderer(){return renderer;},buildAircraft,setAircraftState,apEngage,apArmApp,apAdjust,vspeeds,mass,step,IN,act,startFlight,newGame,AIRCRAFT,progress,save,ENDS,RWYS,setPlane:id=>{progress.plane=id;},startAttract,setMission:i=>{progress.mission=i;}};
 boot();
 })();
 

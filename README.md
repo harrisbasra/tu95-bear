@@ -323,6 +323,10 @@ Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT
 
 Every push to `main` deploys both games to **GitHub Pages** through [`.github/workflows/pages.yml`](.github/workflows/pages.yml): the 2D game at the site root and the 3D game at `/3d/`. Optional cloud saves for the 3D game use Firebase; see [docs/FIREBASE.md](docs/FIREBASE.md). The repo also includes a [`vercel.json`](vercel.json), so it can be deployed to Vercel as a static site without any extra setup.
 
+## Privacy
+
+The 3D game keeps your progress in your browser. If you sign in with Google, your pilot name, stars and career also save to Firebase (see [docs/FIREBASE.md](docs/FIREBASE.md)). It sends anonymous statistics through Google Analytics: visits, country, device, and which aircraft, missions and routes are flown and how they end. No names, emails or account details go with them, advertising features are off, and in the EEA, the UK and Switzerland they run without cookies. Turn them off with **Share anonymous statistics** in Settings; the game also sends nothing when your browser asks not to be tracked.
+
 ## License
 
 The code is released under the [MIT License](LICENSE). © 2026 Harris Khalid ([@harrisbasra](https://github.com/harrisbasra)).

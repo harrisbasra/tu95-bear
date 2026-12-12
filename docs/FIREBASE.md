@@ -42,6 +42,16 @@ window.TU95_FIREBASE = {
 
 These values identify your project to the browser and are meant to be public. The security rules below are what protect the data.
 
+### Anonymous statistics (optional)
+
+To count players, turn on Google Analytics for the project: **Project settings → Integrations → Google Analytics → Enable**. Then add the web app's `measurementId` (it starts with `G-`, and `firebase apps:sdkconfig web` prints it once Analytics is on) to the same object:
+
+```js
+  measurementId: "G-…"
+```
+
+The game then sends anonymous statistics (see `3d/src/g_analytics.js`): visits, countries, devices, and the events `select_aircraft`, `flight_start`, `flight_end` and `flight_quit` with the aircraft, mission or route, the result, stars, minutes flown and the touchdown sink rate. Nothing is sent without a `measurementId`, on localhost, from automated browsers, when the browser asks not to be tracked, or when the player turns **Share anonymous statistics** off in Settings. Advertising features are off, and in the EEA, the UK and Switzerland it runs without cookies. In Analytics, register `aircraft`, `category`, `mission`, `route` and `result` as custom dimensions (**Admin → Custom definitions**) to see them in reports.
+
 ## 4. Deploy the security rules and index
 
 ```bash
