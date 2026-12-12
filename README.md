@@ -6,8 +6,8 @@
 
 A 2D flight game written in one dependency-free HTML file. Take off, land, thread valley gates, bomb a range, refuel in mid-air, drop supplies and bail out of a burning bomber in a night storm.
 
-[![Play now](https://img.shields.io/badge/▶_Play_now-c23b2b?style=for-the-badge)](https://harrisbasra.github.io/tu95-bear/)
-[![Fly in 3D](https://img.shields.io/badge/✈_Fly_in_3D:_Lahore-3d4733?style=for-the-badge)](https://harrisbasra.github.io/tu95-bear/3d/)
+[![Play now](https://img.shields.io/badge/▶_Play_now-c23b2b?style=for-the-badge)](https://harrisbasra.com/tu95-bear/)
+[![Fly in 3D](https://img.shields.io/badge/✈_Fly_in_3D:_Lahore-3d4733?style=for-the-badge)](https://harrisbasra.com/tu95-bear/3d/)
 
 [![CI](https://github.com/harrisbasra/tu95-bear/actions/workflows/ci.yml/badge.svg)](https://github.com/harrisbasra/tu95-bear/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-3d4733.svg)](LICENSE)
@@ -46,11 +46,11 @@ A 2D flight game written in one dependency-free HTML file. Take off, land, threa
 
 ## 3D: Lahore and the world (beta)
 
-A full 3D version, with **Allama Iqbal International Airport (OPLA), Lahore** as home base and seven more airports a world map away. Fly it at [harrisbasra.github.io/tu95-bear/3d](https://harrisbasra.github.io/tu95-bear/3d/), or pick **3D** under **Version** on either menu. The game remembers your choice, and `?2d` always opens the 2D game.
+A full 3D version, with **Allama Iqbal International Airport (OPLA), Lahore** as home base and seven more airports a world map away. Fly it at [harrisbasra.com/tu95-bear/3d](https://harrisbasra.com/tu95-bear/3d/), or pick **3D** under **Version** on either menu. The game remembers your choice, and `?2d` always opens the 2D game.
 
-<img src="docs/screenshots/3d-menu.png" alt="The 3D game's flight-deck menu: missions, world routes, career and the hangar over the live airport" width="900">
+<img src="docs/screenshots/3d-menu.png" alt="The 3D game's hangar showroom menu: the live Gulfstream G650ER on the runway at golden hour, its numbers, a big Take off button and the row of private jets" width="900">
 
-- **A flight-deck menu.** Glass panels over the live airport, with missions, the hangar and its spec bars, settings and controls in one place, plus world routes, career and a free camera.
+- **A hangar showroom menu.** The aircraft you pick fills the screen as the live 3D model at golden hour, turning slowly (drag to turn it), with what it is, its numbers and one big **Take off** button. Pick another aircraft from the row below; missions, aircraft details, settings and controls open in a side panel (a bottom sheet on phones, with a tab bar for Fly, Routes, Career and Hangar).
 - **Explore.** Fly a free camera round any of the eight cities to see the landmarks, the airport and the aircraft up close.
 - **Twenty aircraft with real numbers.**
   - **Bombers and transports:** Tu-95MS, C-130J, C-17A, B-52H, B-1B and Tu-160.
@@ -138,8 +138,8 @@ A full 3D version, with **Allama Iqbal International Airport (OPLA), Lahore** as
 
 | | |
 |:---:|:---:|
-| <img src="docs/screenshots/3d-airliners.png" alt="Hangar with the airliner category open and the 747-400 selected"> | <img src="docs/screenshots/3d-terminal.png" alt="The main terminal on the east side of OPLA, with airliners on the stands"> |
-| **The hangar**: bombers and transports, and airliners | **The terminal** with airliners on the stands |
+| <img src="docs/screenshots/3d-airliners.png" alt="The menu with the airliners row open and the live 747-400 on the runway at golden hour"> | <img src="docs/screenshots/3d-terminal.png" alt="The main terminal on the east side of OPLA, with airliners on the stands"> |
+| **The showroom**: pick any of the 21 aircraft and see it live | **The terminal** with airliners on the stands |
 | <img src="docs/screenshots/3d-a380-final.png" alt="A380-800 on short final to runway 36R over the city"> | <img src="docs/screenshots/3d-classic-cockpit.png" alt="Tu-95 classic cockpit with round gauges on final"> |
 | **A380-800** on short final to 36R | **Classic cockpit** in the Tu-95 |
 | <img src="docs/screenshots/3d-world-map.png" alt="World map planner with a Lahore to Heathrow route in a 787-9"> | <img src="docs/screenshots/3d-dubai.png" alt="Downtown Dubai with the Burj Khalifa"> |

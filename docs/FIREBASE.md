@@ -83,7 +83,7 @@ Both need [Java 21 or later](https://adoptium.net/) for the emulators. `test:clo
 Two settings aren't available from the CLI:
 
 1. In the [Firebase console](https://console.firebase.google.com/), open the project, then **Authentication → Sign-in method**, and enable **Google**.
-2. In **Authentication → Settings → Authorized domains**, add `harrisbasra.github.io`.
+2. In **Authentication → Settings → Authorized domains**, add `harrisbasra.com` and `www.harrisbasra.com` (where the game is served), and `harrisbasra.github.io` (which redirects there). Google sign-in fails with `auth/unauthorized-domain` on any domain missing from this list. If the web API key has website restrictions in the Google Cloud console, add `https://harrisbasra.com/*` there too.
 
 ## 6. Ship it
 

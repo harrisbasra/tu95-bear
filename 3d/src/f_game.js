@@ -21,7 +21,7 @@ function newGame(mi,mode){
   const g={mi:typeof mi==='object'?-1:mi,M:Object.assign({},M,sp.heli&&M.heliSummary?{summary:M.heliSummary}:{}),mode,timeScale:1,status:'play',plane:p,A,wind:V(),t:0,time:0,toasts:[],stats:{sink:null,offset:0},flags:{},rings:[],fx:[],
     opts:{assist:progress.assist,landAssist:progress.landAssist},cam:{mode:progress.camMode||'chase',pos:V(),init:false,orbit:0},endT:0,shown:false};
   if(M.wind)g.wind.set(M.wind[0],0,M.wind[1]);
-  applySky(mode==='attract'?'day':M.sky);
+  applySky(mode==='attract'?'evening':M.sky);
   const st=M.start;
   if(mode==='attract'){placeOnRunway(p,mainEnd().name,60);}
   else if(st.rw)placeOnRunway(p,st.rw,st.at);
@@ -92,7 +92,14 @@ const CAMS=['chase','cockpit','tower'];const CAM_LABEL={chase:'Chase view',cockp
 function updateCamera(g,dt){
   const p=g.plane,c=g.cam,sp=p.spec;
   if(EX.on){exploreCamera(dt);g.A.g.visible=true;return;}
-  if(g.mode==='attract'){c.orbit+=dt*0.12;const R=sp.len*1.25+16;camera.position.set(p.pos.x+Math.cos(c.orbit)*R,p.pos.y+4+sp.len*0.12,p.pos.z+Math.sin(c.orbit)*R);camera.lookAt(p.pos.x,p.pos.y+1,p.pos.z);camera.fov=50;camera.updateProjectionMatrix();g.A.g.visible=true;return;}
+  // the menu's showroom: the aircraft turns slowly (drag to turn it), framed to the right of the menu on wide screens
+  // and in the top part of the screen on phones, sized to fill about half the width either way
+  if(g.mode==='attract'){if(c.dragT>0)c.dragT-=dt;else c.orbit+=dt*0.06;
+    const W=innerWidth,H=innerHeight,wide=W>760,sz=Math.max(sp.len,sp.span||0,sp.rotor?sp.rotor.D:0),el=c.elev??0.12;
+    camera.fov=wide?32:46;const hf=2*Math.atan(Math.tan(camera.fov*D2R/2)*W/H),R=sz/(wide?0.62:0.9)/(2*Math.tan(hf/2))+4;
+    camera.position.set(p.pos.x+Math.cos(c.orbit)*Math.cos(el)*R,Math.max(1.5,p.pos.y+Math.sin(el)*R),p.pos.z+Math.sin(c.orbit)*Math.cos(el)*R);
+    camera.lookAt(p.pos.x,p.pos.y,p.pos.z);camera.setViewOffset(W,H,wide?-W*0.2:0,wide?-H*0.04:H*0.2,W,H);g.A.g.visible=true;return;}
+  if(camera.view&&camera.view.enabled)camera.clearViewOffset();
   const mode=p.alive?c.mode:'chase';
   if(mode==='cockpit'){attachCockpit(g);const eye=cockpitEye(sp);localToWorld(p,eye,camera.position);
     camera.quaternion.copy(p.q).multiply(_q.setFromAxisAngle(AX.y,-Math.PI/2+(c.lookYaw||0)));camera.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(AX.x,(sp.glass?-0.24:sp.heli?-0.12:-0.2)+(c.lookPitch||0)));

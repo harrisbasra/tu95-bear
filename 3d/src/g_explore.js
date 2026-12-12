@@ -10,7 +10,7 @@ function exploreSpots(){const s=[];
   if(RWYS.length){const rw=RWYS[0];s.push({name:`Runway ${rw.id}`,x:rw.ends[0].T.x+rw.dx*300,z:rw.ends[0].T.z+rw.dz*300,y:10,r:260});}
   if(game&&game.A)s.push({name:`The ${currentSpec().name}`,x:game.plane.pos.x,z:game.plane.pos.z,y:6,r:Math.max(70,currentSpec().len*1.6),plane:true});
   return s;}
-function openExplore(){AU.init();EX.on=true;show($('#menu'),false);show($('#explore'),true);$('#touch').classList.add('explore');show($('#touch'),isTouch);
+function openExplore(){AU.init();EX.on=true;if(camera.view&&camera.view.enabled)camera.clearViewOffset();show($('#menu'),false);show($('#explore'),true);$('#touch').classList.add('explore');show($('#touch'),isTouch);
   const sp=exploreSpots()[0]||{x:0,z:0,y:0,r:400};EX.pos=new THREE.Vector3(sp.x-sp.r*1.4,Math.max(120,sp.y+sp.r*0.6),sp.z+sp.r*1.4);EX.yaw=Math.atan2(sp.x-EX.pos.x,-(sp.z-EX.pos.z));EX.pitch=-0.3;
   renderExplore();goToSpot(sp);}
 function closeExplore(){EX.on=false;EX.orbit=EX.tween=null;show($('#explore'),false);$('#touch').classList.remove('explore');show($('#touch'),false);IN.stickP=IN.stickR=0;show($('#menu'),true);buildMenu();}

@@ -209,13 +209,6 @@ function renderCloud(){const el=$('#cloud');if(!el)return;if(!CLOUD.ready){el.hi
 // messages for the menu appear in the ticker at the bottom
 function toastMenu(t){const el=$('#tip');if(el){el.textContent=t;el.classList.remove('out');}}
 /* ---------- menu ---------- */
-let thumbR=null,thumbScene=null,thumbCam=null;const thumbCache={},thumbCanvas={};
-function thumbFor(sp,cv){
-  if(!thumbR){thumbR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});thumbR.setSize(240,96);thumbR.outputEncoding=THREE.sRGBEncoding;
-    thumbScene=new THREE.Scene();thumbScene.add(new THREE.HemisphereLight('#dfe9f2','#6b6550',0.9));const dl=new THREE.DirectionalLight('#ffffff',0.9);dl.position.set(30,50,40);thumbScene.add(dl);thumbCam=new THREE.PerspectiveCamera(28,2.5,1,1000);}
-  HD_LOD=1;const A=thumbCache[sp.id]||(thumbCache[sp.id]=buildAircraft(sp));HD_LOD=null;const st={spec:sp,rpm:0,engineMax:1,v:0,flapPos:0,sweep:sp.swing?sp.swing.min:0,gearPos:1,ab:0};setAircraftState(A,st,0);
-  thumbScene.environment=scene&&scene.environment||null;thumbScene.add(A.g);const d=Math.max(sp.len,sp.span||0)*(sp.geo?1.12:1.75);thumbCam.position.set(-d*0.25,d*0.3,d*0.95);thumbCam.lookAt(-1,-1,0);thumbR.render(thumbScene,thumbCam);thumbScene.remove(A.g);
-  const c=cv.getContext('2d');cv.width=480;cv.height=192;const gr=c.createLinearGradient(0,0,0,192);gr.addColorStop(0,'#7fa6c6');gr.addColorStop(1,'#c9d6d6');c.fillStyle=gr;c.fillRect(0,0,480,192);c.drawImage(thumbR.domElement,0,0,480,192);}
 /* ---------- menu: tabs, live details and motion ---------- */
 const TIPS=['Flight assist and landing assist are on by default. Turn them off in Settings when you’re ready.',
   'On final, aim for two white and two red PAPI lights: that’s the 3° glide path.',
@@ -228,29 +221,46 @@ const TIPS=['Flight assist and landing assist are on by default. Turn them off i
   'Graphics on Low keeps the game smooth on phones.',
   'Connect a DualSense in Chrome to light up the lightbar and adaptive triggers.'];
 function setTab(t){progress.menuTab=t;save();for(const b of document.querySelectorAll('.tabs [data-tab]'))b.setAttribute('aria-selected',String(b.dataset.tab===t));
-  for(const p of document.querySelectorAll('[data-pane]'))p.hidden=p.dataset.pane!==t;moveInk();if(t==='hangar')buildMenu();}
+  for(const p of document.querySelectorAll('[data-pane]'))p.hidden=p.dataset.pane!==t;moveInk();navCurrent();}
+// the drawer over the showroom: missions, aircraft details, settings and controls
+const drawerOpen=()=>!$('#panel').hidden;
+function openDrawer(t){$('#panel').hidden=false;$('#dr-scrim').hidden=false;setTab(t);requestAnimationFrame(moveInk);const f=$('#panel').querySelector('[aria-selected="true"]');if(f)f.focus({preventScroll:true});}
+function closeDrawer(){$('#panel').hidden=true;$('#dr-scrim').hidden=true;navCurrent();}
+function navCurrent(){const t=drawerOpen()&&progress.menuTab==='hangar'?'hangar':'fly';for(const b of document.querySelectorAll('.mnav button')){const k=b.dataset.nav||b.dataset.drawer;if(k===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}}
 function moveInk(){const b=document.querySelector('.tabs [aria-selected="true"]'),ink=$('#tab-ink');if(!b||!ink)return;ink.style.left=b.offsetLeft+'px';ink.style.width=b.offsetWidth+'px';}
-function countUp(){for(const el of document.querySelectorAll('[data-count]')){const to=+el.dataset.count,t0=performance.now();const tick=now=>{const k=clamp((now-t0)/1100,0,1),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e).toLocaleString('en-GB');if(k<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);}}
 function wireMenu(){
   for(const b of document.querySelectorAll('.tabs [data-tab]'))b.addEventListener('click',()=>setTab(b.dataset.tab));
-  $('#pilot-chip').addEventListener('click',()=>setTab('settings'));$('#pilot-chip').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')setTab('settings');});
+  for(const b of document.querySelectorAll('[data-drawer]'))b.addEventListener('click',()=>openDrawer(b.dataset.drawer));
+  for(const b of document.querySelectorAll('[data-nav="fly"]'))b.addEventListener('click',closeDrawer);
+  $('#dr-close').addEventListener('click',closeDrawer);$('#dr-scrim').addEventListener('click',closeDrawer);
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&drawerOpen()&&!$('#menu').classList.contains('hidden'))closeDrawer();});
+  $('#pilot-chip').addEventListener('click',()=>openDrawer('settings'));$('#pilot-chip').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')openDrawer('settings');});
+  // drag the showroom to turn the aircraft; it starts turning again by itself a few seconds later
+  const menu=$('#menu');let drag=null;
+  menu.addEventListener('pointerdown',e=>{if(e.target!==menu||!game||game.mode!=='attract')return;drag={x:e.clientX,y:e.clientY};menu.setPointerCapture(e.pointerId);menu.style.cursor='grabbing';});
+  menu.addEventListener('pointermove',e=>{if(!drag||!game)return;const c=game.cam;c.orbit-=(e.clientX-drag.x)*0.006;c.elev=clamp((c.elev??0.12)+(e.clientY-drag.y)*0.004,0.02,0.7);c.dragT=4;drag={x:e.clientX,y:e.clientY};});
+  const endDrag=()=>{drag=null;menu.style.cursor='';};menu.addEventListener('pointerup',endDrag);menu.addEventListener('pointercancel',endDrag);
   $('#btn-sound').addEventListener('click',()=>{AU.init();AU.setOn(!progress.sound);$('#o-sound').checked=progress.sound;menuDetails();});
   // a ripple where you press
   document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.primary,.ghost,.cta button,.log button,.pl');if(!b||!matchMedia('(prefers-reduced-motion: no-preference)').matches)return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height);
     const s=document.createElement('span');s.className='ripple';s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;if(getComputedStyle(b).position==='static')b.style.position='relative';b.style.overflow='hidden';b.appendChild(s);setTimeout(()=>s.remove(),650);});
-  // the panel tilts gently towards the pointer
-  const panel=$('#panel');addEventListener('pointermove',e=>{if($('#menu').classList.contains('hidden')||isTouch||innerWidth<980)return;const x=e.clientX/innerWidth-0.5,y=e.clientY/innerHeight-0.5;panel.style.transform=`perspective(1200px) rotateY(${-x*4}deg) rotateX(${y*3}deg)`;});
   // rotating tips
   let ti=0;setInterval(()=>{const el=$('#tip');if(!el||$('#menu').classList.contains('hidden'))return;el.classList.add('out');setTimeout(()=>{ti=(ti+1)%TIPS.length;el.textContent=TIPS[ti];el.classList.remove('out');},400);},7000);
-  addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('#menu').classList.contains('hidden')&&!(e.target&&/INPUT|SELECT|BUTTON/.test(e.target.tagName))){PLAN=null;startFlight();}});
-  addEventListener('resize',moveInk);if(document.fonts)document.fonts.ready.then(moveInk);setTab(progress.menuTab||'missions');countUp();}
+  addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('#menu').classList.contains('hidden')&&!drawerOpen()&&!(e.target&&/INPUT|SELECT|BUTTON/.test(e.target.tagName))){PLAN=null;startFlight();}});
+  addEventListener('resize',moveInk);if(document.fonts)document.fonts.ready.then(moveInk);setTab(progress.menuTab||'missions');closeDrawer();}
 // the parts of the menu that reflect the current state
 function menuDetails(){requestAnimationFrame(moveInk);const sp=currentSpec(),M=MISSIONS3[progress.mission||0];
   const name=(CAREER&&CAREER.pilot.name)||progress.name||'Pilot';$('#chip-name').textContent=name;$('#chip-avatar').textContent=name.trim().charAt(0).toUpperCase()||'P';
   $('#chip-rank').textContent=CAREER?`${rankFor(CAREER.pilot.hours)} · ${cr(CAREER.cash)}`:'Ready for departure';
   const sy=$('#chip-sync');sy.className='sync'+(CLOUD.user?(CLOUD.state==='offline'||CLOUD.state==='error'?' off':' on'):'');sy.title=CLOUD.user?'Saving online':'Saved in this browser';
-  $('#cta-mission').textContent=`${M.name} · ${sp.name}`;$('#cta-career').textContent=CAREER?`${cr(CAREER.cash)} · ${CAREER.fleet.length} aircraft · day ${Math.floor(CAREER.day)}`:'Start your own airline';
-  const st=Object.values(progress.stars||{}).reduce((a,b)=>a+(+b||0),0),el=$('#stat-stars');if(+el.dataset.count!==st){el.dataset.count=st;el.textContent=st;}
+  $('#cta-mission').textContent=M.name;$('#stat-aircraft').textContent=AIRCRAFT.length;
+  $('#stat-stars').textContent=Object.values(progress.stars||{}).reduce((a,b)=>a+(+b||0),0);
+  // the showroom: what this aircraft is, in a line, and four numbers
+  const CATN={military:'Bombers and transports',airliner:'Airliners',bizjet:'Private jets',heli:'Helicopters'};
+  $('#sr-eye').textContent=`${CATN[sp.cat||'military']} · ${sp.role}`;$('#sr-name').textContent=fullName(sp);$('#sr-feel').textContent=sp.feel;
+  const km=Math.round(sp.fuelCap/burnPerKm(sp,sp.oew+sp.payload*0.6+sp.fuelCap*0.5,sp.cruise.alt)/(sp.heli?10:100))*(sp.heli?10:100);
+  const sv=[[sp.heli?'Rotor':'Wingspan',`${(sp.heli?sp.rotor.D:sp.span).toFixed(1)} m`],['Max weight',`${sp.mtow<10000?(sp.mtow/1000).toFixed(1):Math.round(sp.mtow/1000)} t`],['Range',`${km.toLocaleString('en-GB')} km`],sp.pax?['Seats',String(sp.pax)]:['Length',`${sp.len.toFixed(1)} m`]];
+  const box=$('#sr-specs');box.innerHTML='';for(const [k,v] of sv){const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span');b.textContent=v;s.textContent=k;d.append(b,s);box.appendChild(d);}
   if(REGION&&REGION.rwys){$('#loc-name').textContent=`${REGION.name}, ${REGION.city}`;$('#loc-meta').textContent=`${REGION.icao} · ${REGION.iata} · ${REGION.elev} m · runways ${REGION.rwys.map(r=>r.id).join(', ')}`;}
   const wave=$('#snd-wave');if(wave)wave.style.opacity=progress.sound?1:0.15;
   // spec bars, relative to the biggest aircraft in the game
@@ -265,18 +275,20 @@ function buildMenu(){
   MISSIONS3.forEach((m,i)=>{const li=document.createElement('li');const b=document.createElement('button');b.setAttribute('aria-pressed',String(progress.mission===i));const st=progress.stars[m.key]||0;
     b.innerHTML=`<span class="n">${i+1}</span><span><span class="nm"></span><span class="sm"></span></span><span class="st" aria-label="${st} of 3 stars">${'★'.repeat(st)}<span class="off">${'★'.repeat(3-st)}</span></span>`;
     b.querySelector('.nm').textContent=m.name;b.querySelector('.sm').textContent=currentSpec().heli&&m.heliSummary||m.summary;
-    b.addEventListener('click',()=>{progress.mission=i;PLAN=null;save();buildMenu();});li.appendChild(b);ol.appendChild(li);});
-  // hangar: two categories, each aircraft with a rendered 3D thumbnail (rendered once, then reused)
+    b.addEventListener('click',()=>{progress.mission=i;PLAN=null;save();buildMenu();closeDrawer();});li.appendChild(b);ol.appendChild(li);});
+  // the aircraft row: one card per aircraft in the chosen category; the live model behind the menu is the picture
   const cat=progress.cat||currentSpec().cat||'military';for(const t of document.querySelectorAll('.cats [data-cat]'))t.setAttribute('aria-selected',String(t.dataset.cat===cat));
   const box=$('#planes');if(box.dataset.cat!==cat){box.dataset.cat=cat;box.innerHTML='';AIRCRAFT.filter(sp=>(sp.cat||'military')===cat).forEach(sp=>{const b=document.createElement('button');b.className='pl';b.setAttribute('role','radio');b.dataset.id=sp.id;
-      let cv=thumbCanvas[sp.id];const fresh=!cv;if(fresh)cv=thumbCanvas[sp.id]=document.createElement('canvas');b.appendChild(cv);const n=document.createElement('span');n.className='pn';n.textContent=sp.family?`${sp.name}`:sp.name;const r=document.createElement('span');r.className='pr';r.textContent=sp.role;b.append(n,r);
-      b.addEventListener('click',()=>{progress.plane=sp.id;save();buildMenu();startAttract();});box.appendChild(b);if(fresh)try{thumbFor(sp,cv);}catch(e){}});}
+      const n=document.createElement('span');n.className='pn';n.textContent=sp.name;const r=document.createElement('span');r.className='pr';r.textContent=sp.role;const k=document.createElement('span');k.className='pk';k.textContent=sp.pax?`${sp.pax} seats`:sp.nick;b.append(n,r,k);
+      b.addEventListener('click',()=>{if(progress.plane===sp.id)return;progress.plane=sp.id;save();buildMenu();startAttract();});box.appendChild(b);});}
   for(const b of box.children)b.setAttribute('aria-checked',String(b.dataset.id===progress.plane));
   const sp=currentSpec();$('#pinfo').innerHTML='';const s=document.createElement('strong');s.textContent=sp.family?`${sp.family}, ${sp.name} “${sp.nick}”. `:`${sp.name} “${sp.nick}”. `;const thr=sp.heli?`${sp.engines===1?'one':sp.engines} × ${Math.round(sp.power/sp.engines/1000).toLocaleString('en-GB')} kW turboshaft${sp.engines>1?'s':''}`:sp.engType==='turboprop'?`${sp.engines} × ${Math.round(sp.power/sp.engines/1000).toLocaleString('en-GB')} kW turboprops`:`${sp.engines} × ${Math.round(sp.T/sp.engines/1000)} kN`;
   $('#pinfo').append(s,document.createTextNode(sp.heli?`${sp.feel} Max takeoff weight ${(sp.mtow/1000).toFixed(1)} t, ${thr}. It cruises at about ${spdText(sp.cruise.kmh)}, never exceed ${spdText(sp.vne)}, and hovers out of ground effect up to ${sp.hoge.toLocaleString('en-GB')} m at full weight.`:`${sp.feel} Max takeoff weight ${Math.round(sp.mtow/1000)} t, ${thr}. At mission weights it lifts off near ${spdText(sp.rotKmh)} and approaches at about ${spdText(sp.appKmh)}.`));
   $('#o-assist').checked=progress.assist;$('#o-land').checked=progress.landAssist;$('#o-invert').checked=progress.invert;$('#o-sound').checked=progress.sound;$('#o-rumble').checked=progress.rumble!==false;renderPad();$('#o-quality').value=progress.quality;$('#o-units').checked=progress.units==='aviation';
   $('#pilot').value=progress.name||'';menuDetails();}
 function show(el,v){el.classList.toggle('hidden',!v);}
+// a type's full name: the maker from its family, then its own name (Gulfstream G650ER); military types by name
+function fullName(sp){return sp.family?`${sp.family.split(' ')[0]} ${sp.name}`:sp.name;}
 let isTouch=matchMedia('(pointer: coarse)').matches;
 function startAttract(){game=newGame(progress.mission||0,'attract');}
 function toMenu(){if(PLAN&&PLAN.job)PLAN=null;show($('#result'),false);show($('#pause'),false);show($('#touch'),false);show($('#btn-pause'),false);show($('#btn-cam'),false);show($('#btn-time'),false);show($('#btn-skip'),false);show($('#btn-final'),false);show($('#map'),false);startAttract();buildMenu();show($('#menu'),true);}
@@ -352,7 +364,7 @@ function wire(){
   $('#pilot').addEventListener('change',e=>{progress.name=e.target.value.trim().slice(0,24);save();CLOUD.save();});
   $('#o-rumble').addEventListener('change',e=>{progress.rumble=e.target.checked;save();});$('#pad-hid').addEventListener('click',dsConnect);
   document.querySelectorAll('.version [data-v]').forEach(b=>b.addEventListener('click',()=>{try{localStorage.setItem('tu95-bear-version',b.dataset.v);}catch(e){}if(b.dataset.v==='2d')location.href='../?2d';}));
-  document.querySelectorAll('.cats [data-cat]').forEach(b=>b.addEventListener('click',()=>{progress.cat=b.dataset.cat;save();buildMenu();}));
+  document.querySelectorAll('.sr-pick .cats [data-cat]').forEach(b=>b.addEventListener('click',()=>{const c=b.dataset.cat;progress.cat=c;if((currentSpec().cat||'military')!==c){progress.plane=AIRCRAFT.find(a=>(a.cat||'military')===c).id;save();buildMenu();startAttract();}else{save();buildMenu();}}));
   $('#cloud-btn').addEventListener('click',()=>{CLOUD.user?CLOUD.signOut():CLOUD.signIn();});
   $('#r-retry').addEventListener('click',startFlight);$('#r-menu').addEventListener('click',toMenu);
   $('#p-resume').addEventListener('click',()=>pause(false));$('#p-restart').addEventListener('click',startFlight);$('#p-menu').addEventListener('click',toMenu);
