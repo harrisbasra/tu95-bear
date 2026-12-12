@@ -1,0 +1,24 @@
+{
+  "name": "tu95-bear-ios",
+  "private": true,
+  "description": "The iPhone app: the 3D game bundled with Capacitor. See docs/IOS.md.",
+  "scripts": {
+    "www": "node scripts/build-www.mjs",
+    "sync": "npm run www && npx cap sync ios && python3 scripts/configure-ios.py",
+    "configure": "python3 scripts/configure-ios.py",
+    "open": "npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor-firebase/analytics": "^8.7.0",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/ios": "^8.7.1",
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/exo-2": "^5.3.1",
+    "three": "^0.128.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.1"
+  }
+}

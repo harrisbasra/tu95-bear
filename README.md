@@ -319,6 +319,10 @@ Contributions are welcome: bug fixes, new missions, new aircraft, flight-model t
 
 Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
+## iPhone app
+
+The 3D game also ships as an iPhone app, built with Capacitor from the same source and bundled so it works offline. It has native haptics, no sign-in, and anonymous statistics through the native Firebase SDK without the advertising identifier. The project is in [`mobile/`](mobile/); [docs/IOS.md](docs/IOS.md) covers building, releasing and the App Store listing.
+
 ## Deployment
 
 Every push to `main` deploys both games to **GitHub Pages** through [`.github/workflows/pages.yml`](.github/workflows/pages.yml): the 2D game at the site root and the 3D game at `/3d/`. Optional cloud saves for the 3D game use Firebase; see [docs/FIREBASE.md](docs/FIREBASE.md). The repo also includes a [`vercel.json`](vercel.json), so it can be deployed to Vercel as a static site without any extra setup.

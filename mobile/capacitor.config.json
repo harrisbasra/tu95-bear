@@ -1,0 +1,12 @@
+{
+  "appId": "com.harrisbasra.tu95bear",
+  "appName": "Tu-95 Bear",
+  "webDir": "www",
+  "backgroundColor": "#05070d",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "backgroundColor": "#05070d",
+    "limitsNavigationsToAppBoundDomains": false
+  }
+}

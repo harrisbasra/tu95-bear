@@ -164,7 +164,7 @@ function drawRadar(g){const p=g.plane,rad=Math.min(78,W*0.11,isTouch?H*0.11:999)
 // Cloud saves: pilots/{uid} holds the name, progress and career; bank transactions are pilots/{uid}/tx/{id}, one per document.
 // Firestore's persistent cache keeps working offline and syncs when the connection is back.
 const CLOUD={ready:false,user:null,api:null,state:'',timer:null,
-  async init(){const cfg=window.TU95_FIREBASE;if(!cfg||!cfg.apiKey)return;try{
+  async init(){const cfg=window.TU95_FIREBASE;if(!cfg||!cfg.apiKey||NATIVE)return;try{
       const v='10.12.2',base=`https://www.gstatic.com/firebasejs/${v}/`;
       const [app,auth,fs]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
       const a=app.initializeApp(cfg);const au=auth.getAuth(a);let db;

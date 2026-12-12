@@ -45,7 +45,12 @@ function onPavement(x,z){if(onRunway(x,z,8))return true;
 /* ---------- progress ---------- */
 const STORE='tu95-bear-3d-v1';
 let progress={stars:{},plane:'tu95',assist:true,landAssist:true,invert:false,sound:true,quality:'high',units:'metric',rumble:true,mission:0};
-try{const s=JSON.parse(localStorage.getItem(STORE)||'null');if(s&&typeof s==='object')progress=Object.assign(progress,s);}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(STORE)||'null');if(s&&typeof s==='object')progress=Object.assign(progress,s);
+  // phones and tablets start on medium graphics (the high setting's textures are large); the player can change it
+  if(!(s&&s.quality)&&matchMedia('(pointer: coarse)').matches)progress.quality='medium';}catch(e){}
+// the iPhone app (Capacitor): no 2D game, no web sign-in, native haptics and analytics; everything else is the same game
+const NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+if(NATIVE)document.documentElement.classList.add('native');
 // Stars are keyed by mission so adding or reordering missions never moves them.
 // Saves before October 2026 stored them as an array in the original mission order.
 const LEGACY_MISSIONS=['free','depart','final','circuit','oldcity','night'];

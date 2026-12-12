@@ -29,7 +29,7 @@ jobs:
       - name: Build site
         run: |
           mkdir _site
-          cp index.html _site/
+          cp index.html pages/privacy.html pages/support.html _site/
           mkdir _site/3d
           cp 3d/index.html 3d/firebase-config.js _site/3d/
           cp -r 3d/data _site/3d/data

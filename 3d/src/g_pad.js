@@ -37,7 +37,9 @@ function readGamepad(){
   PAD.prev=gp.buttons.map((_,i)=>b(i));
 }
 /* ---- rumble and DualSense feedback, driven by the flight ---- */
-function padPulse(strong,weak,ms){PAD.pulses.push({s:strong,w:weak,until:performance.now()+ms});}
+function padPulse(strong,weak,ms){PAD.pulses.push({s:strong,w:weak,until:performance.now()+ms});
+  // in the iPhone app the same moments (touchdown, gear, crash) tap the phone's haptic engine
+  if(NATIVE&&progress.rumble!==false)try{const H=Capacitor.Plugins.Haptics;if(H)H.impact({style:strong>0.6?'HEAVY':strong>0.3?'MEDIUM':'LIGHT'});}catch(e){}}
 function padFeedback(g){
   const now=performance.now();const p=g&&g.plane;let s=0,w=0;
   if(p&&g.mode==='play'){const kmh=p.v*3.6;

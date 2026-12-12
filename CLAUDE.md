@@ -16,6 +16,8 @@ Owner: Harris Khalid (@harrisbasra). The game, its name and the @harrisbasra™ 
   - Uses three.js r128 from cdnjs (pinned). World axes: x east, y up, z south; origin is the current region's reference point (`setRegion`), y=0 at its field elevation (`ELEV`). Aircraft local axes: x forward, y up, z right.
   - `window.__bear3d` exposes the game for scripted testing (headless autopilot runs).
 - `3d/firebase-config.js`: `window.TU95_FIREBASE` web config, or `null` for browser-only saves. `firestore.rules` allows each signed-in user only `pilots/{uid}` (name, progress, career, server `updatedAt`) and append-only `pilots/{uid}/tx/{id}`, with type/size and anti-cheat checks; index in `firestore.indexes.json`. Test with `npm run test:rules` and `npm run test:cloud` (Java 21+). Deploy with `firebase deploy --only firestore:rules,firestore:indexes`; never loosen rules without asking Harris. Setup guide: `docs/FIREBASE.md`.
+- `mobile/`: the iPhone app (Capacitor 8, CocoaPods). `npm run sync` in `mobile/` rebuilds `mobile/www` from `3d/index.html` (three.js and fonts bundled; remote scripts refused) and re-applies `scripts/configure-ios.py`. `NATIVE` in `b_core.js` is true in the app: no 2D switch, no web sign-in, haptics in `padPulse`, Firebase Analytics through the native plugin (no IDFA). Keep the app free of downloaded code, accounts and tracking unless Harris decides otherwise; see `docs/IOS.md` before changing anything App Store related.
+- `pages/`: the privacy policy and support pages, published at the site root. Update the privacy policy whenever data collection changes.
 - `scripts/check.mjs` (CI): parses both games' scripts and fails if `3d/index.html` is out of date with `3d/src`.
 
 ## Commands

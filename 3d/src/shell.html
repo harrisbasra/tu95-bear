@@ -115,6 +115,8 @@ a{color:var(--accent)}
 .pl .pn{font-family:var(--display);font-weight:700;font-size:17px;line-height:1.15}.pl .pr{font-size:13px;color:#9fb0c0;line-height:1.25}.pl .pk{font-size:12px;color:#6f8396;margin-top:auto;padding-top:4px}
 .sr-foot{position:absolute;left:calc(env(safe-area-inset-left,0px) + 32px);right:calc(env(safe-area-inset-right,0px) + 32px);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted);flex-wrap:wrap}
 .sr-foot .tag{font-family:var(--cond);font-weight:600;letter-spacing:.2em;text-transform:uppercase;font-size:11px;color:#04121a;background:var(--accent);padding:1px 7px;border-radius:5px}
+/* the iPhone app: no 2D game to switch to, no web sign-in */
+.native .seg.version,.native #cloud{display:none!important}
 .stats-note{margin:8px 2px 0;font-size:13px;line-height:1.4;color:var(--muted)}
 .sr-foot #tip{flex:1;min-width:180px;transition:opacity .4s,transform .4s}.sr-foot #tip.out{opacity:0;transform:translateY(6px)}
 /* the drawer: missions, aircraft details, settings and controls */
@@ -144,6 +146,22 @@ a{color:var(--accent)}
   @keyframes drUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
 }
 @media (max-height:780px) and (min-width:761px){.sr-info{top:92px;gap:12px}.sr-name{font-size:clamp(38px,4.2vw,54px)}.sr-cta{margin-top:6px}.sr-go,.sr-mis{height:56px}.sr-hint{display:none}}
+/* phones held sideways: a compact menu over the aircraft */
+@media (max-height:520px) and (min-width:761px){
+  .topbar{padding:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-right,0px) + 18px) 0 calc(env(safe-area-inset-left,0px) + 18px)}
+  .logo{width:30px;height:30px}.wordmark{font-size:17px}.badge3d{font-size:10px;padding:2px 6px}
+  .mnav{padding:3px}.mnav button{height:34px;padding:0 12px;font-size:13px}.mnav button svg{width:15px;height:15px}
+  .chip>span:not(.avatar),.chip .sync,.icon-btn#btn-sound{display:none}.chip{padding:3px}.icon-btn{width:36px;height:36px}.avatar{width:30px;height:30px}
+  .sr-info{left:calc(env(safe-area-inset-left,0px) + 20px);top:calc(env(safe-area-inset-top,0px) + 60px);width:min(440px,48vw);gap:6px}
+  .sr-eye{font-size:11px;letter-spacing:.16em}.sr-name{font-size:30px}.sr-feel{display:none}
+  .sr-specs{gap:16px;margin-top:0}.sr-specs b{font-size:17px}.sr-specs span{font-size:10px;letter-spacing:.1em}
+  .sr-cta{margin-top:4px;gap:8px}.sr-go{height:46px;padding:0 20px;font-size:18px}.sr-mis{height:46px;padding:0 14px}
+  .sr-loc,.sr-hint,.sr-foot,.sr-count{display:none}
+  .sr-pick{left:calc(env(safe-area-inset-left,0px) + 18px);right:calc(env(safe-area-inset-right,0px) + 18px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);gap:8px}
+  .sr-pick .cats button{padding:4px 12px;font-size:13px}
+  .sr-planes .pl{flex-basis:150px;min-height:56px;padding:8px 12px}.pl .pk{display:none}.pl .pn{font-size:15px}.pl .pr{font-size:12px}
+  .drawer{top:8px;bottom:8px;right:calc(env(safe-area-inset-right,0px) + 8px)}
+}
 @media (max-height:620px) and (min-width:761px){.sr-feel{display:none}.sr-info{top:92px;gap:10px}.sr-go,.sr-mis{height:54px}.sr-name{font-size:44px}}
 /* missions */
 .log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -365,7 +383,7 @@ a{color:var(--accent)}
               <label>Share anonymous statistics<input type="checkbox" id="o-stats" checked></label>
               <label>Graphics<select id="o-quality"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low (phones)</option></select></label>
             </div>
-            <p class="stats-note">Anonymous statistics (Google Analytics) count visits, countries, devices, and which aircraft and missions are flown, so we know what to improve. No names, emails or account details are sent, and no advertising features are used.</p>
+            <p class="stats-note">Anonymous statistics (Google Analytics) count visits, countries, devices, and which aircraft and missions are flown, so we know what to improve. No names, emails or account details are sent, and no advertising features are used. <a href="https://harrisbasra.com/tu95-bear/privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="https://harrisbasra.com/tu95-bear/support.html" target="_blank" rel="noopener">Support</a></p>
             <div class="sec-h">Controller</div>
             <div class="pad-row"><p id="pad-status"></p><button id="pad-hid" class="ghost" hidden>Connect DualSense lights and triggers</button></div>
           </section>

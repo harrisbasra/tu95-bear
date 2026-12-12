@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>999811275889-mvc05ctgtjkc678fpme2645n9ic7et02.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.999811275889-mvc05ctgtjkc678fpme2645n9ic7et02</string>
+	<key>API_KEY</key>
+	<string>AIzaSyDCJdzwLZ3CanzKDxXm_0toa1x3lJhUuWE</string>
+	<key>GCM_SENDER_ID</key>
+	<string>999811275889</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.harrisbasra.tu95bear</string>
+	<key>PROJECT_ID</key>
+	<string>tu95-bear-harrisbasra</string>
+	<key>STORAGE_BUCKET</key>
+	<string>tu95-bear-harrisbasra.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:999811275889:ios:bc9f8762b386128f3dcfd0</string>
+</dict>
+</plist>
