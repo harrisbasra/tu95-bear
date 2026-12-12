@@ -5,5 +5,6 @@ window.TU95_FIREBASE = {
   "projectId": "tu95-bear-harrisbasra",
   "storageBucket": "tu95-bear-harrisbasra.firebasestorage.app",
   "messagingSenderId": "999811275889",
-  "appId": "1:999811275889:web:efbb69bff0b296ce3dcfd0"
+  "appId": "1:999811275889:web:efbb69bff0b296ce3dcfd0",
+  "measurementId": "G-XKVEWFSNY0"
 };
