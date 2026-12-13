@@ -64,10 +64,19 @@ If the iOS project ever needs regenerating: `rm -rf ios && npx cap add ios --pac
 3. In [App Store Connect](https://appstoreconnect.apple.com), **Apps → +** → New App: platform iOS, name **Tu-95 Bear: Flight Simulator**, primary language English (UK or US), bundle id `com.harrisbasra.tu95bear`, SKU `tu95bear`.
 4. **EU (Digital Services Act):** App Store Connect asks whether you are a trader. If the app earns money (ads, purchases), you are a trader, and Apple shows your address, phone and email on the EU store page. Choose before you submit; the app cannot be sold in the EU without an answer.
 
+### Status
+
+Version 1.0.0 (build 1) was submitted for review on 13 December 2026 from the REALEstate EYE SMC-PRIVATE LIMITED team (`CNSTUC78FJ`), App Store Connect app id `6846530517`, to be released automatically once approved. Free, in 174 countries and regions; not China mainland, which needs a government game licence (ISBN). Not on Mac or Apple Vision Pro.
+
 ### Each release
 
 1. `npm run sync` in `mobile/`, with `build` raised in `version.json`.
-2. Xcode: **Product → Archive**, then **Distribute App → App Store Connect → Upload**.
+2. Archive and upload, from `mobile/`:
+   ```bash
+   cd ios/App && xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath ../build/TU95Bear.xcarchive -allowProvisioningUpdates DEVELOPMENT_TEAM=CNSTUC78FJ CODE_SIGN_STYLE=Automatic archive
+   cd ../.. && xcodebuild -exportArchive -archivePath ios/build/TU95Bear.xcarchive -exportOptionsPlist ExportOptions.plist -exportPath ios/build/export -allowProvisioningUpdates
+   ```
+   (or in Xcode: **Product → Archive**, then **Distribute App → App Store Connect → Upload**).
 3. In App Store Connect, add the build to **TestFlight** first and try it on a real iPhone (anyone with a public TestFlight link can install it, up to 10,000 testers).
 4. When it is good, add the build to the version and **Submit for Review**.
 
@@ -102,7 +111,7 @@ Copy these into App Store Connect.
   >
   > Aircraft names are used only to describe the aircraft. This game is not affiliated with or endorsed by any aircraft manufacturer or airline. Airports and cities are simplified.
 
-- **Screenshots:** `mobile/store/screenshots/` (6.9-inch iPhone, 1320 × 2868). Apple scales them for smaller iPhones.
+- **Screenshots:** `mobile/store/screenshots/iphone-6.3/` (1206 × 2622 portrait, 2622 × 1206 landscape) go in **iPhone with Dynamic Island (medium display)**, which App Store Connect now uses for every iPhone size. The 1320 × 2868 originals are beside them.
 - **Age rating:** answer **None** to every content question (there is no violence against people, no weapons use, no gambling, no user-generated content and no unrestricted web access; links open in Safari). That gives **4+**.
 - **App privacy** (Data collection: **Yes**):
 
