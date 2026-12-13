@@ -224,7 +224,7 @@ function setTab(t){progress.menuTab=t;save();for(const b of document.querySelect
   for(const p of document.querySelectorAll('[data-pane]'))p.hidden=p.dataset.pane!==t;moveInk();navCurrent();}
 // the drawer over the showroom: missions, aircraft details, settings and controls
 const drawerOpen=()=>!$('#panel').hidden;
-function openDrawer(t){$('#panel').hidden=false;$('#dr-scrim').hidden=false;setTab(t);requestAnimationFrame(moveInk);const f=$('#panel').querySelector('[aria-selected="true"]');if(f)f.focus({preventScroll:true});}
+function openDrawer(t){$('#panel').hidden=false;$('#dr-scrim').hidden=false;setTab(t);ADS.fill('panel',$('#ad-panel'));requestAnimationFrame(moveInk);const f=$('#panel').querySelector('[aria-selected="true"]');if(f)f.focus({preventScroll:true});}
 function closeDrawer(){$('#panel').hidden=true;$('#dr-scrim').hidden=true;navCurrent();}
 function navCurrent(){const t=drawerOpen()&&progress.menuTab==='hangar'?'hangar':'fly';for(const b of document.querySelectorAll('.mnav button')){const k=b.dataset.nav||b.dataset.drawer;if(k===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}}
 function moveInk(){const b=document.querySelector('.tabs [aria-selected="true"]'),ink=$('#tab-ink');if(!b||!ink)return;ink.style.left=b.offsetLeft+'px';ink.style.width=b.offsetWidth+'px';}
@@ -302,7 +302,7 @@ function startFlight(){AU.init();IN.spd=false;
     Promise.all(PLAN?[ensureData(PLAN.dep),ensureData(PLAN.dest)]:[]).then(()=>REGION&&REGION.icao===need?null:loadRegion(need)).then(()=>{show(ld,false);startFlight();});return;}
   show($('#menu'),false);show($('#result'),false);show($('#pause'),false);show($('#map'),false);game=newGame(M,'play');show($('#btn-pause'),true);show($('#btn-cam'),true);show($('#touch'),isTouch);
   toast(game,game.M.summary);acc=0;STATS.event('flight_start',statsFlight(game));}
-function showResult(g){STATS.event('flight_end',Object.assign(statsFlight(g),{result:g.status==='success'?'success':'fail',stars:g.status==='success'?g.starsWon||0:0,minutes:Math.round(g.time/60),sink:g.stats.sink===null?undefined:Math.round(g.stats.sink*10)/10}));show($('#touch'),false);show($('#btn-pause'),false);show($('#btn-cam'),false);show($('#btn-time'),false);show($('#btn-skip'),false);show($('#btn-final'),false);const ok=g.status==='success';
+function showResult(g){setTimeout(()=>ADS.fill('result',$('#ad-result')),0);STATS.event('flight_end',Object.assign(statsFlight(g),{result:g.status==='success'?'success':'fail',stars:g.status==='success'?g.starsWon||0:0,minutes:Math.round(g.time/60),sink:g.stats.sink===null?undefined:Math.round(g.stats.sink*10)/10}));show($('#touch'),false);show($('#btn-pause'),false);show($('#btn-cam'),false);show($('#btn-time'),false);show($('#btn-skip'),false);show($('#btn-final'),false);const ok=g.status==='success';
   $('#r-title').textContent=ok?'Mission complete':'Mission failed';$('#r-reason').textContent=g.reason;const st=ok?g.starsWon:0;$('#r-stars').innerHTML=ok?`${'★'.repeat(st)}<span class="off">${'★'.repeat(3-st)}</span>`:'';
   const dl=$('#r-stats');dl.innerHTML='';const add=(k,v)=>{const a=document.createElement('dt');a.textContent=k;const b=document.createElement('dd');b.textContent=v;dl.append(a,b);};
   add('Pilot',progress.name||'Unnamed pilot');add('Aircraft',g.plane.spec.name);add('Flight time',`${Math.floor(g.time/60)}:${String(Math.floor(g.time%60)).padStart(2,'0')}`);

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ту-95 Bear 3D, by @harrisbasra™</title>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2611627532124748" crossorigin="anonymous"></script>
 <meta name="author" content="@harrisbasra">
 <meta name="theme-color" content="#05070d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -117,6 +118,7 @@ a{color:var(--accent)}
 .sr-foot .tag{font-family:var(--cond);font-weight:600;letter-spacing:.2em;text-transform:uppercase;font-size:11px;color:#04121a;background:var(--accent);padding:1px 7px;border-radius:5px}
 /* the iPhone app: no 2D game to switch to, no web sign-in */
 .native .seg.version,.native #cloud{display:none!important}
+.ad-slot{margin-top:12px}.ad-slot:empty{display:none}.ad-slot::before{content:"Advertisement";display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
 .stats-note{margin:8px 2px 0;font-size:13px;line-height:1.4;color:var(--muted)}
 .sr-foot #tip{flex:1;min-width:180px;transition:opacity .4s,transform .4s}.sr-foot #tip.out{opacity:0;transform:translateY(6px)}
 /* the drawer: missions, aircraft details, settings and controls */
@@ -404,6 +406,7 @@ a{color:var(--accent)}
               <kbd>Controller</kbd><span>Left stick flies, L2 / R2 rudder, R1 / L1 power, ✕ brakes, □ gear, D-pad flaps and autopilot, △ camera</span>
             </div>
           </section>
+      <div class="ad-slot" id="ad-panel"></div>
     </div>
   </aside>
 </div>
@@ -430,6 +433,7 @@ a{color:var(--accent)}
       <label>Start <select id="m-start"><option value="runway">On the runway</option><option value="approach">On final approach at the destination</option></select></label>
       <label>Time <select id="m-sky"><option value="day">Day</option><option value="evening">Evening</option><option value="night">Night</option></select></label>
       <dl class="stats m-info" id="m-info"></dl>
+      <div class="ad-slot" id="ad-map"></div>
       <div class="row"><button id="m-fly" class="primary">Fly</button><button id="m-back" class="ghost">Back</button></div>
       <p class="credit-m">Runways from published data (OurAirports). Airport layouts from OpenStreetMap. Cities and landmarks are simplified.</p>
     </div>
@@ -440,6 +444,7 @@ a{color:var(--accent)}
   <div class="card" role="dialog" aria-labelledby="r-title">
     <h2 id="r-title"></h2><p id="r-reason"></p>
     <div class="stars" id="r-stars"></div><dl class="stats" id="r-stats"></dl>
+    <div class="ad-slot" id="ad-result"></div>
     <div class="row"><button id="r-retry" class="primary">Fly it again</button><button id="r-menu" class="ghost">Back to the menu</button></div>
     <p class="credit">Ту-95 Bear 3D by <strong>@harrisbasra™</strong></p>
   </div>

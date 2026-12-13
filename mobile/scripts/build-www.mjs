@@ -32,6 +32,8 @@ writeFileSync(join(www, 'vendor/fonts.css'), css);
 let html = readFileSync(join(root, '3d/index.html'), 'utf8');
 html = html.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>', '<script src="vendor/three.min.js"></script>');
 html = html.replace(/<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\s*<link rel="preconnect" href="https:\/\/fonts\.gstatic\.com" crossorigin>\s*<link href="https:\/\/fonts\.googleapis\.com\/css2[^"]*" rel="stylesheet">/, '<link rel="stylesheet" href="vendor/fonts.css">');
+// the website's AdSense script: the app shows no ads
+html = html.replace(/<script async src="https:\/\/pagead2\.googlesyndication\.com[^"]*" crossorigin="anonymous"><\/script>\n?/, '');
 const remote = html.match(/<(script|link)[^>]+(src|href)="https?:\/\/[^"]+"[^>]*>/g) || [];
 if (remote.length) { console.error('✗ the app page still loads remote files:\n' + remote.join('\n')); process.exit(1); }
 writeFileSync(join(www, 'index.html'), html);

@@ -3,7 +3,7 @@
 // Pick a departure and a destination on the map (or in the lists), then fly the whole route: takeoff, cruise with
 // time acceleration or a skip to the descent, and the landing. The land outline is Natural Earth 1:110m (public domain).
 const MAP={dep:null,dest:null,view:{lon0:-100,lon1:105,lat0:-2,lat1:66},hover:null};
-async function openMap(){AU.init();show($('#menu'),false);show($('#map'),true);
+async function openMap(){AU.init();show($('#menu'),false);show($('#map'),true);ADS.fill('map',$('#ad-map'));
   if(!window.TU95_WORLD){try{await loadScript('data/world.js');}catch(e){console.warn(e.message);}}
   MAP.dep=MAP.dep||(PLAN&&PLAN.dep)||REGION.icao;MAP.dest=MAP.dest||(PLAN&&PLAN.dest)||'OPKC';fillPlanner();drawMap();}
 function closeMap(){show($('#map'),false);show($('#menu'),true);buildMenu();}

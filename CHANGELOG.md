@@ -5,6 +5,7 @@ Notable changes to this project are recorded here. The format follows [Keep a Ch
 ## [Unreleased]
 
 ### Added
+- **Ads on the website** (Google AdSense, `3d/src/g_ads.js`): units in the result card, the foot of the side panel and the route planner, never during a flight and never in the iPhone app (`build-www.mjs` strips the script). Each fills once its ad unit id is set in `ADS.slots`. `ads.txt` and the site verification tag are on harrisbasra.com, and the privacy policy describes the ads and the consent message.
 - **An iPhone app** (`mobile/`, Capacitor 8 with CocoaPods): the 3D game with three.js, the fonts and the airport data bundled, so it works offline and downloads no code. Native haptics on touchdowns, gear and crashes; no 2D switch and no sign-in in the app; anonymous statistics through the native Firebase Analytics SDK built without the advertising identifier (no tracking prompt); a privacy manifest; iPhone only, portrait and landscape, no status bar; its own icon and launch screen. `docs/IOS.md` has the build and release steps, the App Store listing, privacy answers and a checklist against the review guidelines, and `mobile/store/screenshots` has the 6.9-inch screenshots.
 - **Privacy policy and support pages** at harrisbasra.com/tu95-bear/privacy.html and support.html (`pages/`), linked from Settings.
 - **A compact menu for phones held sideways**, and phones start on medium graphics.

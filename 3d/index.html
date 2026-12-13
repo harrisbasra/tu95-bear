@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ту-95 Bear 3D, by @harrisbasra™</title>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2611627532124748" crossorigin="anonymous"></script>
 <meta name="author" content="@harrisbasra">
 <meta name="theme-color" content="#05070d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -117,6 +118,7 @@ a{color:var(--accent)}
 .sr-foot .tag{font-family:var(--cond);font-weight:600;letter-spacing:.2em;text-transform:uppercase;font-size:11px;color:#04121a;background:var(--accent);padding:1px 7px;border-radius:5px}
 /* the iPhone app: no 2D game to switch to, no web sign-in */
 .native .seg.version,.native #cloud{display:none!important}
+.ad-slot{margin-top:12px}.ad-slot:empty{display:none}.ad-slot::before{content:"Advertisement";display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
 .stats-note{margin:8px 2px 0;font-size:13px;line-height:1.4;color:var(--muted)}
 .sr-foot #tip{flex:1;min-width:180px;transition:opacity .4s,transform .4s}.sr-foot #tip.out{opacity:0;transform:translateY(6px)}
 /* the drawer: missions, aircraft details, settings and controls */
@@ -404,6 +406,7 @@ a{color:var(--accent)}
               <kbd>Controller</kbd><span>Left stick flies, L2 / R2 rudder, R1 / L1 power, ✕ brakes, □ gear, D-pad flaps and autopilot, △ camera</span>
             </div>
           </section>
+      <div class="ad-slot" id="ad-panel"></div>
     </div>
   </aside>
 </div>
@@ -430,6 +433,7 @@ a{color:var(--accent)}
       <label>Start <select id="m-start"><option value="runway">On the runway</option><option value="approach">On final approach at the destination</option></select></label>
       <label>Time <select id="m-sky"><option value="day">Day</option><option value="evening">Evening</option><option value="night">Night</option></select></label>
       <dl class="stats m-info" id="m-info"></dl>
+      <div class="ad-slot" id="ad-map"></div>
       <div class="row"><button id="m-fly" class="primary">Fly</button><button id="m-back" class="ghost">Back</button></div>
       <p class="credit-m">Runways from published data (OurAirports). Airport layouts from OpenStreetMap. Cities and landmarks are simplified.</p>
     </div>
@@ -440,6 +444,7 @@ a{color:var(--accent)}
   <div class="card" role="dialog" aria-labelledby="r-title">
     <h2 id="r-title"></h2><p id="r-reason"></p>
     <div class="stars" id="r-stars"></div><dl class="stats" id="r-stats"></dl>
+    <div class="ad-slot" id="ad-result"></div>
     <div class="row"><button id="r-retry" class="primary">Fly it again</button><button id="r-menu" class="ghost">Back to the menu</button></div>
     <p class="credit">Ту-95 Bear 3D by <strong>@harrisbasra™</strong></p>
   </div>
@@ -3488,7 +3493,7 @@ function renderPad(){const el=$('#pad-status');if(!el)return;const n=PAD.idx!==n
 // Pick a departure and a destination on the map (or in the lists), then fly the whole route: takeoff, cruise with
 // time acceleration or a skip to the descent, and the landing. The land outline is Natural Earth 1:110m (public domain).
 const MAP={dep:null,dest:null,view:{lon0:-100,lon1:105,lat0:-2,lat1:66},hover:null};
-async function openMap(){AU.init();show($('#menu'),false);show($('#map'),true);
+async function openMap(){AU.init();show($('#menu'),false);show($('#map'),true);ADS.fill('map',$('#ad-map'));
   if(!window.TU95_WORLD){try{await loadScript('data/world.js');}catch(e){console.warn(e.message);}}
   MAP.dep=MAP.dep||(PLAN&&PLAN.dep)||REGION.icao;MAP.dest=MAP.dest||(PLAN&&PLAN.dest)||'OPKC';fillPlanner();drawMap();}
 function closeMap(){show($('#map'),false);show($('#menu'),true);buildMenu();}
@@ -3692,6 +3697,18 @@ const STATS={on:false,fa:null,
   setOn(v){progress.stats=v;save();if(this.fa){this.fa.setEnabled({enabled:v}).catch(()=>{});this.on=v;return;}if(!v)this.on=false;else if(!this.on)this.init();}};
 // what a flight was, for the events
 function statsFlight(g){const sp=g.plane.spec,P=g.M.route;return{aircraft:sp.id,category:sp.cat||'military',mission:P?'route':(g.M.key||'mission'),route:P?`${P.dep}-${P.dest}`:undefined,career:g.career?1:0};}
+
+/* ---------- ads on the website ---------- */
+// Google AdSense, on the website only: never in the iPhone app, and never during a flight. Three places: the result
+// card after a flight, the foot of the side panel (missions, aircraft, settings) and the route planner. A unit is
+// added only when its slot id is set below (create the units in AdSense → Ads → By ad unit, display, responsive).
+// Visitors in the EEA, the UK and Switzerland are asked for consent by Google's own consent message (set up in
+// AdSense → Privacy & messaging); the privacy policy (pages/privacy.html) describes the ads.
+const ADS={client:'ca-pub-2611627532124748',slots:{result:'',panel:'',map:''},
+  on(){return !NATIVE&&!navigator.webdriver&&!/^(localhost|127\.|\[::1\])/.test(location.hostname);},
+  fill(where,host){if(!host||host.dataset.filled||!this.slots[where]||!this.on())return;host.dataset.filled='1';
+    const ins=document.createElement('ins');ins.className='adsbygoogle';ins.style.display='block';ins.dataset.adClient=this.client;ins.dataset.adSlot=this.slots[where];
+    ins.dataset.adFormat='auto';ins.dataset.fullWidthResponsive='true';host.appendChild(ins);try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch(e){}}};
 
 
 /* ---------- units ---------- */
@@ -3919,7 +3936,7 @@ function setTab(t){progress.menuTab=t;save();for(const b of document.querySelect
   for(const p of document.querySelectorAll('[data-pane]'))p.hidden=p.dataset.pane!==t;moveInk();navCurrent();}
 // the drawer over the showroom: missions, aircraft details, settings and controls
 const drawerOpen=()=>!$('#panel').hidden;
-function openDrawer(t){$('#panel').hidden=false;$('#dr-scrim').hidden=false;setTab(t);requestAnimationFrame(moveInk);const f=$('#panel').querySelector('[aria-selected="true"]');if(f)f.focus({preventScroll:true});}
+function openDrawer(t){$('#panel').hidden=false;$('#dr-scrim').hidden=false;setTab(t);ADS.fill('panel',$('#ad-panel'));requestAnimationFrame(moveInk);const f=$('#panel').querySelector('[aria-selected="true"]');if(f)f.focus({preventScroll:true});}
 function closeDrawer(){$('#panel').hidden=true;$('#dr-scrim').hidden=true;navCurrent();}
 function navCurrent(){const t=drawerOpen()&&progress.menuTab==='hangar'?'hangar':'fly';for(const b of document.querySelectorAll('.mnav button')){const k=b.dataset.nav||b.dataset.drawer;if(k===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}}
 function moveInk(){const b=document.querySelector('.tabs [aria-selected="true"]'),ink=$('#tab-ink');if(!b||!ink)return;ink.style.left=b.offsetLeft+'px';ink.style.width=b.offsetWidth+'px';}
@@ -3997,7 +4014,7 @@ function startFlight(){AU.init();IN.spd=false;
     Promise.all(PLAN?[ensureData(PLAN.dep),ensureData(PLAN.dest)]:[]).then(()=>REGION&&REGION.icao===need?null:loadRegion(need)).then(()=>{show(ld,false);startFlight();});return;}
   show($('#menu'),false);show($('#result'),false);show($('#pause'),false);show($('#map'),false);game=newGame(M,'play');show($('#btn-pause'),true);show($('#btn-cam'),true);show($('#touch'),isTouch);
   toast(game,game.M.summary);acc=0;STATS.event('flight_start',statsFlight(game));}
-function showResult(g){STATS.event('flight_end',Object.assign(statsFlight(g),{result:g.status==='success'?'success':'fail',stars:g.status==='success'?g.starsWon||0:0,minutes:Math.round(g.time/60),sink:g.stats.sink===null?undefined:Math.round(g.stats.sink*10)/10}));show($('#touch'),false);show($('#btn-pause'),false);show($('#btn-cam'),false);show($('#btn-time'),false);show($('#btn-skip'),false);show($('#btn-final'),false);const ok=g.status==='success';
+function showResult(g){setTimeout(()=>ADS.fill('result',$('#ad-result')),0);STATS.event('flight_end',Object.assign(statsFlight(g),{result:g.status==='success'?'success':'fail',stars:g.status==='success'?g.starsWon||0:0,minutes:Math.round(g.time/60),sink:g.stats.sink===null?undefined:Math.round(g.stats.sink*10)/10}));show($('#touch'),false);show($('#btn-pause'),false);show($('#btn-cam'),false);show($('#btn-time'),false);show($('#btn-skip'),false);show($('#btn-final'),false);const ok=g.status==='success';
   $('#r-title').textContent=ok?'Mission complete':'Mission failed';$('#r-reason').textContent=g.reason;const st=ok?g.starsWon:0;$('#r-stars').innerHTML=ok?`${'★'.repeat(st)}<span class="off">${'★'.repeat(3-st)}</span>`:'';
   const dl=$('#r-stats');dl.innerHTML='';const add=(k,v)=>{const a=document.createElement('dt');a.textContent=k;const b=document.createElement('dd');b.textContent=v;dl.append(a,b);};
   add('Pilot',progress.name||'Unnamed pilot');add('Aircraft',g.plane.spec.name);add('Flight time',`${Math.floor(g.time/60)}:${String(Math.floor(g.time%60)).padStart(2,'0')}`);
