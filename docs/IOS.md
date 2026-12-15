@@ -68,6 +68,8 @@ If the iOS project ever needs regenerating: `rm -rf ios && npx cap add ios --pac
 
 Version 1.0.0 (build 1) was submitted for review on 13 December 2026 from the REALEstate EYE SMC-PRIVATE LIMITED team (`CNSTUC78FJ`), App Store Connect app id `6846530517`, to be released automatically once approved. Free, in 174 countries and regions; not China mainland, which needs a government game licence (ISBN). Not on Mac or Apple Vision Pro.
 
+On 15 December 2026 App Review asked for more information (Guideline 2.1): a screen recording on a physical iPhone, starting at launch, plus answers on the app's purpose, setup, external services, regional differences, protected material and In-App Purchase. The answers are now in the App Review notes; reply to the message with the same text and the recording. Build 2 (the phone layout for flights) replaces build 1.
+
 ### Each release
 
 1. `npm run sync` in `mobile/`, with `build` raised in `version.json`.
