@@ -5,11 +5,13 @@ const spdText=kmh=>progress.units==='aviation'?`${Math.round(kmh/KT)} kt`:`${Mat
 const altText=m=>progress.units==='aviation'?`${Math.round(m/FT/10)*10} ft`:`${Math.round(m)} m`;
 /* ---------- screen ---------- */
 const hud=$('#hud'),hx=hud.getContext('2d');
-let W=0,H=0,DPR=1,PH=120,viewH=0;const SAFE={t:0,r:0,b:0,l:0};
+let W=0,H=0,DPR=1,PH=120,viewH=0,HUDC=false;const SAFE={t:0,r:0,b:0,l:0};
 function readSafe(){const cs=getComputedStyle($('#safe-probe'));SAFE.t=parseFloat(cs.paddingTop)||0;SAFE.r=parseFloat(cs.paddingRight)||0;SAFE.b=parseFloat(cs.paddingBottom)||0;SAFE.l=parseFloat(cs.paddingLeft)||0;}
 function resize(){readSafe();W=innerWidth;H=innerHeight;DPR=Math.min(devicePixelRatio||1,2);
   renderer.setPixelRatio(Math.min(DPR,qual().dpr));renderer.setSize(W,H,false);hud.width=Math.round(W*DPR);hud.height=Math.round(H*DPR);
-  camera.aspect=W/H;camera.updateProjectionMatrix();PH=Math.round(clamp(H*0.2,96,140))+SAFE.b;viewH=H-PH;document.documentElement.style.setProperty('--panel-h',PH+'px');}
+  camera.aspect=W/H;camera.updateProjectionMatrix();// phones (touch, short side up to 600 px) drop the instrument panel for a small readout on the left, so the view gets the screen; desktops and tablets keep the panel
+  HUDC=(NATIVE||matchMedia('(pointer: coarse)').matches)&&Math.min(W,H)<=600;document.documentElement.classList.toggle('hudc',HUDC);
+  PH=HUDC?SAFE.b:Math.round(clamp(H*0.2,96,140))+SAFE.b;viewH=H-PH;document.documentElement.style.setProperty('--panel-h',PH+'px');}
 /* ---------- audio ---------- */
 const AU={ac:null,on:progress.sound!==false,
   init(){if(this.ac){if(this.ac.state==='suspended')this.ac.resume();return;}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
@@ -101,7 +103,7 @@ function drawHUD(g){
   hx.setTransform(DPR,0,0,DPR,0,0);hx.clearRect(0,0,W,H);if(g.mode!=='play')return;
   const p=g.plane,sp=p.spec,top=viewH,ch=PH-SAFE.b,kmh=p.ias*3.6;
   const inCockpit=g.cam.mode==='cockpit'&&p.alive;
-  if(!inCockpit){
+  if(!inCockpit&&!HUDC){
   const pg=hx.createLinearGradient(0,top,0,H);pg.addColorStop(0,'#152038');pg.addColorStop(1,'#080d18');hx.fillStyle=pg;hx.fillRect(0,top,W,PH);hx.fillStyle='#3ee6ff';hx.fillRect(0,top,W,3);
   const L=SAFE.l+12,R=W-SAFE.r-12,avail=R-L,midY=top+ch*0.44;
   const compact=avail<760;let r=clamp((ch-44)/2,20,44);if(compact)r=clamp(Math.min((ch-40)/2,(avail-200)/10.5),18,36);
@@ -137,16 +139,33 @@ function drawHUD(g){
     else{hx.fillStyle='rgba(214,228,255,.8)';hx.font=`700 14px ${FONT}`;hx.fillText('No runway ahead',bx+12,top+30);hx.fillStyle='rgba(214,228,255,.55)';hx.font=`700 13px ${FONT}`;hx.fillText('Turn toward Lahore airport to see approach guidance',bx+12,top+50,R-bx-24);}}
   }
   // top-left objectives
-  const lines=objectives(g);const ox=SAFE.l+12,oy=SAFE.t+12;hx.font=`700 15px ${FONT}`;let ow=0;for(const l of lines)ow=Math.max(ow,hx.measureText(l[0]).width);ow=Math.min(Math.max(ow,180)+40,W*0.6);
-  const oh=30+lines.length*21;hx.fillStyle='rgba(8,12,22,.62)';rr(hx,ox,oy,ow,oh,3);hx.fill();hx.fillStyle='#e9f1ff';hx.font=`400 15px ${DISPLAY}`;hx.textAlign='left';hx.fillText(g.M.name,ox+12,oy+21);
-  lines.forEach((l,i)=>{const yy=oy+44+i*21;hx.font=`700 15px ${FONT}`;if(l[1]!==null){hx.strokeStyle=l[1]?'#86d36f':'rgba(214,228,255,.6)';hx.lineWidth=1.5;hx.strokeRect(ox+12,yy-10,10,10);if(l[1]){hx.beginPath();hx.moveTo(ox+14,yy-5);hx.lineTo(ox+17,yy-2);hx.lineTo(ox+21,yy-9);hx.stroke();}}hx.fillStyle=l[1]?'#b9e3a7':'#e9f1ff';hx.fillText(l[0],ox+(l[1]===null?12:28),yy,ow-40);});
-  drawRadar(g);
+  const lines=objectives(g);const ox=SAFE.l+12,oy=SAFE.t+12,fs=HUDC?12:15,lh=HUDC?17:21;hx.font=`700 ${fs}px ${FONT}`;let ow=0;for(const l of lines)ow=Math.max(ow,hx.measureText(l[0]).width);ow=Math.min(Math.max(ow,180)+40,W*(HUDC?0.42:0.6));
+  const oh=(HUDC?24:30)+lines.length*lh;hx.fillStyle='rgba(8,12,22,.62)';rr(hx,ox,oy,ow,oh,3);hx.fill();hx.fillStyle='#e9f1ff';hx.font=`400 ${fs}px ${DISPLAY}`;hx.textAlign='left';hx.fillText(g.M.name,ox+12,oy+(HUDC?17:21));
+  lines.forEach((l,i)=>{const yy=oy+(HUDC?36:44)+i*lh;hx.font=`700 ${fs}px ${FONT}`;if(l[1]!==null){hx.strokeStyle=l[1]?'#86d36f':'rgba(214,228,255,.6)';hx.lineWidth=1.5;hx.strokeRect(ox+12,yy-10,10,10);if(l[1]){hx.beginPath();hx.moveTo(ox+14,yy-5);hx.lineTo(ox+17,yy-2);hx.lineTo(ox+21,yy-9);hx.stroke();}}hx.fillStyle=l[1]?'#b9e3a7':'#e9f1ff';hx.fillText(l[0],ox+(l[1]===null?12:28),yy,ow-40);});
+  drawRadar(g);if(HUDC&&!inCockpit)drawMini(g,g.ap,oy+oh+8);
   // warnings
   const w=warnings(g);g.warn=w.includes('Stall')||w.includes('Pull up')||w.includes('Rotor RPM low');if(w.length&&Math.sin(g.t*9)>-0.3){let y=SAFE.t+oh+40;hx.font=`400 18px ${DISPLAY}`;hx.textAlign='center';for(const t of w){const tw2=hx.measureText(t).width+26;hx.fillStyle='rgba(194,59,43,.9)';rr(hx,W/2-tw2/2,y-20,tw2,28,3);hx.fill();hx.fillStyle='#fff3e8';hx.fillText(t,W/2,y+1);y+=34;}}
-  let ty=viewH*0.3;for(const t of g.toasts){const age=g.t-t.t;if(age>2.6)continue;const a=age<0.2?age/0.2:age>2?1-(age-2)/0.6:1;hx.globalAlpha=a;hx.font=`700 20px ${FONT}`;hx.textAlign='center';const tw3=hx.measureText(t.text).width+28;hx.fillStyle='rgba(8,12,22,.62)';rr(hx,W/2-tw3/2,ty-22,tw3,32,3);hx.fill();hx.fillStyle='#e9f1ff';hx.fillText(t.text,W/2,ty);hx.globalAlpha=1;ty+=40;}
-  hx.font=`700 13px ${FONT}`;hx.textAlign='left';hx.fillStyle='rgba(0,0,0,.35)';const wmY=inCockpit?SAFE.t+H*0.5:viewH;hx.fillText('@harrisbasra™',SAFE.l+13,wmY-11);hx.fillStyle='rgba(255,255,255,.65)';hx.fillText('@harrisbasra™',SAFE.l+12,wmY-12);
-  hx.font=`700 11px ${FONT}`;hx.textAlign='right';hx.fillStyle='rgba(214,228,255,.4)';hx.fillText('Ту-95 Bear 3D by @harrisbasra™',W-SAFE.r-12,inCockpit?H-SAFE.b-8:top+ch-2);
+  // toasts wrap to the screen: long briefings ran off the sides on phones
+  let ty=viewH*0.3;const tf=HUDC?14:20,tl=HUDC?19:26,tmax=Math.min(W*(HUDC?0.56:0.7),760);
+  for(const t of g.toasts){const age=g.t-t.t;if(age>2.6)continue;const a=age<0.2?age/0.2:age>2?1-(age-2)/0.6:1;hx.globalAlpha=a;hx.font=`700 ${tf}px ${FONT}`;hx.textAlign='center';
+    const rows=[];let cur='';for(const w of String(t.text).split(' ')){const tryit=cur?cur+' '+w:w;if(cur&&hx.measureText(tryit).width>tmax){rows.push(cur);cur=w;}else cur=tryit;}if(cur)rows.push(cur);
+    const tw3=Math.max(...rows.map(r=>hx.measureText(r).width))+28,th=rows.length*tl+(HUDC?10:6);hx.fillStyle='rgba(8,12,22,.62)';rr(hx,W/2-tw3/2,ty-tf-(HUDC?4:2),tw3,th,3);hx.fill();hx.fillStyle='#e9f1ff';rows.forEach((r,i)=>hx.fillText(r,W/2,ty+i*tl));hx.globalAlpha=1;ty+=th+8;}
+  hx.font=`700 13px ${FONT}`;hx.textAlign='left';hx.fillStyle='rgba(0,0,0,.35)';const wmY=inCockpit?SAFE.t+H*0.5:HUDC?H-SAFE.b-124:viewH;hx.fillText('@harrisbasra™',SAFE.l+13,wmY-11);hx.fillStyle='rgba(255,255,255,.65)';hx.fillText('@harrisbasra™',SAFE.l+12,wmY-12);
+  hx.font=`700 11px ${FONT}`;hx.textAlign='right';hx.fillStyle='rgba(214,228,255,.4)';if(!HUDC)hx.fillText('Ту-95 Bear 3D by @harrisbasra™',W-SAFE.r-12,inCockpit?H-SAFE.b-8:top+ch-2);
 }
+// the phone readout: speed, height, climb, heading, the systems in one line and, near a runway, the glide path
+function drawMini(g,ap,y0){const p=g.plane,sp=p.spec,av=progress.units==='aviation',x=SAFE.l+12,bw=150;
+  const stickTop=H-SAFE.b-8-104;const hdg=String(Math.round(((p.hdg/D2R)%360+360)%360)%360).padStart(3,'0');
+  const rows=[['Speed',spdText(p.ias*3.6)],['Height',altText(Math.max(0,p.agl))],['Climb',av?`${p.vs>=0?'+':''}${Math.round(p.vs/FT*60/10)*10} fpm`:`${p.vs>=0?'+':''}${p.vs.toFixed(1)} m/s`],['Heading',hdg+'°']];
+  const gearTxt=sp.fixedGear?(sp.gear==='skids'?'Skids':'Fixed'):p.gearPos>=0.98?'Gear down':p.gearPos<=0.02?'Gear up':'Gear…';
+  const sys=`${sp.heli?`Nr ${Math.round((p.nr||0)*100)}%`:'Flaps '+flapName(p)} · ${gearTxt} · ${sp.heli?'Coll.':'Pwr'} ${Math.round(p.thr*100)}%${p.onGround&&p.brake?' · Brakes':''}`;
+  let h=10+rows.length*17+18;const showAp=ap&&ap.along>-50&&ap.along<20000;if(showAp)h+=34;if(y0+h>stickTop)return;
+  hx.fillStyle='rgba(8,12,22,.55)';rr(hx,x,y0,bw,h,4);hx.fill();hx.textAlign='left';let y=y0+18;
+  for(const [k,v] of rows){hx.font=`700 11px ${FONT}`;hx.fillStyle='rgba(214,228,255,.6)';hx.fillText(k,x+10,y);hx.font=`700 13px ${FONT}`;hx.fillStyle='#e9f1ff';hx.textAlign='right';hx.fillText(v,x+bw-10,y);hx.textAlign='left';y+=17;}
+  hx.font=`700 10.5px ${FONT}`;hx.fillStyle=Math.abs(p.flapPos-flapTarget(p))>0.02&&Math.sin(g.t*10)>0?'#ffbe46':'rgba(214,228,255,.75)';hx.fillText(sys,x+10,y,bw-20);
+  if(showAp){y+=18;hx.font=`700 11px ${FONT}`;hx.fillStyle='rgba(214,228,255,.8)';hx.fillText(`Rwy ${ap.e.name}, ${(Math.max(0,ap.along)/1000).toFixed(1)} km`,x+10,y);y+=14;
+    const wn=Math.max(0,Math.min(4,Math.round(ap.gs/0.33)+2));for(let i=0;i<4;i++)lamp(x+15+i*13,y-3,4,true,i<wn?'255,255,255':'235,60,45');
+    hx.fillStyle='rgba(214,228,255,.7)';hx.font=`700 10.5px ${FONT}`;hx.fillText(ap.along<-50?'Over the runway':wn>=4?'Too high':wn===3?'Slightly high':wn===2?'On the glide path':wn===1?'Slightly low':'Too low',x+70,y);}}
 function drawRadar(g){const p=g.plane,rad=Math.min(78,W*0.11,isTouch?H*0.11:999),cx=W-SAFE.r-12-rad,cy=SAFE.t+62+rad;const range=p.pos.length()>14000?30000:9000;const k=rad/range;
   hx.save();hx.fillStyle='rgba(8,12,22,.66)';circ(hx,cx,cy,rad+4);hx.fill();circ(hx,cx,cy,rad);hx.clip();
   const X=x=>cx+(x-p.pos.x)*k,Y=z=>cy+(z-p.pos.z)*k;

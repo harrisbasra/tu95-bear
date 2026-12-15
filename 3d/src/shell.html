@@ -282,6 +282,13 @@ a{color:var(--accent)}
 .loading::before{content:"";width:74px;height:74px;border-radius:50%;border:2px solid rgba(62,230,255,.15);border-top-color:var(--accent);box-shadow:0 0 30px rgba(62,230,255,.25);animation:spin 1s linear infinite}
 .loading::after{content:"Ту-95 Bear 3D · @harrisbasra™";font-size:12px;letter-spacing:.4em;color:var(--dim)}
 @media (max-height:520px){.stick{width:110px;height:110px}.thr{height:110px}.touch button{height:30px;min-width:52px;font-size:13px}.tbtns{gap:4px}}
+/* phones: no instrument panel (drawMini draws a small readout), smaller and lighter controls so the view gets the screen */
+.hudc .touch{bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
+.hudc .stick{width:104px;height:104px;background:radial-gradient(circle,rgba(62,230,255,.05),rgba(8,12,22,.25))}.hudc .stick .knob{width:42px;height:42px;margin:-21px 0 0 -21px}
+.hudc .touch button{height:28px;min-width:46px;padding:0 6px;font-size:11.5px;border-radius:8px;background:rgba(8,12,22,.38)}.hudc .tbtns{gap:4px}.hudc .rgroup{gap:5px}
+.hudc .thr{width:38px;height:104px;background:rgba(8,12,22,.3)}.hudc .thr span{font-size:9.5px}
+.hudc .hud-btn{height:34px;width:34px;border-radius:9px;font-size:12px}.hudc .hud-btn.cam,.hudc .hud-btn.time,.hudc .hud-btn.skip,.hudc .hud-btn.final{width:auto;padding:0 9px;font-size:12px}
+.hudc .hud-btn.cam{right:calc(env(safe-area-inset-right,0px) + 50px)}.hudc .hud-btn.time{right:calc(env(safe-area-inset-right,0px) + 124px)}.hudc .hud-btn.skip,.hudc .hud-btn.final{right:calc(env(safe-area-inset-right,0px) + 170px)}.hudc .hud-btn.skip:not(.hidden)~.hud-btn.final{right:calc(env(safe-area-inset-right,0px) + 262px)}
 /* motion */
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
