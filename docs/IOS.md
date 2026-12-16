@@ -20,7 +20,8 @@ The iPhone app is the 3D game bundled with [Capacitor](https://capacitorjs.com) 
 
 - there is no 2D game to switch to, and no web sign-in (the app has no accounts, so App Store guideline 4.8 does not apply);
 - touchdowns, gear and crashes tap the phone's haptic engine (`padPulse` in `g_pad.js`), unless controller rumble is off in Settings;
-- the anonymous statistics go through the native Firebase Analytics SDK, built without the advertising identifier, so iOS needs no tracking prompt. The Settings switch turns them off;
+- the anonymous statistics go through the native Firebase Analytics SDK, built without the advertising identifier. The Settings switch turns them off;
+- from 1.1 the app shows Google AdMob ads (`APPADS` in `3d/src/g_ads.js`): a rewarded ad in Career → Bank for sponsor credits and an interstitial after some finished flights, never during one. At launch Google's consent message (AdMob → Privacy & messaging, published 17 December 2026) and then Apple's tracking prompt; Settings shows Ad privacy choices where the consent message applies. AdMob app id `ca-app-pub-2611627532124748~6228325285`, units `/4045160866` (rewarded) and `/2017763325` (interstitial); `app-ads.txt` is at harrisbasra.com;
 - phones start on medium graphics.
 
 Settings links to the [privacy policy](https://harrisbasra.com/tu95-bear/privacy.html) and [support page](https://harrisbasra.com/tu95-bear/support.html) (`pages/` in this repo, published with the site).
@@ -52,7 +53,7 @@ If the iOS project ever needs regenerating: `rm -rf ios && npx cap add ios --pac
 
 - Display name **Tu-95 Bear**, iPhone only, iOS 15 or newer, portrait and both landscape orientations, full screen, no status bar.
 - `ITSAppUsesNonExemptEncryption` is `false`: the app uses only Apple's HTTPS, so no export compliance documents are needed.
-- Firebase Analytics through the `AnalyticsWithoutAdIdSupport` subspec: no AdSupport, no IDFA, no App Tracking Transparency. Ad personalisation signals and automatic screen reporting are off.
+- Firebase Analytics through the `AnalyticsWithoutAdIdSupport` subspec; ad personalisation signals and automatic screen reporting are off. From 1.1 the Google Mobile Ads SDK (via `@capacitor-community/admob`) does use the IDFA when the user allows tracking, so the App Privacy answers list Device ID and Advertising Data as used for tracking.
 - `PrivacyInfo.xcprivacy`: no tracking; collects product interaction, a device id and coarse location, not linked to the user, for analytics only; uses `UserDefaults` for the app's own settings (reason `CA92.1`).
 
 ## Releasing
@@ -69,6 +70,8 @@ If the iOS project ever needs regenerating: `rm -rf ios && npx cap add ios --pac
 Version 1.0.0 (build 1) was submitted for review on 13 December 2026 from the REALEstate EYE SMC-PRIVATE LIMITED team (`CNSTUC78FJ`), App Store Connect app id `6846530517`, to be released automatically once approved. Free, in 174 countries and regions; not China mainland, which needs a government game licence (ISBN). Not on Mac or Apple Vision Pro.
 
 On 15 December 2026 App Review asked for more information (Guideline 2.1): a screen recording on a physical iPhone, starting at launch, plus answers on the app's purpose, setup, external services, regional differences, protected material and In-App Purchase. The answers are now in the App Review notes; reply to the message with the same text and the recording. On 15 December the reply went in with an 80-second recording from an iPhone 18 Pro, and version 1.0.0 was resubmitted with build 3 (the phone layout for flights and the sideways hangar menu fix). It is set to release manually after approval.
+
+Version 1.0.0 went live on 16 December 2026. Version 1.1.0 (ads, the phone flight layout) was prepared on 17 December with App Privacy answers updated for AdMob.
 
 ### Each release
 
@@ -109,7 +112,7 @@ Copy these into App Store Connect.
   > • Missions with stars for smooth landings, and a career where you run your own airline.
   > • Detailed aircraft, golden-hour skies, night flying and crosswinds.
   > • Flight assist and landing assist for beginners; turn them off when you're ready.
-  > • Works offline. No account needed. No ads.
+  > • Works offline. No account needed. Free, with ads between flights, never while you fly.
   >
   > Aircraft names are used only to describe the aircraft. This game is not affiliated with or endorsed by any aircraft manufacturer or airline. Airports and cities are simplified.
 
@@ -137,6 +140,6 @@ Copy these into App Store Connect.
 | 4.2 Minimum functionality | A complete offline game with native haptics, not a website in a frame |
 | 4.8 Login services | No sign-in in the app |
 | 5.1.1 Privacy | Privacy policy in the listing and in Settings; statistics can be switched off; no account, so no account deletion needed |
-| 5.1.2 Data use | No tracking, no IDFA, no ATT prompt needed; privacy manifest and App Privacy answers agree |
+| 5.1.2 Data use | From 1.1: ATT prompt before any tracking, Google's consent message in the EEA, UK and Switzerland, App Privacy answers list tracking (Device ID, Advertising Data) |
 | 5.2 Intellectual property | No airline liveries or manufacturer logos; descriptive names with a disclaimer |
 | Export compliance | `ITSAppUsesNonExemptEncryption` = false |
