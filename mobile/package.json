@@ -9,6 +9,7 @@
     "open": "npx cap open ios"
   },
   "dependencies": {
+    "@capacitor-community/admob": "8.5.1",
     "@capacitor-firebase/analytics": "^8.7.0",
     "@capacitor/core": "^8.7.1",
     "@capacitor/haptics": "^8.0.2",

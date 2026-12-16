@@ -3022,7 +3022,9 @@ const ECON={
   prices:{b738:2200000,a320:2500000,b789:12000000,b77w:9000000,a359:14000000,b744:1500000,a388:8000000,c130:3000000,c17:10000000},
   usedPrice:0.62,usedCondition:72,sellFraction:0.85,leaseMonthly:0.03,leaseDeposit:1,
   loanBaseRate:0.07,loanRiskRate:0.06,loanTerms:[12,24,36,60],
-  maxLoan:25000000,daysPerFlight:1,daysPerMonth:30,maxTransactions:400,minCondition:25,jobsPerAirport:7
+  maxLoan:25000000,daysPerFlight:1,daysPerMonth:30,maxTransactions:400,minCondition:25,jobsPerAirport:7,
+  // iPhone app ads (g_ads.js): sponsor credits for a rewarded ad, and how often a full-screen ad may follow a flight
+  adReward:25000,adRewardsPerDay:5,interstitialEvery:3,interstitialGapS:180
 };
 const RANKS=[[0,'Second officer'],[20,'First officer'],[60,'Senior first officer'],[150,'Captain'],[400,'Senior captain'],[1000,'Training captain']];
 const CAREER_KEY='tu95-bear-3d-career-v1';
@@ -3651,6 +3653,11 @@ function careerFleet(body){const c=CAREER;
       el('td',{class:'c-btns'},el('button',{class:'ghost',on:{click:buy(false,false)}},'Buy'),el('button',{class:'ghost',on:{click:buy(true,false)}},'Buy used'),el('button',{class:'ghost',on:{click:buy(false,true)}},'Lease'))));}
   body.append(t);}
 function careerBank(body){const c=CAREER,o=loanOffer();
+  if(NATIVE&&APPADS.ready&&APPADS.can){// sponsor credits for a rewarded ad, in the app only
+    const today=new Date().toISOString().slice(0,10),used=c.adDay===today?c.adN||0:0,left=ECON.adRewardsPerDay-used;
+    body.append(el('h3',{},'Sponsor'),left>0?el('div',{class:'row c-loan'},el('span',{},`Watch a short ad and a sponsor pays ${cr(ECON.adReward)} into your account (${left} left today).`),
+      el('button',{class:'ghost',on:{click:e=>{if(!APPADS.rewardReady()){careerMsg('No ad is ready yet. Try again in a minute.',true);return;}e.target.disabled=true;
+        APPADS.showReward(ok=>{if(ok&&CAREER){CAREER.adDay=today;CAREER.adN=used+1;tx('Sponsor bonus',ECON.adReward,'sponsor');saveCareer();careerMsg(`Sponsor paid ${cr(ECON.adReward)}`);}renderCareer();});}}},'Watch an ad')):el('p',{class:'c-note'},'That’s all the sponsor bonuses for today. More tomorrow.'));}
   body.append(el('h3',{},'Loans'));
   if(c.loans.length){const t=el('table',{class:'c-table'},el('tr',{},['Loan','Rate','Monthly','Left',''].map(h=>el('th',{},h))));
     for(const L of c.loans)t.append(el('tr',{},el('td',{},`${cr(L.principal)}, ${L.paid} of ${L.months} paid`),el('td',{},`${(L.rate*100).toFixed(1)}%`),el('td',{},cr(L.monthly)),el('td',{},cr(L.remaining)),el('td',{},el('button',{class:'ghost',on:{click:()=>{repayLoan(L.id);renderCareer();}}},'Repay'))));body.append(t);}
@@ -3716,6 +3723,39 @@ const ADS={client:'ca-pub-2611627532124748',slots:{result:'',panel:'',map:''},
   fill(where,host){if(!host||host.dataset.filled||!this.slots[where]||!this.on())return;host.dataset.filled='1';
     const ins=document.createElement('ins');ins.className='adsbygoogle';ins.style.display='block';ins.dataset.adClient=this.client;ins.dataset.adSlot=this.slots[where];
     ins.dataset.adFormat='auto';ins.dataset.fullWidthResponsive='true';host.appendChild(ins);try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch(e){}}};
+/* ---------- ads in the iPhone app ---------- */
+// Google AdMob, in the app only (the website has AdSense above). Two formats, both outside flights:
+//  - rewarded: in the career's Bank tab the pilot can choose to watch an ad for sponsor credits (ECON.adReward, at most
+//    ECON.adRewardsPerDay a day); the credits are paid only when AdMob reports the reward;
+//  - interstitial: after every ECON.interstitialEvery-th finished flight, at least ECON.interstitialGapS seconds apart,
+//    never on the first flight of a session and never mid-flight.
+// At start Google's consent form is shown where the law asks for it (EEA, UK, Switzerland), then Apple's tracking
+// prompt (ATT). Without consent or tracking permission AdMob serves limited or non-personalised ads.
+const APPADS={P:null,ready:false,can:false,flights:0,last:0,started:Date.now(),loaded:{reward:false,inter:false},
+  ids:{reward:'ca-app-pub-2611627532124748/4045160866',inter:'ca-app-pub-2611627532124748/2017763325'},
+  async init(){if(!NATIVE)return;const P=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob;if(!P)return;this.P=P;
+    try{await P.initialize({});
+      // the consent message comes from AdMob → Privacy & messaging; if it can't be fetched (offline, or no message
+      // published) ads are still requested and Google limits them where consent is required
+      let info=null;try{info=await P.requestConsentInfo();if(info.isConsentFormAvailable&&info.status==='REQUIRED')info=await P.showConsentForm();}catch(e){console.warn('Consent info unavailable',e);}
+      try{const t=await P.trackingAuthorizationStatus();if(t.status==='notDetermined')await P.requestTrackingAuthorization();}catch(e){}
+      this.can=info?!!info.canRequestAds:true;this.ready=true;
+      P.addListener('onRewardedVideoAdReward',()=>{this.rewarded=true;});
+      P.addListener('onRewardedVideoAdDismissed',()=>{this.loaded.reward=false;this.resume();this.preload('reward');if(this.onReward){const f=this.onReward;this.onReward=null;f(!!this.rewarded);}});
+      P.addListener('onRewardedVideoAdFailedToShow',()=>{this.loaded.reward=false;this.resume();if(this.onReward){const f=this.onReward;this.onReward=null;f(false);}});
+      P.addListener('onInterstitialAdDismissed',()=>{this.loaded.inter=false;this.resume();this.preload('inter');});
+      P.addListener('onInterstitialAdFailedToShow',()=>{this.loaded.inter=false;this.resume();});
+      this.preload('reward');this.preload('inter');}catch(e){console.warn('Ads unavailable',e);}},
+  async preload(k){if(!this.ready||!this.can||this.loaded[k])return;try{
+      if(k==='reward')await this.P.prepareRewardVideoAd({adId:this.ids.reward});else await this.P.prepareInterstitial({adId:this.ids.inter});this.loaded[k]=true;}
+    catch(e){this.loaded[k]=false;setTimeout(()=>this.preload(k),60000);}},
+  pause(){try{AU.ac&&AU.ac.suspend();}catch(e){}},resume(){try{AU.ac&&AU.on&&AU.ac.resume();}catch(e){}},
+  rewardReady(){return this.ready&&this.can&&this.loaded.reward;},
+  // the pilot asked for a rewarded ad: done(true) once it was watched to the end
+  showReward(done){if(!this.rewardReady())return done(false);this.rewarded=false;this.onReward=done;this.pause();this.P.showRewardVideoAd().catch(()=>{this.loaded.reward=false;this.resume();if(this.onReward){this.onReward=null;done(false);}});},
+  afterFlight(){if(!this.ready||!this.can)return;this.flights++;const now=Date.now();
+    if(this.flights<2||this.flights%ECON.interstitialEvery||now-this.last<ECON.interstitialGapS*1000||!this.loaded.inter)return;
+    this.last=now;this.pause();this.P.showInterstitial().catch(()=>{this.loaded.inter=false;this.resume();});}};
 
 
 /* ---------- units ---------- */
@@ -4040,7 +4080,7 @@ function startFlight(){AU.init();IN.spd=false;
     Promise.all(PLAN?[ensureData(PLAN.dep),ensureData(PLAN.dest)]:[]).then(()=>REGION&&REGION.icao===need?null:loadRegion(need)).then(()=>{show(ld,false);startFlight();});return;}
   show($('#menu'),false);show($('#result'),false);show($('#pause'),false);show($('#map'),false);game=newGame(M,'play');show($('#btn-pause'),true);show($('#btn-cam'),true);show($('#touch'),isTouch);
   toast(game,game.M.summary);acc=0;STATS.event('flight_start',statsFlight(game));}
-function showResult(g){setTimeout(()=>ADS.fill('result',$('#ad-result')),0);STATS.event('flight_end',Object.assign(statsFlight(g),{result:g.status==='success'?'success':'fail',stars:g.status==='success'?g.starsWon||0:0,minutes:Math.round(g.time/60),sink:g.stats.sink===null?undefined:Math.round(g.stats.sink*10)/10}));show($('#touch'),false);show($('#btn-pause'),false);show($('#btn-cam'),false);show($('#btn-time'),false);show($('#btn-skip'),false);show($('#btn-final'),false);const ok=g.status==='success';
+function showResult(g){setTimeout(()=>{ADS.fill('result',$('#ad-result'));APPADS.afterFlight();},0);STATS.event('flight_end',Object.assign(statsFlight(g),{result:g.status==='success'?'success':'fail',stars:g.status==='success'?g.starsWon||0:0,minutes:Math.round(g.time/60),sink:g.stats.sink===null?undefined:Math.round(g.stats.sink*10)/10}));show($('#touch'),false);show($('#btn-pause'),false);show($('#btn-cam'),false);show($('#btn-time'),false);show($('#btn-skip'),false);show($('#btn-final'),false);const ok=g.status==='success';
   $('#r-title').textContent=ok?'Mission complete':'Mission failed';$('#r-reason').textContent=g.reason;const st=ok?g.starsWon:0;$('#r-stars').innerHTML=ok?`${'★'.repeat(st)}<span class="off">${'★'.repeat(3-st)}</span>`:'';
   const dl=$('#r-stats');dl.innerHTML='';const add=(k,v)=>{const a=document.createElement('dt');a.textContent=k;const b=document.createElement('dd');b.textContent=v;dl.append(a,b);};
   add('Pilot',progress.name||'Unnamed pilot');add('Aircraft',g.plane.spec.name);add('Flight time',`${Math.floor(g.time/60)}:${String(Math.floor(g.time%60)).padStart(2,'0')}`);
@@ -4137,7 +4177,7 @@ function boot(){
   renderer=new THREE.WebGLRenderer({canvas:glCanvas,antialias:true,logarithmicDepthBuffer:true});maxAniso=renderer.capabilities.getMaxAnisotropy();
   renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.shadowMap.enabled=qual().shadows;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   camera=new THREE.PerspectiveCamera(60,1,0.5,60000);wire();
-  loadRegion(progress.region||'OPLA').then(()=>{resize();startAttract();buildMenu();show($('#loading'),false);show($('#menu'),true);requestAnimationFrame(frame);CLOUD.init();STATS.init();});}
+  loadRegion(progress.region||'OPLA').then(()=>{resize();startAttract();buildMenu();show($('#loading'),false);show($('#menu'),true);requestAnimationFrame(frame);CLOUD.init();APPADS.init();STATS.init();});}
 window.__bear3d={get game(){return game;},STATS,updateFarWorld,applySky,CLOUD,loadCareer,saveCareer,ECON,get CAREER(){return CAREER;},newCareer,jobsAt,jobQuote,canFly,startJob,buyAircraft,takeLoan,repairAircraft,sellAircraft,advanceDays,debug:()=>({obst:game&&obstacleH(game.plane.pos.x,game.plane.pos.z),grid:game&&W3.grid.get(gridKey(game.plane.pos.x,game.plane.pos.z)),boxes:game&&(W3.boxes.get(Math.floor(game.plane.pos.x/100)+","+Math.floor(game.plane.pos.z/100))||[]).length,apl:game&&approachLimit(game.plane.pos.x,game.plane.pos.z),onRw:game&&!!onRunway(game.plane.pos.x,game.plane.pos.z,200),pos:game&&[Math.round(game.plane.pos.x),Math.round(game.plane.pos.y),Math.round(game.plane.pos.z)],water:WATER.length,hills:HILLS.length,rivers:RIVERS.length,city:CITY_C.length,region:REGION.icao,meshes:scene.children.length,inW:inWater(geo(40.62,-73.82).x,geo(40.62,-73.82).z)}),planFlight,setPlan:P=>{PLAN=P;},loadRegion,skipToDescent,skipToFinal,cycleTime,AIRPORTS,get REGION(){return REGION;},get scene(){return scene;},get camera(){return camera;},get renderer(){return renderer;},buildAircraft,setAircraftState,apEngage,apArmApp,apAdjust,vspeeds,mass,step,IN,act,startFlight,newGame,AIRCRAFT,progress,save,ENDS,RWYS,setPlane:id=>{progress.plane=id;},startAttract,setMission:i=>{progress.mission=i;}};
 boot();
 })();

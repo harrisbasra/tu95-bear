@@ -321,7 +321,7 @@ Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT
 
 ## iPhone app
 
-The 3D game also ships as an iPhone app, built with Capacitor from the same source and bundled so it works offline. It has native haptics, no sign-in, and anonymous statistics through the native Firebase SDK without the advertising identifier. The project is in [`mobile/`](mobile/); [docs/IOS.md](docs/IOS.md) covers building, releasing and the App Store listing.
+The 3D game also ships as an iPhone app, built with Capacitor from the same source and bundled so it works offline. It has native haptics, no sign-in, anonymous statistics through the native Firebase SDK, and from 1.1 Google AdMob ads outside the flights (a full-screen ad after some flights and an optional rewarded ad for career credits), with Apple's tracking prompt and Google's consent message. The project is in [`mobile/`](mobile/); [docs/IOS.md](docs/IOS.md) covers building, releasing and the App Store listing.
 
 ## Deployment
 
@@ -329,7 +329,7 @@ Every push to `main` deploys both games to **GitHub Pages** through [`.github/wo
 
 ## Privacy
 
-The 3D game keeps your progress in your browser. If you sign in with Google, your pilot name, stars and career also save to Firebase (see [docs/FIREBASE.md](docs/FIREBASE.md)). The website shows a few Google AdSense ads outside the flights (in the result screen, the side panel and the route planner), with Google's consent message in the EEA, the UK and Switzerland; the iPhone app has no ads. It sends anonymous statistics through Google Analytics: visits, country, device, and which aircraft, missions and routes are flown and how they end. No names, emails or account details go with them, advertising features are off, and in the EEA, the UK and Switzerland they run without cookies. Turn them off with **Share anonymous statistics** in Settings; the game also sends nothing when your browser asks not to be tracked.
+The 3D game keeps your progress in your browser. If you sign in with Google, your pilot name, stars and career also save to Firebase (see [docs/FIREBASE.md](docs/FIREBASE.md)). The website shows a few Google AdSense ads outside the flights (in the result screen, the side panel and the route planner), with Google's consent message in the EEA, the UK and Switzerland; the iPhone app shows Google AdMob ads outside the flights, personalised only if you allow tracking. It sends anonymous statistics through Google Analytics: visits, country, device, and which aircraft, missions and routes are flown and how they end. No names, emails or account details go with them, advertising features are off, and in the EEA, the UK and Switzerland they run without cookies. Turn them off with **Share anonymous statistics** in Settings; the game also sends nothing when your browser asks not to be tracked.
 
 ## License
 

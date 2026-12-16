@@ -52,6 +52,11 @@ function careerFleet(body){const c=CAREER;
       el('td',{class:'c-btns'},el('button',{class:'ghost',on:{click:buy(false,false)}},'Buy'),el('button',{class:'ghost',on:{click:buy(true,false)}},'Buy used'),el('button',{class:'ghost',on:{click:buy(false,true)}},'Lease'))));}
   body.append(t);}
 function careerBank(body){const c=CAREER,o=loanOffer();
+  if(NATIVE&&APPADS.ready&&APPADS.can){// sponsor credits for a rewarded ad, in the app only
+    const today=new Date().toISOString().slice(0,10),used=c.adDay===today?c.adN||0:0,left=ECON.adRewardsPerDay-used;
+    body.append(el('h3',{},'Sponsor'),left>0?el('div',{class:'row c-loan'},el('span',{},`Watch a short ad and a sponsor pays ${cr(ECON.adReward)} into your account (${left} left today).`),
+      el('button',{class:'ghost',on:{click:e=>{if(!APPADS.rewardReady()){careerMsg('No ad is ready yet. Try again in a minute.',true);return;}e.target.disabled=true;
+        APPADS.showReward(ok=>{if(ok&&CAREER){CAREER.adDay=today;CAREER.adN=used+1;tx('Sponsor bonus',ECON.adReward,'sponsor');saveCareer();careerMsg(`Sponsor paid ${cr(ECON.adReward)}`);}renderCareer();});}}},'Watch an ad')):el('p',{class:'c-note'},'That’s all the sponsor bonuses for today. More tomorrow.'));}
   body.append(el('h3',{},'Loans'));
   if(c.loans.length){const t=el('table',{class:'c-table'},el('tr',{},['Loan','Rate','Monthly','Left',''].map(h=>el('th',{},h))));
     for(const L of c.loans)t.append(el('tr',{},el('td',{},`${cr(L.principal)}, ${L.paid} of ${L.months} paid`),el('td',{},`${(L.rate*100).toFixed(1)}%`),el('td',{},cr(L.monthly)),el('td',{},cr(L.remaining)),el('td',{},el('button',{class:'ghost',on:{click:()=>{repayLoan(L.id);renderCareer();}}},'Repay'))));body.append(t);}
