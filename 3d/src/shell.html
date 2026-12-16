@@ -189,6 +189,7 @@ a{color:var(--accent)}
 .specs b{font-family:var(--display);font-size:13px;font-weight:600;text-align:right;white-space:nowrap}
 /* settings: switches */
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;font-size:15px}
+.opts label[hidden]{display:none}
 .opts label{display:flex;gap:10px;align-items:center;justify-content:space-between;cursor:pointer;padding:10px 12px;border-radius:11px;background:rgba(120,170,255,.05);border:1px solid var(--line);transition:border-color .2s}
 .opts label:hover{border-color:var(--line-hi)}
 .opts input[type=checkbox]{appearance:none;-webkit-appearance:none;width:40px;height:22px;border-radius:22px;background:rgba(120,170,255,.18);position:relative;flex:none;cursor:pointer;transition:background .25s,box-shadow .25s;margin:0}
@@ -390,6 +391,7 @@ a{color:var(--accent)}
               <label>Sound<input type="checkbox" id="o-sound" checked></label>
               <label>Controller rumble<input type="checkbox" id="o-rumble" checked></label>
               <label>Share anonymous statistics<input type="checkbox" id="o-stats" checked></label>
+              <label id="o-adprivacy-row" hidden>Ad privacy choices<button type="button" class="ghost" id="o-adprivacy">Change</button></label>
               <label>Graphics<select id="o-quality"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low (phones)</option></select></label>
             </div>
             <p class="stats-note">Anonymous statistics (Google Analytics) count visits, countries, devices, and which aircraft and missions are flown, so we know what to improve. No names, emails or account details are sent, and no advertising features are used. <a href="https://harrisbasra.com/tu95-bear/privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="https://harrisbasra.com/tu95-bear/support.html" target="_blank" rel="noopener">Support</a></p>

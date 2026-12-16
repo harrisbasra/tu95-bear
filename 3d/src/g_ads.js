@@ -26,6 +26,8 @@ const APPADS={P:null,ready:false,can:false,flights:0,last:0,started:Date.now(),l
       let info=null;try{info=await P.requestConsentInfo();if(info.isConsentFormAvailable&&info.status==='REQUIRED')info=await P.showConsentForm();}catch(e){console.warn('Consent info unavailable',e);}
       try{const t=await P.trackingAuthorizationStatus();if(t.status==='notDetermined')await P.requestTrackingAuthorization();}catch(e){}
       this.can=info?!!info.canRequestAds:true;this.ready=true;
+      // where the consent message applies, Settings offers a way to change the choice later (Google's revocation link)
+      if(info&&info.privacyOptionsRequirementStatus==='REQUIRED'){const row=$('#o-adprivacy-row');if(row){row.hidden=false;$('#o-adprivacy').onclick=()=>P.showPrivacyOptionsForm().catch(()=>{});}}
       P.addListener('onRewardedVideoAdReward',()=>{this.rewarded=true;});
       P.addListener('onRewardedVideoAdDismissed',()=>{this.loaded.reward=false;this.resume();this.preload('reward');if(this.onReward){const f=this.onReward;this.onReward=null;f(!!this.rewarded);}});
       P.addListener('onRewardedVideoAdFailedToShow',()=>{this.loaded.reward=false;this.resume();if(this.onReward){const f=this.onReward;this.onReward=null;f(false);}});
