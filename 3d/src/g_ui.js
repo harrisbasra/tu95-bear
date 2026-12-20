@@ -9,7 +9,7 @@ let W=0,H=0,DPR=1,PH=120,viewH=0,HUDC=false;const SAFE={t:0,r:0,b:0,l:0};
 function readSafe(){const cs=getComputedStyle($('#safe-probe'));SAFE.t=parseFloat(cs.paddingTop)||0;SAFE.r=parseFloat(cs.paddingRight)||0;SAFE.b=parseFloat(cs.paddingBottom)||0;SAFE.l=parseFloat(cs.paddingLeft)||0;}
 function resize(){readSafe();W=innerWidth;H=innerHeight;DPR=Math.min(devicePixelRatio||1,2);
   renderer.setPixelRatio(Math.min(DPR,qual().dpr));renderer.setSize(W,H,false);hud.width=Math.round(W*DPR);hud.height=Math.round(H*DPR);
-  camera.aspect=W/H;camera.updateProjectionMatrix();// phones (touch, short side up to 600 px) drop the instrument panel for a small readout on the left, so the view gets the screen; desktops and tablets keep the panel
+  camera.aspect=W/H;camera.updateProjectionMatrix();LIGHT_U.scale.value=H*renderer.getPixelRatio()/(2*Math.tan(camera.fov*Math.PI/360));// phones (touch, short side up to 600 px) drop the instrument panel for a small readout on the left, so the view gets the screen; desktops and tablets keep the panel
   HUDC=(NATIVE||matchMedia('(pointer: coarse)').matches)&&Math.min(W,H)<=600;document.documentElement.classList.toggle('hudc',HUDC);
   PH=HUDC?SAFE.b:Math.round(clamp(H*0.2,96,140))+SAFE.b;viewH=H-PH;document.documentElement.style.setProperty('--panel-h',PH+'px');}
 /* ---------- audio ---------- */
@@ -47,6 +47,8 @@ function approach(g){
     const pref=g.M.dest===e.name?-5000:0;if(!best||along+pref<best.score){best={e,along,lat,score:along+pref};}}
   if(!best)return null;const gy=p.pos.y-p.spec.gearH;
   best.gs=Math.atan2(gy,Math.max(1,best.along+300))*R2D-3;best.loc=Math.atan2(best.lat,best.along+best.e.rw.len)*R2D;return best;}
+// show each runway's centreline lights for the direction the camera is looking along it
+function updateRunwayLights(g){if(!W3.cl||!W3.cl.length)return;const fx=Math.sin(g.plane.hdg),fz=-Math.cos(g.plane.hdg);for(const c of W3.cl)c.pts.visible=(fx*c.end.dx+fz*c.end.dz)>0;}
 function updatePapi(g){const p=g.plane;for(const P of W3.papi){const e=P.end;const ax=e.T.x+e.dx*300,az=e.T.z+e.dz*300;const dist=(ax-p.pos.x)*e.dx+(az-p.pos.z)*e.dz;
   const ang=dist>0?Math.atan2(Math.max(0,p.pos.y-p.spec.gearH+2),dist)*R2D:0;let wn=0;for(const t of [2.5,2.83,3.17,3.5])if(ang>t)wn++;
   const ca=P.pts.geometry.attributes.color;for(let i=0;i<4;i++){const white=i>=4-wn;ca.setXYZ(i,1,white?1:0.18,white?1:0.12);}ca.needsUpdate=true;}
@@ -90,7 +92,9 @@ function warnings(g){const p=g.plane,w=[];if(!p.alive||g.status!=='play'||g.mode
     if(Math.abs(p.bank)>0.95)w.push('Bank angle');if(p.flapPos>0.1&&kmh>p.spec.flapMax)w.push('Too fast for the flaps');}
   return w;}
 function objectives(g){const p=g.plane,M=g.M,km=v=>`${(Math.max(0,v)/1000).toFixed(1)} km`;
+  const tx=g.taxi&&['parked','pushing','taxi','heli'].includes(g.taxi.state)?taxiObjectives(g):null;if(tx&&(M.key==='route'||M.key==='gate'))return tx;
   switch(M.key){
+    case 'gate':return[[`Climb to 600 m above ground (${Math.max(0,Math.round(p.agl))} m)`,!p.onGround&&p.agl>=600],['Gear up and flaps up',(p.gearPos<0.03||p.spec.fixedGear)&&flapsUp(p)]];
     case 'free':return[['Explore Lahore. Land on any runway and stop to finish',null]];
     case 'depart':{const L=[[`Climb to 600 m above ground (${Math.max(0,Math.round(p.agl))} m)`,!p.onGround&&p.agl>=600]];if(!p.spec.fixedGear)L.push(['Raise the gear (G)',p.gearPos<0.03&&!p.gearDown]);if(!p.spec.heli)L.push(['Retract the flaps (V)',flapsUp(p)&&p.flapPos<0.02]);return L;}
     case 'route':{const P=M.route,dest=AIRPORT_BY_ICAO[P.dest],n=g.nav;const L=[[`${P.dep} to ${P.dest}: runway ${P.arrEnd} at ${dest.city}`,false]];
@@ -136,6 +140,7 @@ function drawHUD(g){
       const sw=Math.min(150,R-bx-24),cy=top+ch-34;hx.strokeStyle='rgba(214,228,255,.5)';hx.lineWidth=1;
       for(let i=-2;i<=2;i++){circ(hx,bx+12+sw/2+i*sw/5,cy,2.5);hx.stroke();}const ld=clamp(-ap.loc/2.5,-1,1);hx.fillStyle='#ff5ad8';hx.beginPath();const lx=bx+12+sw/2+ld*sw*0.4;hx.moveTo(lx,cy-6);hx.lineTo(lx+6,cy);hx.lineTo(lx,cy+6);hx.lineTo(lx-6,cy);hx.fill();
       hx.fillStyle='rgba(214,228,255,.6)';hx.font=`700 11px ${FONT}`;hx.fillText(Math.abs(ap.lat)<15?'On the centreline':ap.lat>0?'Right of centreline, steer left':'Left of centreline, steer right',bx+12,cy+20);}
+    else if(g.taxi&&['parked','pushing','taxi'].includes(g.taxi.state)){const t=g.taxi;hx.fillStyle='rgba(214,228,255,.85)';hx.font=`700 14px ${FONT}`;hx.fillText(`Taxi to runway ${t.end}`,bx+12,top+30);hx.fillStyle='rgba(214,228,255,.6)';hx.font=`700 13px ${FONT}`;hx.fillText(t.state==='parked'?'Push back first (H)':t.state==='pushing'?'Pushback in progress':`Via ${t.via.join(', ')||'the green lights'}, under 30 km/h`,bx+12,top+50,R-bx-24);}
     else{hx.fillStyle='rgba(214,228,255,.8)';hx.font=`700 14px ${FONT}`;hx.fillText('No runway ahead',bx+12,top+30);hx.fillStyle='rgba(214,228,255,.55)';hx.font=`700 13px ${FONT}`;hx.fillText('Turn toward Lahore airport to see approach guidance',bx+12,top+50,R-bx-24);}}
   }
   // top-left objectives
@@ -310,7 +315,7 @@ function show(el,v){el.classList.toggle('hidden',!v);}
 function fullName(sp){return sp.family?`${sp.family.split(' ')[0]} ${sp.name}`:sp.name;}
 let isTouch=matchMedia('(pointer: coarse)').matches;
 function startAttract(){game=newGame(progress.mission||0,'attract');}
-function toMenu(){if(game&&game.mode!=='attract'&&game.status==='play')STATS.event('flight_quit',Object.assign(statsFlight(game),{minutes:Math.round(game.time/60)}));if(PLAN&&PLAN.job)PLAN=null;show($('#result'),false);show($('#pause'),false);show($('#touch'),false);show($('#btn-pause'),false);show($('#btn-cam'),false);show($('#btn-time'),false);show($('#btn-skip'),false);show($('#btn-final'),false);show($('#map'),false);startAttract();buildMenu();show($('#menu'),true);}
+function toMenu(){if(game&&game.mode!=='attract'&&game.status==='play')STATS.event('flight_quit',Object.assign(statsFlight(game),{minutes:Math.round(game.time/60)}));if(PLAN&&PLAN.job)PLAN=null;show($('#result'),false);show($('#pause'),false);show($('#touch'),false);show($('#btn-pause'),false);show($('#btn-cam'),false);show($('#btn-time'),false);show($('#btn-skip'),false);show($('#btn-final'),false);show($('#btn-push'),false);show($('#map'),false);startAttract();buildMenu();show($('#menu'),true);}
 // map data that couldn't be loaded is remembered, and the airport is built with the generic layout instead
 const NO_DATA=new Set();const hasData=i=>!!(window.TU95_OSM&&TU95_OSM[i]);
 async function ensureData(icao){const ap=AIRPORT_BY_ICAO[icao];if(ap&&ap.osm&&!hasData(icao)&&!NO_DATA.has(icao)){try{await loadScript(`data/${icao}.js`);}catch(e){NO_DATA.add(icao);console.warn(e.message);}}}
@@ -321,7 +326,7 @@ function startFlight(){AU.init();IN.spd=false;
     Promise.all(PLAN?[ensureData(PLAN.dep),ensureData(PLAN.dest)]:[]).then(()=>REGION&&REGION.icao===need?null:loadRegion(need)).then(()=>{show(ld,false);startFlight();});return;}
   show($('#menu'),false);show($('#result'),false);show($('#pause'),false);show($('#map'),false);game=newGame(M,'play');show($('#btn-pause'),true);show($('#btn-cam'),true);show($('#touch'),isTouch);
   toast(game,game.M.summary);acc=0;STATS.event('flight_start',statsFlight(game));}
-function showResult(g){setTimeout(()=>{ADS.fill('result',$('#ad-result'));APPADS.afterFlight();},0);STATS.event('flight_end',Object.assign(statsFlight(g),{result:g.status==='success'?'success':'fail',stars:g.status==='success'?g.starsWon||0:0,minutes:Math.round(g.time/60),sink:g.stats.sink===null?undefined:Math.round(g.stats.sink*10)/10}));show($('#touch'),false);show($('#btn-pause'),false);show($('#btn-cam'),false);show($('#btn-time'),false);show($('#btn-skip'),false);show($('#btn-final'),false);const ok=g.status==='success';
+function showResult(g){setTimeout(()=>{ADS.fill('result',$('#ad-result'));APPADS.afterFlight();},0);STATS.event('flight_end',Object.assign(statsFlight(g),{result:g.status==='success'?'success':'fail',stars:g.status==='success'?g.starsWon||0:0,minutes:Math.round(g.time/60),sink:g.stats.sink===null?undefined:Math.round(g.stats.sink*10)/10}));show($('#touch'),false);show($('#btn-pause'),false);show($('#btn-cam'),false);show($('#btn-time'),false);show($('#btn-skip'),false);show($('#btn-final'),false);show($('#btn-push'),false);const ok=g.status==='success';
   $('#r-title').textContent=ok?'Mission complete':'Mission failed';$('#r-reason').textContent=g.reason;const st=ok?g.starsWon:0;$('#r-stars').innerHTML=ok?`${'★'.repeat(st)}<span class="off">${'★'.repeat(3-st)}</span>`:'';
   const dl=$('#r-stats');dl.innerHTML='';const add=(k,v)=>{const a=document.createElement('dt');a.textContent=k;const b=document.createElement('dd');b.textContent=v;dl.append(a,b);};
   add('Pilot',progress.name||'Unnamed pilot');add('Aircraft',g.plane.spec.name);add('Flight time',`${Math.floor(g.time/60)}:${String(Math.floor(g.time%60)).padStart(2,'0')}`);
@@ -343,12 +348,13 @@ function act(name){const g=game;if(!g||g.mode!=='play'||g.status!=='play')return
   if(name==='flaps'||name==='flapsUp'){const n=p.spec.flaps.length,i=clamp(p.flapIdx+(name==='flaps'?1:-1),0,n-1);if(i===p.flapIdx){toast(g,name==='flaps'?'Flaps are fully down':'Flaps are already up');return;}
     p.flapIdx=i;const f=p.spec.flaps[i];toast(g,`Flaps ${f.n.toLowerCase()}${f.vfe&&p.ias*3.6>f.vfe?`. Too fast: slow below ${spdText(f.vfe)}`:''}`);AU.clunk();}
   if(name==='ap')apEngage(g);if(name==='nav')apNav(g);if(name==='vnav')apVnav(g);if(name==='time')cycleTime(g);if(name==='skip')skipToDescent(g);if(name==='final')skipToFinal(g);if(name==='app')apArmApp(g);if(name==='at'&&p.spec.heli){toast(g,'In a helicopter the autopilot flies the collective itself');return;}if(name==='at'){p.ap.at=!p.ap.at;if(p.ap.at&&!p.ap.spd)apSync(p);toast(g,p.ap.at?'Autothrottle on':'Autothrottle off');}
+  if(name==='push'){startPushback(g);return;}
   if(name==='spd'){IN.spd=!IN.spd;toast(g,IN.spd?'Speedbrake out':'Speedbrake in');}
   if(name==='gear'){if(p.onGround){toast(g,'The gear can’t come up on the ground');return;}p.gearDown=!p.gearDown;toast(g,p.gearDown?'Gear coming down':'Gear coming up');AU.clunk();padPulse(0.3,0,120);}}
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'&&e.target.type==='text')return;const playing=game&&game.mode==='play';
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();KEYS[e.code]=true;
   if(!playing){if((e.code==='KeyP'||e.code==='Escape')&&game&&game.mode==='paused')pause(false);return;}
-  if(e.repeat)return;if(e.code==='KeyF')act('flaps');if(e.code==='KeyV')act('flapsUp');if(e.code==='KeyZ')act('ap');if(e.code==='KeyX')act('app');if(e.code==='KeyT')act('at');if(e.code==='KeyN')act('nav');if(e.code==='KeyJ')act('vnav');if(e.code==='KeyY')act('time');if(e.code==='KeyK')act('skip');if(e.code==='KeyL')act('final');if(e.code==='KeyQ')act('spd');
+  if(e.repeat)return;if(e.code==='KeyF')act('flaps');if(e.code==='KeyV')act('flapsUp');if(e.code==='KeyZ')act('ap');if(e.code==='KeyX')act('app');if(e.code==='KeyT')act('at');if(e.code==='KeyN')act('nav');if(e.code==='KeyJ')act('vnav');if(e.code==='KeyY')act('time');if(e.code==='KeyK')act('skip');if(e.code==='KeyL')act('final');if(e.code==='KeyQ')act('spd');if(e.code==='KeyH')act('push');
   const adj={Comma:['hdg',-1],Period:['hdg',1],Minus:['alt',-1],Equal:['alt',1],Digit9:['spd',-1],Digit0:['spd',1]}[e.code];if(adj){apAdjust(game,adj[0],adj[1]);}
   if(e.code==='KeyG')act('gear');if(e.code==='KeyC')cycleCam();if(e.code==='KeyP'||e.code==='Escape')pause(true);if(e.code==='KeyR')startFlight();});
 addEventListener('keyup',e=>{KEYS[e.code]=false;});
@@ -389,7 +395,7 @@ function wire(){
   $('#p-resume').addEventListener('click',()=>pause(false));$('#p-restart').addEventListener('click',startFlight);$('#p-menu').addEventListener('click',toMenu);
   $('#p-assist').addEventListener('change',e=>{game.opts.assist=progress.assist=e.target.checked;save();});$('#p-land').addEventListener('change',e=>{game.opts.landAssist=progress.landAssist=e.target.checked;save();});
   $('#p-invert').addEventListener('change',e=>{progress.invert=e.target.checked;save();});
-  $('#btn-pause').addEventListener('click',()=>pause(true));$('#btn-cam').addEventListener('click',cycleCam);$('#btn-time').addEventListener('click',()=>act('time'));$('#btn-skip').addEventListener('click',()=>act('skip'));$('#btn-final').addEventListener('click',()=>act('final'));
+  $('#btn-pause').addEventListener('click',()=>pause(true));$('#btn-cam').addEventListener('click',cycleCam);$('#btn-time').addEventListener('click',()=>act('time'));$('#btn-skip').addEventListener('click',()=>act('skip'));$('#btn-push').addEventListener('click',()=>act('push'));$('#btn-final').addEventListener('click',()=>act('final'));
   addEventListener('resize',resize);}
 /* ---------- loop ---------- */
 let last=performance.now(),acc=0;
@@ -400,8 +406,8 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;const g=gam
   if(g&&(g.mode==='play'||g.mode==='attract')){readKeys();const ts=g.timeScale||1;acc+=dt*ts;const h=1/120;let n=0;const cap=10*ts;while(acc>=h&&n<cap){step(g,h);acc-=h;n++;if(game!==g)break;}if(n>=cap)acc=0;}
   if(g){const p=g.plane;setAircraftState(g.A,p,dt);syncModel(g);
     const L=g.A.parts.lights;L.beacon.visible=Math.sin(g.t*7)>0.5;if(L.beacon2)L.beacon2.visible=Math.sin(g.t*7+2)>0.5;if(L.strobes){const on=(g.t%1.3)<0.07||((g.t-0.15)%1.3+1.3)%1.3<0.07;for(const s of L.strobes)s.visible=on;}
-    if(g.mode==='play'){const r=!!g.M.route&&g.status==='play';const bt=$('#btn-time');if(bt.classList.contains('hidden')===r)show(bt,r);const lbl='×'+(g.timeScale||1);if(bt.textContent!==lbl)bt.textContent=lbl;show($('#btn-skip'),r&&REGION.icao!==g.M.route.dest);show($('#btn-final'),r&&!g.plane.onGround&&!(REGION.icao===g.M.route.dest&&g.ap&&g.ap.along<(FINAL_KM+4)*1000));}
-    updateCamera(g,dt);updateCockpit(g,dt);g.ap=g.mode==='play'?approach(g):null;updatePapi(g);
+    if(g.mode==='play'){const r=!!g.M.route&&g.status==='play';const bt=$('#btn-time');if(bt.classList.contains('hidden')===r)show(bt,r);const lbl='×'+(g.timeScale||1);if(bt.textContent!==lbl)bt.textContent=lbl;show($('#btn-skip'),r&&REGION.icao!==g.M.route.dest);show($('#btn-push'),!!g.taxi&&g.taxi.state==='parked'&&g.status==='play');show($('#btn-final'),r&&!g.plane.onGround&&!(REGION.icao===g.M.route.dest&&g.ap&&g.ap.along<(FINAL_KM+4)*1000));}
+    updateCamera(g,dt);updateCockpit(g,dt);g.ap=g.mode==='play'?approach(g):null;updatePapi(g);updateRunwayLights(g);
     const sd=W3.sunDir||new THREE.Vector3(0.5,0.85,0.35);sun.position.copy(p.pos).addScaledVector(sd,600);sun.target.position.copy(p.pos);
     W3.sky.position.copy(camera.position);updateFarWorld(camera);
     renderer.render(scene,camera);drawHUD(g);
@@ -419,6 +425,6 @@ function boot(){
   renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.shadowMap.enabled=qual().shadows;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   camera=new THREE.PerspectiveCamera(60,1,0.5,60000);wire();
   loadRegion(progress.region||'OPLA').then(()=>{resize();startAttract();buildMenu();show($('#loading'),false);show($('#menu'),true);requestAnimationFrame(frame);CLOUD.init();APPADS.init();STATS.init();});}
-window.__bear3d={get game(){return game;},STATS,updateFarWorld,applySky,CLOUD,loadCareer,saveCareer,ECON,get CAREER(){return CAREER;},newCareer,jobsAt,jobQuote,canFly,startJob,buyAircraft,takeLoan,repairAircraft,sellAircraft,advanceDays,debug:()=>({obst:game&&obstacleH(game.plane.pos.x,game.plane.pos.z),grid:game&&W3.grid.get(gridKey(game.plane.pos.x,game.plane.pos.z)),boxes:game&&(W3.boxes.get(Math.floor(game.plane.pos.x/100)+","+Math.floor(game.plane.pos.z/100))||[]).length,apl:game&&approachLimit(game.plane.pos.x,game.plane.pos.z),onRw:game&&!!onRunway(game.plane.pos.x,game.plane.pos.z,200),pos:game&&[Math.round(game.plane.pos.x),Math.round(game.plane.pos.y),Math.round(game.plane.pos.z)],water:WATER.length,hills:HILLS.length,rivers:RIVERS.length,city:CITY_C.length,region:REGION.icao,meshes:scene.children.length,inW:inWater(geo(40.62,-73.82).x,geo(40.62,-73.82).z)}),planFlight,setPlan:P=>{PLAN=P;},loadRegion,skipToDescent,skipToFinal,cycleTime,AIRPORTS,get REGION(){return REGION;},get scene(){return scene;},get camera(){return camera;},get renderer(){return renderer;},buildAircraft,setAircraftState,apEngage,apArmApp,apAdjust,vspeeds,mass,step,IN,act,startFlight,newGame,AIRCRAFT,progress,save,ENDS,RWYS,setPlane:id=>{progress.plane=id;},startAttract,setMission:i=>{progress.mission=i;}};
+window.__bear3d={get game(){return game;},STATS,updateFarWorld,applySky,CLOUD,loadCareer,saveCareer,ECON,get CAREER(){return CAREER;},newCareer,jobsAt,jobQuote,canFly,startJob,buyAircraft,takeLoan,repairAircraft,sellAircraft,advanceDays,debug:()=>({obst:game&&obstacleH(game.plane.pos.x,game.plane.pos.z),grid:game&&W3.grid.get(gridKey(game.plane.pos.x,game.plane.pos.z)),boxes:game&&(W3.boxes.get(Math.floor(game.plane.pos.x/100)+","+Math.floor(game.plane.pos.z/100))||[]).length,apl:game&&approachLimit(game.plane.pos.x,game.plane.pos.z),onRw:game&&!!onRunway(game.plane.pos.x,game.plane.pos.z,200),pos:game&&[Math.round(game.plane.pos.x),Math.round(game.plane.pos.y),Math.round(game.plane.pos.z)],water:WATER.length,hills:HILLS.length,rivers:RIVERS.length,city:CITY_C.length,region:REGION.icao,meshes:scene.children.length,inW:inWater(geo(40.62,-73.82).x,geo(40.62,-73.82).z)}),planFlight,setPlan:P=>{PLAN=P;},loadRegion,skipToDescent,skipToFinal,cycleTime,AIRPORTS,get REGION(){return REGION;},get scene(){return scene;},get camera(){return camera;},get renderer(){return renderer;},buildAircraft,setAircraftState,apEngage,apArmApp,apAdjust,vspeeds,mass,step,IN,act,startFlight,newGame,AIRCRAFT,progress,save,ENDS,RWYS,setPlane:id=>{progress.plane=id;},startAttract,setMission:i=>{progress.mission=i;},taxiNet,pickStand,holdNodes,taxiPath,onPavement,get W3(){return W3;},get REGION_OSM(){return REGION_OSM;}};
 boot();
 })();

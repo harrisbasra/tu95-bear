@@ -439,7 +439,7 @@ a{color:var(--accent)}
       <label>To <select id="m-dest"></select></label>
       <label>Aircraft <select id="m-plane"></select></label>
       <label>Load <select id="m-load"><option value="0.3">Light (30%)</option><option value="0.6" selected>Typical (60%)</option><option value="0.9">Full (90%)</option></select></label>
-      <label>Start <select id="m-start"><option value="runway">On the runway</option><option value="approach">On final approach at the destination</option></select></label>
+      <label>Start <select id="m-start"><option value="gate">At a gate (push back and taxi)</option><option value="runway">On the runway</option><option value="approach">On final approach at the destination</option></select></label>
       <label>Time <select id="m-sky"><option value="day">Day</option><option value="evening">Evening</option><option value="night">Night</option></select></label>
       <dl class="stats m-info" id="m-info"></dl>
       <div class="ad-slot" id="ad-map"></div>
@@ -473,6 +473,7 @@ a{color:var(--accent)}
 <button id="btn-cam" class="hud-btn cam hidden">Camera</button>
 <button id="btn-time" class="hud-btn time hidden" aria-label="Time acceleration">×1</button>
 <button id="btn-skip" class="hud-btn skip hidden">Skip ahead</button>
+<button id="btn-push" class="hud-btn final hidden">Pushback</button>
 <button id="btn-final" class="hud-btn final hidden" title="About 10 km out on final, with the autopilot flying the approach">Skip to final</button>
 <button id="btn-pause" class="hud-btn hidden" aria-label="Pause">II</button>
 <div id="touch" class="touch hidden">
@@ -1864,10 +1865,28 @@ function addBox(x0,x1,z0,z1,h){const b=[x0,x1,z0,z1,h];for(let x=Math.floor(x0/1
 function obstacleH(x,z){let h=W3.grid.get(gridKey(x,z))||0;const l=W3.boxes.get(Math.floor(x/100)+','+Math.floor(z/100));if(l)for(const b of l)if(x>=b[0]&&x<=b[1]&&z>=b[2]&&z<=b[3]&&b[4]>h)h=b[4];return h;}
 function tex(w,h,draw,rep){const cv=document.createElement('canvas');cv.width=w;cv.height=h;draw(cv.getContext('2d'),w,h);const t=new THREE.CanvasTexture(cv);t.anisotropy=maxAniso;t.encoding=THREE.sRGBEncoding;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;}return t;}
 function glowTex(){return tex(64,64,(c)=>{const g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.25,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,64,64);});}
-function lightPoints(arr,size,night){
+// Lights are glowing points with a real size: `world` metres across, never smaller than `size` pixels (so they still
+// read from 10 km out) and growing as you close in, as runway lights do on short final. LIGHT_U.scale is pixels per
+// metre at 1 m, set in resize().
+const LIGHT_U={scale:{value:800}};
+function lightMat(size,world){return new THREE.ShaderMaterial({uniforms:{map:{value:W3.glowTex},minPx:{value:size},world:{value:world||1.6},scale:LIGHT_U.scale},
+  vertexShader:`#include <common>
+#include <logdepthbuf_pars_vertex>
+attribute vec3 color;varying vec3 vC;uniform float minPx,world,scale;
+void main(){vC=color;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_PointSize=clamp(world*scale/max(1.0,-mv.z),minPx,minPx*7.0);gl_Position=projectionMatrix*mv;
+#include <logdepthbuf_vertex>
+}`,
+  fragmentShader:`#include <common>
+#include <logdepthbuf_pars_fragment>
+uniform sampler2D map;varying vec3 vC;
+void main(){
+#include <logdepthbuf_fragment>
+float a=texture2D(map,gl_PointCoord).a;gl_FragColor=vec4(vC,a);}`,
+  transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});}
+function lightPoints(arr,size,night,world){
   const g=new THREE.BufferGeometry();const pos=[],col=[];for(const p of arr){pos.push(p[0],p[1],p[2]);const c=new THREE.Color(p[3]);col.push(c.r,c.g,c.b);}
   g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
-  const m=new THREE.PointsMaterial({size,sizeAttenuation:false,map:W3.glowTex,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});
+  const m=lightMat(size*renderer.getPixelRatio(),world);
   const pts=new THREE.Points(g,m);pts.frustumCulled=false;scene.add(pts);W3.pts.push({pts,size,night});return pts;}
 
 /* ---- the region's geography in local metres: city districts, water, rivers, hills ---- */
@@ -1893,7 +1912,7 @@ function cityDensity(x,z){let d=0,tall=1;for(const c of CITY_C){const v=c.w*Math
   else if(!OSM_BOX&&Math.abs(x)<2500&&Math.abs(z)<3500)return 0;
   cityDensity.tall=tall;return clamp(d,0,1);}
 function disposeScene(){if(!scene)return;scene.traverse(o=>{if(o.geometry)o.geometry.dispose();const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms){for(const k of ['map','alphaMap','emissiveMap'])if(m[k])m[k].dispose();m.dispose();}});
-  for(const k of ['pts','papi','rabbit','rings','parked','clouds'])W3[k]=[];W3.grid=new Map();W3.boxes=new Map();W3.cityLights=null;W3.terminal=null;PAVE.segs.clear();PAVE.polys.length=0;OSM_CELLS=null;}
+  for(const k of ['pts','papi','rabbit','rings','parked','clouds','cl'])W3[k]=[];W3.grid=new Map();W3.boxes=new Map();W3.cityLights=null;W3.terminal=null;PAVE.segs.clear();PAVE.polys.length=0;OSM_CELLS=null;}
 // ground palettes: Punjab fields, arid Sindh, Gulf desert, temperate Europe and North America
 const GROUNDS={
   fields:{base:'#7a8648',pal:['#7f8d4a','#8f9a52','#a69e5f','#6c7c3c','#b3a56b','#617539','#8a904e','#9d905a','#748a44'],lines:'rgba(70,62,38,.4)',furrows:0.07,tracks:'rgba(176,158,118,.75)',grass:'#6d7c40'},
@@ -2000,7 +2019,15 @@ function buildAirport(){
     // edge lights; green threshold bars and red runway-end bars
     const px=-rw.dz,pz=rw.dx;
     for(let a=0;a<=rw.len;a+=60)for(const s of [-1,1]){pts.push([rw.A.x+rw.dx*a+px*s*(rw.w/2+1.5),0.6,rw.A.z+rw.dz*a+pz*s*(rw.w/2+1.5),a>rw.len-600||a<600?'#ffd890':'#fff4dc']);}
-    for(const e of rw.ends){const ex=-e.dz,ez=e.dx;for(let k=-rw.w/2;k<=rw.w/2;k+=3){pts.push([e.T.x+ex*k-e.dx*2,0.5,e.T.z+ez*k-e.dz*2,'#4dff7a']);pts.push([e.end.x+ex*k+e.dx*1,0.5,e.end.z+ez*k+e.dz*1,'#ff4030']);}
+    // centreline lights every 15 m on runways with an ILS: white, then alternating red and white from 900 m to go, red
+    // for the last 300 m. Each fixture shows its colour to one direction, so there is one set per direction of use.
+    if(rw.ends.some(e=>e.ils)){W3.cl=W3.cl||[];for(const e of rw.ends){const c=[];const L=rw.len-e.disp;
+      for(let a=7.5;a<=L;a+=15){const togo=L-a,col=togo<300?'#ff4030':togo<900?((Math.round(a/15)%2)?'#ff4030':'#fff4dc'):'#fff4dc';c.push([e.T.x+e.dx*a,0.25,e.T.z+e.dz*a,col]);}
+      W3.cl.push({end:e,pts:lightPoints(c,3,false,1.0)});}}
+    for(const e of rw.ends){const ex=-e.dz,ez=e.dx;
+      // touchdown zone: rows of three lights either side of the centreline for the first 900 m of an ILS runway
+      if(e.ils){const tz=[];for(let a=60;a<=900;a+=60)for(const s of [-1,1])for(const o of [9,10.5,12])tz.push([e.T.x+e.dx*a+ex*s*o,0.25,e.T.z+e.dz*a+ez*s*o,'#fff4dc']);lightPoints(tz,3,true,1.0);}
+      for(let k=-rw.w/2;k<=rw.w/2;k+=3){pts.push([e.T.x+ex*k-e.dx*2,0.5,e.T.z+ez*k-e.dz*2,'#4dff7a']);pts.push([e.end.x+ex*k+e.dx*1,0.5,e.end.z+ez*k+e.dz*1,'#ff4030']);}
       // approach lights: a 900 m system with a sequenced flasher on ILS runways, a short one otherwise
       const alsL=e.ils?900:420;for(let a=60;a<=alsL+e.disp;a+=30){const x=e.T.x-e.dx*a,z=e.T.z-e.dz*a;for(const o of [-1.5,0,1.5])pts.push([x+ex*o,2.5,z+ez*o,'#fff8e8']);
         if(a===300||(e.ils&&a===600))for(let o=-15;o<=15;o+=2)pts.push([x+ex*o,2.5,z+ez*o,'#fff8e8']);
@@ -2015,7 +2042,7 @@ function buildAirport(){
       const sock=new THREE.Mesh(new THREE.ConeGeometry(0.6,3.2,10,1,true),new THREE.MeshLambertMaterial({color:'#ee7a2c',side:THREE.DoubleSide}));sock.rotation.z=Math.PI/2;sock.position.set(wsx+1.6,7.6,wsz);scene.add(sock);
     }
   }
-  lightPoints(pts,4.5,false);
+  lightPoints(pts,4.5,false,2.2);
   if(REGION_OSM)buildAirportOSM(REGION_OSM,{grass,concrete,asphalt});else buildAirportGeneric({grass,concrete,asphalt});
 }
 // keep the generated city off the landmarks and their grounds
@@ -2116,7 +2143,7 @@ function applySky(name){
   const fog=name==='day'&&REGION.haze?REGION.haze:S.fog;U.below.value.set(fog);U.sunDir.value.set(...S.sd);U.sunCol.value.set(S.sun);U.glow.value=S.glow;const vis=(REGION.vis||19)*1000/19000;scene.fog.color.set(fog);scene.fog.near=S.near*vis;scene.fog.far=Math.min(44000,S.far*vis);renderer.setClearColor(fog);
   sun.color.set(S.sun);sun.intensity=S.si;W3.sunDir=new THREE.Vector3(...S.sd).normalize();hemi.color.set(S.hs);hemi.groundColor.set(S.hg);hemi.intensity=S.hi;
   for(const c of W3.clouds)c.material.opacity=0.85*S.cl;
-  for(const p of W3.pts){p.pts.visible=!p.night||S.night||name==='evening';p.pts.material.size=p.size*(S.night?1.25:name==='evening'?1:0.75);}
+  for(const p of W3.pts){p.pts.visible=!p.night||S.night||name==='evening';p.pts.material.uniforms.minPx.value=p.size*renderer.getPixelRatio()*(S.night?1.25:name==='evening'?1:0.75);}
   if(W3.cityLights)W3.cityLights.visible=S.night||name==='evening';
   updateEnv(S);
 }
@@ -2196,14 +2223,16 @@ function buildAirportOSM(D,M){
   // taxiways with yellow centrelines and blue edge lights
   const at=M.asphalt.clone();at.needsUpdate=true;at.repeat.set(1,1);const twM=new THREE.MeshLambertMaterial({map:at,polygonOffset:true,polygonOffsetFactor:-1});
   const yl=new THREE.MeshBasicMaterial({color:'#e6b830',polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
-  const tw=[],cl=[],lights=[];
+  const tw=[],cl=[],lights=[],green=[];
   for(const [ref,w,f] of D.taxiways){const pts=[];for(let i=0;i<f.length;i+=2)pts.push([f[i],f[i+1]]);if(pts.length<2)continue;
     // stand lead-ins on the apron are painted lines on concrete, not asphalt
     const mid=pts[Math.floor(pts.length/2)],onApron=PAVE.polys.some(a=>pointInPoly(mid[0],mid[1],a.p));if(!onApron)tw.push([pts,w]);cl.push([pts,onApron?0.25:0.35]);
     for(let i=0;i<pts.length-1;i++){const [x0,z0]=pts[i],[x1,z1]=pts[i+1];const L=Math.hypot(x1-x0,z1-z0);const seg=[x0,z0,x1,z1,w/2+4];
       for(let bx=Math.floor(Math.min(x0,x1)/100)-1;bx<=Math.floor(Math.max(x0,x1)/100)+1;bx++)for(let bz=Math.floor(Math.min(z0,z1)/100)-1;bz<=Math.floor(Math.max(z0,z1)/100)+1;bz++){const k=bx+','+bz;if(!PAVE.segs.has(k))PAVE.segs.set(k,[]);PAVE.segs.get(k).push(seg);}
-      const nx=-(z1-z0)/L,nz=(x1-x0)/L;for(let d=0;d<L;d+=50)for(const s of [-1,1])lights.push([x0+(x1-x0)*d/L+nx*s*(w/2+1),0.4,z0+(z1-z0)*d/L+nz*s*(w/2+1),'#3060ff']);}}
-  ribbons(tw,0.11,twM);ribbons(cl,0.14,yl);lightPoints(lights,3.5,true);
+      const nx=-(z1-z0)/L,nz=(x1-x0)/L;for(let d=0;d<L;d+=50)for(const s of [-1,1])lights.push([x0+(x1-x0)*d/L+nx*s*(w/2+1),0.4,z0+(z1-z0)*d/L+nz*s*(w/2+1),'#3060ff']);
+      // green centreline lights at night, every 30 m (not on the aprons)
+      if(!onApron)for(let d=0;d<L;d+=30)green.push([x0+(x1-x0)*d/L,0.2,z0+(z1-z0)*d/L,'#30ff70']);}}
+  ribbons(tw,0.11,twM);ribbons(cl,0.14,yl);lightPoints(lights,3.5,true,1.0);lightPoints(green,3,true,0.8);
   // buildings: the main terminal, hangars and cargo sheds, and the houses and offices around the airport
   const term=[],hang=[],other=[];let mainTerm=null;
   for(const b of D.buildings){const [h,k,p]=b;if(k==='t'){term.push(b);if(!mainTerm||p.length&&area2(p)>area2(mainTerm[2]))mainTerm=b;}else if(k==='h')hang.push(b);else other.push(b);
@@ -2240,11 +2269,12 @@ function buildAirportOSM(D,M){
   const near=s=>{let best=null;for(const t of tc){for(let k=0;k<t.p.length;k+=2){const d=Math.hypot(t.p[k]-s[0],t.p[k+1]-s[1]);if(!best||d<best.d)best={d,x:t.p[k],z:t.p[k+1]};}}return best;};
   const types=['a320','b738','b77w','a320','b789','a359','b738','a320','b744','a388'];let n=0;const used=[];
   const stands=D.stands.map(s=>({s,n:near(s)})).filter(o=>o.n&&o.n.d<160).sort((a,b)=>a.n.d-b.n.d);
-  for(const {s,n:nt} of stands){if(n>=(progress.quality==='low'?3:types.length))break;if(used.some(u=>Math.hypot(u[0]-s[0],u[1]-s[1])<62))continue;const sp=AIRCRAFT_BY_ID[types[n]];if(!sp)continue;
+  // every third stand stays empty, so a gate start has somewhere to park
+  let e=0;for(const {s,n:nt} of stands){if(n>=(progress.quality==='low'?3:types.length))break;if(used.some(u=>Math.hypot(u[0]-s[0],u[1]-s[1])<62))continue;if(e++%3===2){used.push(s);continue;}const sp=AIRCRAFT_BY_ID[types[n]];if(!sp)continue;
     const hdg=s[2]!==null&&s[2]!==undefined?s[2]*D2R:Math.atan2(nt.x-s[0],-(nt.z-s[1]));
     const A=buildAirliner(sp);setAircraftState(A,{spec:sp,rpm:0,engineMax:1,v:0,flapPos:0,sweep:0,gearPos:1,ab:0,spd:0,gsp:0},0);
     A.g.position.set(s[0]-sp.noseX*Math.sin(hdg),sp.gearH,s[1]+sp.noseX*Math.cos(hdg));A.g.rotation.y=Math.PI/2-hdg;
-    mergeStatic(A.g);addBox(A.g.position.x-sp.len/2,A.g.position.x+sp.len/2,A.g.position.z-sp.len/2,A.g.position.z+sp.len/2,14);used.push(s);n++;}
+    mergeStatic(A.g);W3.parked.push(s);addBox(A.g.position.x-sp.len/2,A.g.position.x+sp.len/2,A.g.position.z-sp.len/2,A.g.position.z+sp.len/2,14);used.push(s);n++;}
 }
 function area2(p){let a=0;const n=p.length/2;for(let i=0;i<n;i++){const j=(i+1)%n;a+=p[i*2]*p[j*2+1]-p[j*2]*p[i*2+1];}return Math.abs(a/2);}
 
@@ -2333,6 +2363,7 @@ function thrustAvail(sp,v,M,r){const dr=r/1.225;
   return sp.T*Math.max(0.2,1-0.85*M+0.62*M*M)*Math.pow(dr,0.8);}
 function stepPlane(g,dt){if(g.plane.spec.heli)return stepHeli(g,dt);
   const p=g.plane,sp=p.spec;if(!p.alive)return;
+  if(pushbackStep(g,dt))return finishStep(p);
   const MASS=mass(p),S=sp.S,ctl=g.mode==='play'&&g.status==='play';p.m=MASS;
   axes(p);
   const thrBefore=p.thr;
@@ -2789,11 +2820,12 @@ const MISSIONS3=[
   rings:[{x:-1300,z:-5200,y:320,nx:-1,nz:0},{x:-3400,z:0,y:450,nx:0,nz:1},{x:-1600,z:6200,y:320,nx:1,nz:0}]},
  {key:'oldcity',name:'Old City flypast',summary:'Fly through the rings at Minar-e-Pakistan and Badshahi Mosque, then return and land.',sky:'evening',start:{x:-600,z:-3200,agl:450,hdg:305,kmh:400},oldcity:true},
  {key:'night',name:'Night arrival, runway 18L',summary:'Land on 18L at night with a 6 m/s crosswind from the west.',sky:'night',wind:[6,0],start:{air:'18L',dist:12000},dest:'18L'},
- {key:'autoland',name:'Autoland, runway 36R',summary:'You’re 22 km out with the autopilot on. Arm the approach (X), lower the gear and flaps, and let it land.',heliSummary:'You’re 22 km out with the autopilot on. Arm the approach (X) and it slows to a hover over the runway and lets down.',sky:'day',start:{air:'36R',dist:22000,agl:900,ap:true},dest:'36R'}
+ {key:'autoland',name:'Autoland, runway 36R',summary:'You’re 22 km out with the autopilot on. Arm the approach (X), lower the gear and flaps, and let it land.',heliSummary:'You’re 22 km out with the autopilot on. Arm the approach (X) and it slows to a hover over the runway and lets down.',sky:'day',start:{air:'36R',dist:22000,agl:900,ap:true},dest:'36R'},
+ {key:'gate',name:'Gate departure, runway 36R',summary:'Start at a gate at Allama Iqbal. Push back (H), taxi along the green lights to 36R, take off and climb to 600 m.',heliSummary:'Start on a stand at the terminal. Lift off and climb to 600 m above the ground.',sky:'day',start:{gate:'36R'}}
 ];
 let game=null;
 function toast(g,text){g.toasts.push({text,t:g.t});if(g.toasts.length>3)g.toasts.shift();}
-function clearGame(){if(!game)return;if(game.A)scene.remove(game.A.g);for(const r of game.rings)scene.remove(r.mesh);for(const f of game.fx)scene.remove(f.s);game=null;}
+function clearGame(){if(!game)return;clearTaxi(game);if(game.A)scene.remove(game.A.g);for(const r of game.rings)scene.remove(r.mesh);for(const f of game.fx)scene.remove(f.s);game=null;}
 function newGame(mi,mode){
   clearGame();
   const M=typeof mi==='object'?mi:MISSIONS3[mi],sp=currentSpec();
@@ -2804,6 +2836,7 @@ function newGame(mi,mode){
   applySky(mode==='attract'?'evening':M.sky);
   const st=M.start;
   if(mode==='attract'){placeOnRunway(p,mainEnd().name,60);}
+  else if(st.gate)placeAtGate(g,p,st.gate);
   else if(st.rw)placeOnRunway(p,st.rw,st.at);
   else if(st.air){const e=END(st.air);const agl=st.agl||st.dist*Math.tan(3*D2R)+sp.gearH;
     // start with a manoeuvring flap setting at a comfortable speed for this weight
@@ -2828,6 +2861,7 @@ function finish(g,ok,reason){
   if(g.mode==='play'&&g.M.route&&g.M.route.job&&CAREER)g.career=settleJob(g,ok);
   if(ok){const s=g.stats,M=g.M;let st=1;
     if(M.key==='depart')st=g.time<75?3:g.time<110?2:1;
+    else if(M.key==='gate')st=g.flags.taxiFast?2:3;
     else{st=s.sink!==null&&s.sink<=1.5&&s.offset<8?3:s.sink!==null&&s.sink<=3?2:1;}
     g.starsWon=st;if(!M.route){progress.stars[M.key]=Math.max(progress.stars[M.key]||0,st);save();}CLOUD.save();AU.blip(660);setTimeout(()=>AU.blip(990),140);}
 }
@@ -2835,6 +2869,7 @@ function crash(g,reason){const p=g.plane;if(!p.alive)return;padPulse(1,1,700);p.
 function missionUpdate(g,dt){
   const p=g.plane,M=g.M;if(g.mode!=='play'||g.status!=='play')return;g.time+=dt;
   if(!p.onGround&&p.agl>20)g.flags.flew=true;
+  taxiUpdate(g,dt);
   for(let i=0;i<g.rings.length;i++){const r=g.rings[i];if(r.state==='ok'||r.state==='miss')continue;
     const d=(p.pos.x-r.x)*r.nx+(p.pos.z-r.z)*r.nz;
     if(r.prev!==null&&r.prev<0&&d>=0){const ox=p.pos.x-r.x-r.nx*d,oz=p.pos.z-r.z-r.nz*d,oy=p.pos.y-r.y;const rad=Math.hypot(ox,oy,oz);
@@ -2846,6 +2881,7 @@ function missionUpdate(g,dt){
   // overspeed: over VMO or MMO (reported in a career flight)
   if(!p.onGround&&(p.ias*3.6>p.spec.vmoKmh*1.02||(p.spec.mmo&&p.mach>p.spec.mmo+0.01)))g.flags.overspeedT=(g.flags.overspeedT||0)+dt;
   switch(M.key){
+    case 'gate':if(!p.onGround&&p.agl>=600&&(p.gearPos<0.03||p.spec.fixedGear)&&flapsUp(p))finish(g,true,`Pushed back, taxied and away from ${REGION.name||'the airport'}.`);break;
     case 'depart':if(!p.onGround&&p.agl>=600&&(p.gearPos<0.03||p.spec.fixedGear)&&flapsUp(p))finish(g,true,'A clean departure from Lahore.');break;
     case 'route':{if(!stopped)break;const P=M.route,dest=AIRPORT_BY_ICAO[P.dest];
       if(REGION.icao===P.dest){const rw=onRunway(p.pos.x,p.pos.z,5);finish(g,true,`Arrived at ${dest.name}${rw?', runway '+rw.id:''}. Touchdown at ${(g.stats.sink||0).toFixed(1)} m/s, ${g.stats.offset.toFixed(0)} m from the centreline.`);}
@@ -2934,10 +2970,10 @@ function planFlight(sp,depI,destI,opts){opts=opts||{};const dep=AIRPORT_BY_ICAO[
   return{dep:depI,dest:destI,depEnd:depEnd.n,arrEnd:arrEnd.n,faf,wps,dist,alt,tas,hours,payload,fuel,trip:Math.round(trip),range,sky:opts.sky||'day',start:opts.start||'runway',spec:sp.id,
     pax:sp.pax?Math.round(sp.pax*payload/sp.payload):0};}
 let PLAN=null;
-function routeMission(P){const dep=AIRPORT_BY_ICAO[P.dep],dest=AIRPORT_BY_ICAO[P.dest];const appr=P.start==='approach';
+function routeMission(P){const dep=AIRPORT_BY_ICAO[P.dep],dest=AIRPORT_BY_ICAO[P.dest];const appr=P.start==='approach',gate=P.start==='gate';
   return{key:'route',route:P,name:`${dep.city} to ${dest.city}`,sky:P.sky,region:appr?P.dest:P.dep,
-    summary:appr?`Final approach to runway ${P.arrEnd} at ${dest.name}, ${dest.city}. Land and stop.`:`${dep.name} to ${dest.name}: ${Math.round(P.dist/1000).toLocaleString('en-GB')} km. Take off from runway ${P.depEnd}, engage NAV (N) and VNAV (J), and land on ${P.arrEnd}.`,
-    start:appr?{air:P.arrEnd,dist:18000}:{rw:P.depEnd,at:60},dest:appr?P.arrEnd:null};}
+    summary:appr?`Final approach to runway ${P.arrEnd} at ${dest.name}, ${dest.city}. Land and stop.`:`${dep.name} to ${dest.name}: ${Math.round(P.dist/1000).toLocaleString('en-GB')} km. ${gate?`Push back (H), taxi to runway ${P.depEnd} and take off`:`Take off from runway ${P.depEnd}`}, engage NAV (N) and VNAV (J), and land on ${P.arrEnd}.`,
+    start:appr?{air:P.arrEnd,dist:18000}:gate?{gate:P.depEnd}:{rw:P.depEnd,at:60},dest:appr?P.arrEnd:null};}
 // the en-route region: just the ground under the aircraft, re-centred every 25 km
 function enrouteRegion(lat,lon,P){const dep=AIRPORT_BY_ICAO[P.dep],dest=AIRPORT_BY_ICAO[P.dest];const f=clamp(gcDist(dep.ref,[lat,lon])/Math.max(1,P.dist),0,1);
   return{icao:'ENRT',name:'En route',city:'',country:'',elev:Math.round(lerp(dep.elev,dest.elev,f)),ref:[lat,lon],ground:f<0.5?dep.ground:dest.ground,haze:f<0.5?dep.haze:dest.haze,rwys:[],landmarks:[],districts:[]};}
@@ -3001,6 +3037,125 @@ function skipToFinal(g){const P=g.M.route,p=g.plane;if(!P){toast(g,'Skipping to 
   g.opts.assist=true;g.timeScale=1;g.M.dest=P.arrEnd;g.cam.init=false;g.wi=(P.wps||[P.faf]).length;
   p.ap.on=true;p.ap.at=!sp.heli;p.ap.vnav=false;apSync(p);p.ap.hdg=Math.round(e.hdg);p.ap.alt=Math.round((agl+ELEV)/FT/100)*100*FT;p.ap.spd=Math.round(kmh);p.ap.lat='HDG';p.ap.vert='ALT';p.ap.app=false;apArmApp(g);finishStep(p);
   toast(g,`Skipped ${Math.round(skipped/1000).toLocaleString('en-GB')} km and burned ${Math.round(used).toLocaleString('en-GB')} kg of fuel. On final for runway ${P.arrEnd}, ${FINAL_KM} km out`);}
+
+/* ---------- gates, pushback and taxi guidance ---------- */
+// A gate start puts the aircraft on a real stand from OpenStreetMap (3d/data/<ICAO>.js, © OpenStreetMap contributors,
+// ODbL), nose to the terminal. A tug pushes it back onto the nearest taxiway (B is the brake, so pushback is H), and
+// green centreline lights show the shortest route along the mapped taxiways to a holding point beside the departure
+// runway. The route follows OSM centrelines only: no ATC, no stop bars, and a simplified holding point.
+const TAXI_SNAP=6,TAXI_STEP=8,TAXI_MAX_KMH=40;
+let TAXI_NET=null;
+// the taxiway network for the current region: centreline points every 8 m, merged where lines meet
+function taxiNet(){if(TAXI_NET&&TAXI_NET.icao===REGION.icao)return TAXI_NET;TAXI_NET=null;const D=REGION_OSM;if(!D||!D.taxiways||!D.taxiways.length)return null;
+  const N=[],adj=[],grid=new Map();
+  const node=(x,z)=>{const gx=Math.floor(x/TAXI_SNAP),gz=Math.floor(z/TAXI_SNAP);
+    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const l=grid.get((gx+i)+','+(gz+j));if(l)for(const n of l)if(Math.hypot(N[n].x-x,N[n].z-z)<TAXI_SNAP)return n;}
+    const id=N.length;N.push({x,z});adj.push([]);const k=gx+','+gz;if(!grid.has(k))grid.set(k,[]);grid.get(k).push(id);return id;};
+  const link=(a,b,ref)=>{if(a===b||adj[a].some(e=>e.n===b))return;const d=Math.hypot(N[a].x-N[b].x,N[a].z-N[b].z);adj[a].push({n:b,d,ref});adj[b].push({n:a,d,ref});};
+  for(const [ref,,f] of D.taxiways){let prev=null;
+    for(let i=0;i+3<f.length;i+=2){const x0=f[i],z0=f[i+1],x1=f[i+2],z1=f[i+3],l=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.ceil(l/TAXI_STEP));
+      for(let k=i?1:0;k<=n;k++){const id=node(x0+(x1-x0)*k/n,z0+(z1-z0)*k/n);if(prev!==null)link(prev,id,ref);prev=id;}}}
+  // loose ends: join a dead end to the nearest other line within 25 m (OSM ways often stop just short of each other)
+  for(let a=0;a<N.length;a++){if(adj[a].length!==1)continue;let best=-1,bd=25;
+    for(let b=0;b<N.length;b++){if(b===a||adj[a][0].n===b)continue;const d=Math.hypot(N[a].x-N[b].x,N[a].z-N[b].z);if(d<bd){bd=d;best=b;}}
+    if(best>=0)link(a,best,adj[a][0].ref);}
+  TAXI_NET={icao:REGION.icao,N,adj};return TAXI_NET;}
+function taxiNearest(net,x,z,ok){let best=-1,bd=1e9;for(let i=0;i<net.N.length;i++){if(ok&&!ok(i))continue;const d=Math.hypot(net.N[i].x-x,net.N[i].z-z);if(d<bd){bd=d;best=i;}}return best;}
+// shortest path (Dijkstra with a small binary heap)
+function taxiPath(net,from,toSet){const dist=new Float64Array(net.N.length).fill(Infinity),prev=new Int32Array(net.N.length).fill(-1),heap=[[0,from]];dist[from]=0;
+  const push=e=>{heap.push(e);let i=heap.length-1;while(i>0){const j=(i-1)>>1;if(heap[j][0]<=heap[i][0])break;[heap[i],heap[j]]=[heap[j],heap[i]];i=j;}};
+  const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let i=0;for(;;){const l=i*2+1,r=l+1;let m=i;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===i)break;[heap[i],heap[m]]=[heap[m],heap[i]];i=m;}}return top;};
+  while(heap.length){const [d,u]=pop();if(d>dist[u])continue;if(toSet.has(u)){const path=[];for(let v=u;v>=0;v=prev[v])path.push(v);return path.reverse();}
+    for(const e of net.adj[u]){const nd=d+e.d;if(nd<dist[e.n]){dist[e.n]=nd;prev[e.n]=u;push([nd,e.n]);}}}
+  return null;}
+// holding points: taxiway nodes near the departure end, clear of the runway strip; on each side of the runway only
+// the band closest to it (the connectors), not a parallel taxiway further out
+function holdNodes(net,endName){const e=END(endName);if(!e)return new Set();const rw=e.rw,set=new Set(),side=[[],[]],minC=[1e9,1e9];
+  for(let i=0;i<net.N.length;i++){const n=net.N[i],l=rwLocal(rw,n.x,n.z),along=e===rw.ends[0]?l.along:rw.len-l.along,cross=Math.abs(l.cross);
+    if(along>-80&&along<900&&cross>rw.w/2+20&&cross<rw.w/2+320){const k=l.cross>0?1:0;side[k].push([i,cross]);minC[k]=Math.min(minC[k],cross);}}
+  for(const k of [0,1])for(const [i,c] of side[k])if(c<=minC[k]+30)set.add(i);
+  // nothing beside the runway (the map stops short): any taxiway within 450 m of the threshold
+  if(!set.size)for(let i=0;i<net.N.length;i++){const n=net.N[i];if(Math.hypot(n.x-e.T.x,n.z-e.T.z)<450&&Math.abs(rwLocal(rw,n.x,n.z).cross)>rw.w/2+15)set.add(i);}
+  return set;}
+// the taxiway names along a path, in order, without repeats: "A, B, G"
+// short stretches (under 60 m) on another taxiway, such as a crossing, are left out; "Taxiway A" becomes "A"
+function taxiVia(net,path){const runs=[];for(let i=1;i<path.length;i++){const e=net.adj[path[i-1]].find(x=>x.n===path[i]);const r=(e&&e.ref||'').replace(/^taxiway\s+/i,'');
+    if(runs.length&&runs[runs.length-1].r===r)runs[runs.length-1].d+=e.d;else runs.push({r,d:e?e.d:0});}
+  const out=[];for(const x of runs)if(x.r&&x.d>=60&&out[out.length-1]!==x.r)out.push(x.r);return out;}
+// a free stand near a terminal, away from the parked airliners, with a route to the runway
+function pickStand(endName){const D=REGION_OSM,net=taxiNet();if(!D||!net||!D.stands||!D.stands.length)return null;const hold=holdNodes(net,endName);if(!hold.size)return null;
+  const term=D.buildings.filter(b=>b[1]==='t');// nearest point on a terminal's outline (edges, not just corners: big terminals have few corners)
+  const near=s=>{let best=null;for(const b of term){const p=b[2],n=p.length;for(let k=0;k<n;k+=2){const ax=p[k],az=p[k+1],bx=p[(k+2)%n],bz=p[(k+3)%n],dx=bx-ax,dz=bz-az,l2=dx*dx+dz*dz||1,t=clamp(((s[0]-ax)*dx+(s[1]-az)*dz)/l2,0,1),x=ax+dx*t,z=az+dz*t,d=Math.hypot(x-s[0],z-s[1]);if(!best||d<best.d)best={d,x,z};}}return best;};
+  const free=D.stands.map(s=>({s,n:near(s)})).filter(o=>!W3.parked.some(u=>Math.hypot(u[0]-o.s[0],u[1]-o.s[1])<35));
+  // stands at a terminal first; where none are mapped near one, any free stand (remote stands)
+  const shuffle=a=>{for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]];}return a;};
+  const atT=shuffle(free.filter(o=>o.n&&o.n.d<170)),cands=atT.slice(0,16).concat(shuffle(free.filter(o=>!atT.includes(o))).slice(0,16));
+  for(const {s,n} of cands){let hdg=s[2];
+    if(hdg===null||hdg===undefined){if(n&&n.d<170)hdg=(Math.atan2(n.x-s[0],-(n.z-s[1]))*R2D+360)%360;
+      else{const q=net.N[taxiNearest(net,s[0],s[1])];hdg=(Math.atan2(s[0]-q.x,-(s[1]-q.z))*R2D+360)%360;}}// nose away from the taxiway
+    // the tug pushes back to a taxiway node 45 to 160 m behind the stand
+    const fx=Math.sin(hdg*D2R),fz=-Math.cos(hdg*D2R);
+    const tn=taxiNearest(net,s[0]-fx*70,s[1]-fz*70,i=>{const dx=net.N[i].x-s[0],dz=net.N[i].z-s[1],d=Math.hypot(dx,dz);return d>45&&d<160&&(dx*fx+dz*fz)<-20;});
+    if(tn<0)continue;const path=taxiPath(net,tn,hold);if(!path||path.length<3)continue;
+    return{x:s[0],z:s[1],hdg,ref:s[3]||'',push:tn,path};}
+  return null;}
+// put the aircraft on the stand, parked, engines at idle, flaps up
+function placeAtGate(g,p,endName){const st=pickStand(endName),sp=p.spec;
+  if(!st){placeOnRunway(p,endName,60);toast(g,`No mapped gate here, so you start on runway ${endName}`);return;}
+  const h=st.hdg*D2R,nose=sp.heli?0:sp.noseX||sp.len*0.45,x=st.x-Math.sin(h)*nose,z=st.z+Math.cos(h)*nose;
+  if(sp.heli){placeHeliGround(p,x,z,st.hdg);}
+  else{p.hdg=h;p.pitch=0;p.bank=0;p.q.copy(quatFrom(h,0,0));p.pos.set(x,0,z);p.pos.y=restY(p);p.vel.set(0,0,0);p.onGround=true;p.gearDown=true;p.gearPos=1;p.flapIdx=0;p.flapPos=0;p.thr=0;p.rpm=0;axes(p);}
+  const net=taxiNet();g.taxi={stand:st,state:sp.heli?'heli':'parked',route:sp.heli?null:st.path,via:sp.heli?[]:taxiVia(net,st.path),end:endName,lights:null,warnT:0,held:false};
+  if(!sp.heli)taxiLights(g,[{x:st.x,z:st.z}].concat(st.path.map(i=>net.N[i])));}
+// green centreline lights along the route, with a red stop bar at the holding point
+function taxiLights(g,pts){const pos=[];for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],l=Math.hypot(b.x-a.x,b.z-a.z),n=Math.max(1,Math.round(l/12));for(let k=0;k<n;k++)pos.push(a.x+(b.x-a.x)*k/n,a.z+(b.z-a.z)*k/n);}
+  const geo=new THREE.CircleGeometry(0.55,10);geo.rotateX(-Math.PI/2);
+  const green=new THREE.InstancedMesh(geo,new THREE.MeshBasicMaterial({color:'#3cff7a',fog:false}),pos.length/2),m=new THREE.Matrix4();
+  for(let i=0;i<pos.length;i+=2){m.makeTranslation(pos[i],0.16,pos[i+1]);green.setMatrixAt(i/2,m);}
+  const last=pts[pts.length-1],prev=pts[pts.length-2],dx=last.x-prev.x,dz=last.z-prev.z,l=Math.hypot(dx,dz)||1;
+  const red=new THREE.InstancedMesh(geo,new THREE.MeshBasicMaterial({color:'#ff3b2f',fog:false}),7);
+  for(let k=0;k<7;k++){m.makeTranslation(last.x+(-dz/l)*(k-3)*3,0.17,last.z+(dx/l)*(k-3)*3);red.setMatrixAt(k,m);}
+  const grp=new THREE.Group();grp.add(green,red);scene.add(grp);g.taxi.lights=grp;g.taxi.hold=last;}
+function clearTaxi(g){if(g&&g.taxi&&g.taxi.lights){scene.remove(g.taxi.lights);g.taxi.lights=null;}if(g&&g.taxi&&g.taxi.tug){scene.remove(g.taxi.tug);g.taxi.tug=null;}}
+// a generic pushback tug: a low yellow body, a cab and four wheels
+function tugMesh(){const grp=new THREE.Group(),y=new THREE.MeshLambertMaterial({color:'#e8b821'}),d=new THREE.MeshLambertMaterial({color:'#2a2c30'});
+  const body=new THREE.Mesh(new THREE.BoxGeometry(2.6,1.1,6),y);body.position.y=0.95;grp.add(body);const cab=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.0,1.6),d);cab.position.set(0,1.95,1.6);grp.add(cab);
+  for(const [x,z] of [[-1.3,-2],[1.3,-2],[-1.3,2],[1.3,2]]){const w=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,0.4,12),d);w.rotation.z=Math.PI/2;w.position.set(x,0.5,z);grp.add(w);}
+  grp.traverse(o=>{o.castShadow=true;});return grp;}
+// the tug: a scripted push along a curve from the stand to the taxiway, ending nose along the route
+function startPushback(g){const t=g.taxi,p=g.plane;if(!t||t.state!=='parked'){if(t&&t.state==='pushing')toast(g,'Pushback in progress');return;}
+  if(p.v>0.5){toast(g,'Stop first, then call for pushback');return;}
+  const net=taxiNet(),T=net.N[t.stand.push],Nx=net.N[t.route[1]],dx=Nx.x-T.x,dz=Nx.z-T.z,dl=Math.hypot(dx,dz)||1;
+  const P0={x:p.pos.x,z:p.pos.z},fx=Math.sin(p.hdg),fz=-Math.cos(p.hdg),L=Math.hypot(T.x-P0.x,T.z-P0.z);
+  // the aircraft's reference point ends on the taxiway, nose pointing along the first leg of the route
+  t.tug=tugMesh();scene.add(t.tug);t.curve=[P0,{x:P0.x-fx*L*0.5,z:P0.z-fz*L*0.5},{x:T.x+dx/dl*L*0.45,z:T.z+dz/dl*L*0.45},{x:T.x,z:T.z}];t.u=0;t.len=L*1.25;t.state='pushing';
+  toast(g,'Pushback: the tug is pushing you onto the taxiway');AU.clunk();}
+function bez(c,u){const v=1-u;return{x:v*v*v*c[0].x+3*v*v*u*c[1].x+3*v*u*u*c[2].x+u*u*u*c[3].x,z:v*v*v*c[0].z+3*v*v*u*c[1].z+3*v*u*u*c[2].z+u*u*u*c[3].z};}
+// called from stepPlane: true while the tug has the aircraft
+function pushbackStep(g,dt){const t=g.taxi,p=g.plane;if(!t||t.state!=='pushing')return false;
+  t.u=Math.min(1,t.u+dt*2.6/t.len);const a=bez(t.curve,t.u),b=bez(t.curve,Math.min(1,t.u+0.01)),c=t.u>=0.99?bez(t.curve,0.98):a;
+  const mx=(t.u>=0.99?a.x-c.x:b.x-a.x),mz=(t.u>=0.99?a.z-c.z:b.z-a.z);
+  if(Math.hypot(mx,mz)>1e-4)p.hdg=Math.atan2(-mx,mz);p.q.copy(quatFrom(p.hdg,0,0));axes(p);p.pos.set(a.x,restY(p),a.z);p.vel.set(-Math.sin(p.hdg)*2.6,0,Math.cos(p.hdg)*2.6);
+  // the tug sits under the nose, turned a little into the push
+  const nx=p.spec.noseX||p.spec.len*0.45;t.tug.position.set(a.x+Math.sin(p.hdg)*(nx+2.5),0,a.z-Math.cos(p.hdg)*(nx+2.5));t.tug.rotation.y=-p.hdg;
+  if(t.u>=1){p.vel.set(0,0,0);t.state='taxi';scene.remove(t.tug);t.tug=null;toast(g,`Pushback complete. Taxi via ${t.via.join(', ')||'the green lights'} to runway ${t.end}`);AU.clunk();}
+  return true;}
+// each frame on the ground: speed warnings, the holding point, and clearing the lights once lined up
+function taxiUpdate(g,dt){const t=g.taxi,p=g.plane;if(!t||g.mode!=='play')return;
+  if(t.state==='heli'){if(!p.onGround&&p.agl>15)t.state='done';return;}
+  if(t.state==='done')return;
+  if(!p.onGround||onRunway(p.pos.x,p.pos.z,-5)){if(t.lights){clearTaxi(g);}if(!p.onGround)t.state='done';return;}
+  t.warnT-=dt;const kmh=p.vel.length()*3.6;
+  if(t.state==='parked'&&kmh>3){t.state='taxi';}
+  if(kmh>TAXI_MAX_KMH&&t.warnT<=0){t.warnT=8;g.flags.taxiFast=true;toast(g,`Taxi speed ${Math.round(kmh)} km/h: keep it under 30`);}
+  if(t.hold&&!t.held&&Math.hypot(p.pos.x-t.hold.x,p.pos.z-t.hold.z)<35){t.held=true;toast(g,`Holding point: line up on runway ${t.end}, set take-off flaps and go`);}}
+function taxiObjectives(g){const t=g.taxi,p=g.plane;if(!t)return null;
+  if(t.state==='heli')return[['Lift off from the stand and climb to 600 m',!p.onGround&&p.agl>=600]];
+  if(t.state==='parked')return[[`Gate ${t.stand.ref||''} at ${REGION.name||'the airport'}`.replace('Gate  ','Gate '),null],['Call for pushback (H or the Pushback button)',false]];
+  if(t.state==='pushing')return[['Pushback in progress',false]];
+  if(t.state==='taxi'){const d=t.hold?Math.hypot(p.pos.x-t.hold.x,p.pos.z-t.hold.z):0;
+    return[[`Taxi via ${t.via.join(', ')||'the green lights'} to runway ${t.end}`,false],[`Holding point ${(d/1000).toFixed(1)} km away, under 30 km/h`,null],['Flaps for take-off (F) before lining up',p.flapIdx>0]];}
+  return null;}
 
 
 /* ---------- career: jobs, fleet, bank ---------- */
@@ -3772,7 +3927,7 @@ let W=0,H=0,DPR=1,PH=120,viewH=0,HUDC=false;const SAFE={t:0,r:0,b:0,l:0};
 function readSafe(){const cs=getComputedStyle($('#safe-probe'));SAFE.t=parseFloat(cs.paddingTop)||0;SAFE.r=parseFloat(cs.paddingRight)||0;SAFE.b=parseFloat(cs.paddingBottom)||0;SAFE.l=parseFloat(cs.paddingLeft)||0;}
 function resize(){readSafe();W=innerWidth;H=innerHeight;DPR=Math.min(devicePixelRatio||1,2);
   renderer.setPixelRatio(Math.min(DPR,qual().dpr));renderer.setSize(W,H,false);hud.width=Math.round(W*DPR);hud.height=Math.round(H*DPR);
-  camera.aspect=W/H;camera.updateProjectionMatrix();// phones (touch, short side up to 600 px) drop the instrument panel for a small readout on the left, so the view gets the screen; desktops and tablets keep the panel
+  camera.aspect=W/H;camera.updateProjectionMatrix();LIGHT_U.scale.value=H*renderer.getPixelRatio()/(2*Math.tan(camera.fov*Math.PI/360));// phones (touch, short side up to 600 px) drop the instrument panel for a small readout on the left, so the view gets the screen; desktops and tablets keep the panel
   HUDC=(NATIVE||matchMedia('(pointer: coarse)').matches)&&Math.min(W,H)<=600;document.documentElement.classList.toggle('hudc',HUDC);
   PH=HUDC?SAFE.b:Math.round(clamp(H*0.2,96,140))+SAFE.b;viewH=H-PH;document.documentElement.style.setProperty('--panel-h',PH+'px');}
 /* ---------- audio ---------- */
@@ -3810,6 +3965,8 @@ function approach(g){
     const pref=g.M.dest===e.name?-5000:0;if(!best||along+pref<best.score){best={e,along,lat,score:along+pref};}}
   if(!best)return null;const gy=p.pos.y-p.spec.gearH;
   best.gs=Math.atan2(gy,Math.max(1,best.along+300))*R2D-3;best.loc=Math.atan2(best.lat,best.along+best.e.rw.len)*R2D;return best;}
+// show each runway's centreline lights for the direction the camera is looking along it
+function updateRunwayLights(g){if(!W3.cl||!W3.cl.length)return;const fx=Math.sin(g.plane.hdg),fz=-Math.cos(g.plane.hdg);for(const c of W3.cl)c.pts.visible=(fx*c.end.dx+fz*c.end.dz)>0;}
 function updatePapi(g){const p=g.plane;for(const P of W3.papi){const e=P.end;const ax=e.T.x+e.dx*300,az=e.T.z+e.dz*300;const dist=(ax-p.pos.x)*e.dx+(az-p.pos.z)*e.dz;
   const ang=dist>0?Math.atan2(Math.max(0,p.pos.y-p.spec.gearH+2),dist)*R2D:0;let wn=0;for(const t of [2.5,2.83,3.17,3.5])if(ang>t)wn++;
   const ca=P.pts.geometry.attributes.color;for(let i=0;i<4;i++){const white=i>=4-wn;ca.setXYZ(i,1,white?1:0.18,white?1:0.12);}ca.needsUpdate=true;}
@@ -3853,7 +4010,9 @@ function warnings(g){const p=g.plane,w=[];if(!p.alive||g.status!=='play'||g.mode
     if(Math.abs(p.bank)>0.95)w.push('Bank angle');if(p.flapPos>0.1&&kmh>p.spec.flapMax)w.push('Too fast for the flaps');}
   return w;}
 function objectives(g){const p=g.plane,M=g.M,km=v=>`${(Math.max(0,v)/1000).toFixed(1)} km`;
+  const tx=g.taxi&&['parked','pushing','taxi','heli'].includes(g.taxi.state)?taxiObjectives(g):null;if(tx&&(M.key==='route'||M.key==='gate'))return tx;
   switch(M.key){
+    case 'gate':return[[`Climb to 600 m above ground (${Math.max(0,Math.round(p.agl))} m)`,!p.onGround&&p.agl>=600],['Gear up and flaps up',(p.gearPos<0.03||p.spec.fixedGear)&&flapsUp(p)]];
     case 'free':return[['Explore Lahore. Land on any runway and stop to finish',null]];
     case 'depart':{const L=[[`Climb to 600 m above ground (${Math.max(0,Math.round(p.agl))} m)`,!p.onGround&&p.agl>=600]];if(!p.spec.fixedGear)L.push(['Raise the gear (G)',p.gearPos<0.03&&!p.gearDown]);if(!p.spec.heli)L.push(['Retract the flaps (V)',flapsUp(p)&&p.flapPos<0.02]);return L;}
     case 'route':{const P=M.route,dest=AIRPORT_BY_ICAO[P.dest],n=g.nav;const L=[[`${P.dep} to ${P.dest}: runway ${P.arrEnd} at ${dest.city}`,false]];
@@ -3899,6 +4058,7 @@ function drawHUD(g){
       const sw=Math.min(150,R-bx-24),cy=top+ch-34;hx.strokeStyle='rgba(214,228,255,.5)';hx.lineWidth=1;
       for(let i=-2;i<=2;i++){circ(hx,bx+12+sw/2+i*sw/5,cy,2.5);hx.stroke();}const ld=clamp(-ap.loc/2.5,-1,1);hx.fillStyle='#ff5ad8';hx.beginPath();const lx=bx+12+sw/2+ld*sw*0.4;hx.moveTo(lx,cy-6);hx.lineTo(lx+6,cy);hx.lineTo(lx,cy+6);hx.lineTo(lx-6,cy);hx.fill();
       hx.fillStyle='rgba(214,228,255,.6)';hx.font=`700 11px ${FONT}`;hx.fillText(Math.abs(ap.lat)<15?'On the centreline':ap.lat>0?'Right of centreline, steer left':'Left of centreline, steer right',bx+12,cy+20);}
+    else if(g.taxi&&['parked','pushing','taxi'].includes(g.taxi.state)){const t=g.taxi;hx.fillStyle='rgba(214,228,255,.85)';hx.font=`700 14px ${FONT}`;hx.fillText(`Taxi to runway ${t.end}`,bx+12,top+30);hx.fillStyle='rgba(214,228,255,.6)';hx.font=`700 13px ${FONT}`;hx.fillText(t.state==='parked'?'Push back first (H)':t.state==='pushing'?'Pushback in progress':`Via ${t.via.join(', ')||'the green lights'}, under 30 km/h`,bx+12,top+50,R-bx-24);}
     else{hx.fillStyle='rgba(214,228,255,.8)';hx.font=`700 14px ${FONT}`;hx.fillText('No runway ahead',bx+12,top+30);hx.fillStyle='rgba(214,228,255,.55)';hx.font=`700 13px ${FONT}`;hx.fillText('Turn toward Lahore airport to see approach guidance',bx+12,top+50,R-bx-24);}}
   }
   // top-left objectives
@@ -4073,7 +4233,7 @@ function show(el,v){el.classList.toggle('hidden',!v);}
 function fullName(sp){return sp.family?`${sp.family.split(' ')[0]} ${sp.name}`:sp.name;}
 let isTouch=matchMedia('(pointer: coarse)').matches;
 function startAttract(){game=newGame(progress.mission||0,'attract');}
-function toMenu(){if(game&&game.mode!=='attract'&&game.status==='play')STATS.event('flight_quit',Object.assign(statsFlight(game),{minutes:Math.round(game.time/60)}));if(PLAN&&PLAN.job)PLAN=null;show($('#result'),false);show($('#pause'),false);show($('#touch'),false);show($('#btn-pause'),false);show($('#btn-cam'),false);show($('#btn-time'),false);show($('#btn-skip'),false);show($('#btn-final'),false);show($('#map'),false);startAttract();buildMenu();show($('#menu'),true);}
+function toMenu(){if(game&&game.mode!=='attract'&&game.status==='play')STATS.event('flight_quit',Object.assign(statsFlight(game),{minutes:Math.round(game.time/60)}));if(PLAN&&PLAN.job)PLAN=null;show($('#result'),false);show($('#pause'),false);show($('#touch'),false);show($('#btn-pause'),false);show($('#btn-cam'),false);show($('#btn-time'),false);show($('#btn-skip'),false);show($('#btn-final'),false);show($('#btn-push'),false);show($('#map'),false);startAttract();buildMenu();show($('#menu'),true);}
 // map data that couldn't be loaded is remembered, and the airport is built with the generic layout instead
 const NO_DATA=new Set();const hasData=i=>!!(window.TU95_OSM&&TU95_OSM[i]);
 async function ensureData(icao){const ap=AIRPORT_BY_ICAO[icao];if(ap&&ap.osm&&!hasData(icao)&&!NO_DATA.has(icao)){try{await loadScript(`data/${icao}.js`);}catch(e){NO_DATA.add(icao);console.warn(e.message);}}}
@@ -4084,7 +4244,7 @@ function startFlight(){AU.init();IN.spd=false;
     Promise.all(PLAN?[ensureData(PLAN.dep),ensureData(PLAN.dest)]:[]).then(()=>REGION&&REGION.icao===need?null:loadRegion(need)).then(()=>{show(ld,false);startFlight();});return;}
   show($('#menu'),false);show($('#result'),false);show($('#pause'),false);show($('#map'),false);game=newGame(M,'play');show($('#btn-pause'),true);show($('#btn-cam'),true);show($('#touch'),isTouch);
   toast(game,game.M.summary);acc=0;STATS.event('flight_start',statsFlight(game));}
-function showResult(g){setTimeout(()=>{ADS.fill('result',$('#ad-result'));APPADS.afterFlight();},0);STATS.event('flight_end',Object.assign(statsFlight(g),{result:g.status==='success'?'success':'fail',stars:g.status==='success'?g.starsWon||0:0,minutes:Math.round(g.time/60),sink:g.stats.sink===null?undefined:Math.round(g.stats.sink*10)/10}));show($('#touch'),false);show($('#btn-pause'),false);show($('#btn-cam'),false);show($('#btn-time'),false);show($('#btn-skip'),false);show($('#btn-final'),false);const ok=g.status==='success';
+function showResult(g){setTimeout(()=>{ADS.fill('result',$('#ad-result'));APPADS.afterFlight();},0);STATS.event('flight_end',Object.assign(statsFlight(g),{result:g.status==='success'?'success':'fail',stars:g.status==='success'?g.starsWon||0:0,minutes:Math.round(g.time/60),sink:g.stats.sink===null?undefined:Math.round(g.stats.sink*10)/10}));show($('#touch'),false);show($('#btn-pause'),false);show($('#btn-cam'),false);show($('#btn-time'),false);show($('#btn-skip'),false);show($('#btn-final'),false);show($('#btn-push'),false);const ok=g.status==='success';
   $('#r-title').textContent=ok?'Mission complete':'Mission failed';$('#r-reason').textContent=g.reason;const st=ok?g.starsWon:0;$('#r-stars').innerHTML=ok?`${'★'.repeat(st)}<span class="off">${'★'.repeat(3-st)}</span>`:'';
   const dl=$('#r-stats');dl.innerHTML='';const add=(k,v)=>{const a=document.createElement('dt');a.textContent=k;const b=document.createElement('dd');b.textContent=v;dl.append(a,b);};
   add('Pilot',progress.name||'Unnamed pilot');add('Aircraft',g.plane.spec.name);add('Flight time',`${Math.floor(g.time/60)}:${String(Math.floor(g.time%60)).padStart(2,'0')}`);
@@ -4106,12 +4266,13 @@ function act(name){const g=game;if(!g||g.mode!=='play'||g.status!=='play')return
   if(name==='flaps'||name==='flapsUp'){const n=p.spec.flaps.length,i=clamp(p.flapIdx+(name==='flaps'?1:-1),0,n-1);if(i===p.flapIdx){toast(g,name==='flaps'?'Flaps are fully down':'Flaps are already up');return;}
     p.flapIdx=i;const f=p.spec.flaps[i];toast(g,`Flaps ${f.n.toLowerCase()}${f.vfe&&p.ias*3.6>f.vfe?`. Too fast: slow below ${spdText(f.vfe)}`:''}`);AU.clunk();}
   if(name==='ap')apEngage(g);if(name==='nav')apNav(g);if(name==='vnav')apVnav(g);if(name==='time')cycleTime(g);if(name==='skip')skipToDescent(g);if(name==='final')skipToFinal(g);if(name==='app')apArmApp(g);if(name==='at'&&p.spec.heli){toast(g,'In a helicopter the autopilot flies the collective itself');return;}if(name==='at'){p.ap.at=!p.ap.at;if(p.ap.at&&!p.ap.spd)apSync(p);toast(g,p.ap.at?'Autothrottle on':'Autothrottle off');}
+  if(name==='push'){startPushback(g);return;}
   if(name==='spd'){IN.spd=!IN.spd;toast(g,IN.spd?'Speedbrake out':'Speedbrake in');}
   if(name==='gear'){if(p.onGround){toast(g,'The gear can’t come up on the ground');return;}p.gearDown=!p.gearDown;toast(g,p.gearDown?'Gear coming down':'Gear coming up');AU.clunk();padPulse(0.3,0,120);}}
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'&&e.target.type==='text')return;const playing=game&&game.mode==='play';
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();KEYS[e.code]=true;
   if(!playing){if((e.code==='KeyP'||e.code==='Escape')&&game&&game.mode==='paused')pause(false);return;}
-  if(e.repeat)return;if(e.code==='KeyF')act('flaps');if(e.code==='KeyV')act('flapsUp');if(e.code==='KeyZ')act('ap');if(e.code==='KeyX')act('app');if(e.code==='KeyT')act('at');if(e.code==='KeyN')act('nav');if(e.code==='KeyJ')act('vnav');if(e.code==='KeyY')act('time');if(e.code==='KeyK')act('skip');if(e.code==='KeyL')act('final');if(e.code==='KeyQ')act('spd');
+  if(e.repeat)return;if(e.code==='KeyF')act('flaps');if(e.code==='KeyV')act('flapsUp');if(e.code==='KeyZ')act('ap');if(e.code==='KeyX')act('app');if(e.code==='KeyT')act('at');if(e.code==='KeyN')act('nav');if(e.code==='KeyJ')act('vnav');if(e.code==='KeyY')act('time');if(e.code==='KeyK')act('skip');if(e.code==='KeyL')act('final');if(e.code==='KeyQ')act('spd');if(e.code==='KeyH')act('push');
   const adj={Comma:['hdg',-1],Period:['hdg',1],Minus:['alt',-1],Equal:['alt',1],Digit9:['spd',-1],Digit0:['spd',1]}[e.code];if(adj){apAdjust(game,adj[0],adj[1]);}
   if(e.code==='KeyG')act('gear');if(e.code==='KeyC')cycleCam();if(e.code==='KeyP'||e.code==='Escape')pause(true);if(e.code==='KeyR')startFlight();});
 addEventListener('keyup',e=>{KEYS[e.code]=false;});
@@ -4152,7 +4313,7 @@ function wire(){
   $('#p-resume').addEventListener('click',()=>pause(false));$('#p-restart').addEventListener('click',startFlight);$('#p-menu').addEventListener('click',toMenu);
   $('#p-assist').addEventListener('change',e=>{game.opts.assist=progress.assist=e.target.checked;save();});$('#p-land').addEventListener('change',e=>{game.opts.landAssist=progress.landAssist=e.target.checked;save();});
   $('#p-invert').addEventListener('change',e=>{progress.invert=e.target.checked;save();});
-  $('#btn-pause').addEventListener('click',()=>pause(true));$('#btn-cam').addEventListener('click',cycleCam);$('#btn-time').addEventListener('click',()=>act('time'));$('#btn-skip').addEventListener('click',()=>act('skip'));$('#btn-final').addEventListener('click',()=>act('final'));
+  $('#btn-pause').addEventListener('click',()=>pause(true));$('#btn-cam').addEventListener('click',cycleCam);$('#btn-time').addEventListener('click',()=>act('time'));$('#btn-skip').addEventListener('click',()=>act('skip'));$('#btn-push').addEventListener('click',()=>act('push'));$('#btn-final').addEventListener('click',()=>act('final'));
   addEventListener('resize',resize);}
 /* ---------- loop ---------- */
 let last=performance.now(),acc=0;
@@ -4163,8 +4324,8 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;const g=gam
   if(g&&(g.mode==='play'||g.mode==='attract')){readKeys();const ts=g.timeScale||1;acc+=dt*ts;const h=1/120;let n=0;const cap=10*ts;while(acc>=h&&n<cap){step(g,h);acc-=h;n++;if(game!==g)break;}if(n>=cap)acc=0;}
   if(g){const p=g.plane;setAircraftState(g.A,p,dt);syncModel(g);
     const L=g.A.parts.lights;L.beacon.visible=Math.sin(g.t*7)>0.5;if(L.beacon2)L.beacon2.visible=Math.sin(g.t*7+2)>0.5;if(L.strobes){const on=(g.t%1.3)<0.07||((g.t-0.15)%1.3+1.3)%1.3<0.07;for(const s of L.strobes)s.visible=on;}
-    if(g.mode==='play'){const r=!!g.M.route&&g.status==='play';const bt=$('#btn-time');if(bt.classList.contains('hidden')===r)show(bt,r);const lbl='×'+(g.timeScale||1);if(bt.textContent!==lbl)bt.textContent=lbl;show($('#btn-skip'),r&&REGION.icao!==g.M.route.dest);show($('#btn-final'),r&&!g.plane.onGround&&!(REGION.icao===g.M.route.dest&&g.ap&&g.ap.along<(FINAL_KM+4)*1000));}
-    updateCamera(g,dt);updateCockpit(g,dt);g.ap=g.mode==='play'?approach(g):null;updatePapi(g);
+    if(g.mode==='play'){const r=!!g.M.route&&g.status==='play';const bt=$('#btn-time');if(bt.classList.contains('hidden')===r)show(bt,r);const lbl='×'+(g.timeScale||1);if(bt.textContent!==lbl)bt.textContent=lbl;show($('#btn-skip'),r&&REGION.icao!==g.M.route.dest);show($('#btn-push'),!!g.taxi&&g.taxi.state==='parked'&&g.status==='play');show($('#btn-final'),r&&!g.plane.onGround&&!(REGION.icao===g.M.route.dest&&g.ap&&g.ap.along<(FINAL_KM+4)*1000));}
+    updateCamera(g,dt);updateCockpit(g,dt);g.ap=g.mode==='play'?approach(g):null;updatePapi(g);updateRunwayLights(g);
     const sd=W3.sunDir||new THREE.Vector3(0.5,0.85,0.35);sun.position.copy(p.pos).addScaledVector(sd,600);sun.target.position.copy(p.pos);
     W3.sky.position.copy(camera.position);updateFarWorld(camera);
     renderer.render(scene,camera);drawHUD(g);
@@ -4182,7 +4343,7 @@ function boot(){
   renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.shadowMap.enabled=qual().shadows;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   camera=new THREE.PerspectiveCamera(60,1,0.5,60000);wire();
   loadRegion(progress.region||'OPLA').then(()=>{resize();startAttract();buildMenu();show($('#loading'),false);show($('#menu'),true);requestAnimationFrame(frame);CLOUD.init();APPADS.init();STATS.init();});}
-window.__bear3d={get game(){return game;},STATS,updateFarWorld,applySky,CLOUD,loadCareer,saveCareer,ECON,get CAREER(){return CAREER;},newCareer,jobsAt,jobQuote,canFly,startJob,buyAircraft,takeLoan,repairAircraft,sellAircraft,advanceDays,debug:()=>({obst:game&&obstacleH(game.plane.pos.x,game.plane.pos.z),grid:game&&W3.grid.get(gridKey(game.plane.pos.x,game.plane.pos.z)),boxes:game&&(W3.boxes.get(Math.floor(game.plane.pos.x/100)+","+Math.floor(game.plane.pos.z/100))||[]).length,apl:game&&approachLimit(game.plane.pos.x,game.plane.pos.z),onRw:game&&!!onRunway(game.plane.pos.x,game.plane.pos.z,200),pos:game&&[Math.round(game.plane.pos.x),Math.round(game.plane.pos.y),Math.round(game.plane.pos.z)],water:WATER.length,hills:HILLS.length,rivers:RIVERS.length,city:CITY_C.length,region:REGION.icao,meshes:scene.children.length,inW:inWater(geo(40.62,-73.82).x,geo(40.62,-73.82).z)}),planFlight,setPlan:P=>{PLAN=P;},loadRegion,skipToDescent,skipToFinal,cycleTime,AIRPORTS,get REGION(){return REGION;},get scene(){return scene;},get camera(){return camera;},get renderer(){return renderer;},buildAircraft,setAircraftState,apEngage,apArmApp,apAdjust,vspeeds,mass,step,IN,act,startFlight,newGame,AIRCRAFT,progress,save,ENDS,RWYS,setPlane:id=>{progress.plane=id;},startAttract,setMission:i=>{progress.mission=i;}};
+window.__bear3d={get game(){return game;},STATS,updateFarWorld,applySky,CLOUD,loadCareer,saveCareer,ECON,get CAREER(){return CAREER;},newCareer,jobsAt,jobQuote,canFly,startJob,buyAircraft,takeLoan,repairAircraft,sellAircraft,advanceDays,debug:()=>({obst:game&&obstacleH(game.plane.pos.x,game.plane.pos.z),grid:game&&W3.grid.get(gridKey(game.plane.pos.x,game.plane.pos.z)),boxes:game&&(W3.boxes.get(Math.floor(game.plane.pos.x/100)+","+Math.floor(game.plane.pos.z/100))||[]).length,apl:game&&approachLimit(game.plane.pos.x,game.plane.pos.z),onRw:game&&!!onRunway(game.plane.pos.x,game.plane.pos.z,200),pos:game&&[Math.round(game.plane.pos.x),Math.round(game.plane.pos.y),Math.round(game.plane.pos.z)],water:WATER.length,hills:HILLS.length,rivers:RIVERS.length,city:CITY_C.length,region:REGION.icao,meshes:scene.children.length,inW:inWater(geo(40.62,-73.82).x,geo(40.62,-73.82).z)}),planFlight,setPlan:P=>{PLAN=P;},loadRegion,skipToDescent,skipToFinal,cycleTime,AIRPORTS,get REGION(){return REGION;},get scene(){return scene;},get camera(){return camera;},get renderer(){return renderer;},buildAircraft,setAircraftState,apEngage,apArmApp,apAdjust,vspeeds,mass,step,IN,act,startFlight,newGame,AIRCRAFT,progress,save,ENDS,RWYS,setPlane:id=>{progress.plane=id;},startAttract,setMission:i=>{progress.mission=i;},taxiNet,pickStand,holdNodes,taxiPath,onPavement,get W3(){return W3;},get REGION_OSM(){return REGION_OSM;}};
 boot();
 })();
 

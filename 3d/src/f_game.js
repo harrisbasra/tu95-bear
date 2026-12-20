@@ -9,11 +9,12 @@ const MISSIONS3=[
   rings:[{x:-1300,z:-5200,y:320,nx:-1,nz:0},{x:-3400,z:0,y:450,nx:0,nz:1},{x:-1600,z:6200,y:320,nx:1,nz:0}]},
  {key:'oldcity',name:'Old City flypast',summary:'Fly through the rings at Minar-e-Pakistan and Badshahi Mosque, then return and land.',sky:'evening',start:{x:-600,z:-3200,agl:450,hdg:305,kmh:400},oldcity:true},
  {key:'night',name:'Night arrival, runway 18L',summary:'Land on 18L at night with a 6 m/s crosswind from the west.',sky:'night',wind:[6,0],start:{air:'18L',dist:12000},dest:'18L'},
- {key:'autoland',name:'Autoland, runway 36R',summary:'You’re 22 km out with the autopilot on. Arm the approach (X), lower the gear and flaps, and let it land.',heliSummary:'You’re 22 km out with the autopilot on. Arm the approach (X) and it slows to a hover over the runway and lets down.',sky:'day',start:{air:'36R',dist:22000,agl:900,ap:true},dest:'36R'}
+ {key:'autoland',name:'Autoland, runway 36R',summary:'You’re 22 km out with the autopilot on. Arm the approach (X), lower the gear and flaps, and let it land.',heliSummary:'You’re 22 km out with the autopilot on. Arm the approach (X) and it slows to a hover over the runway and lets down.',sky:'day',start:{air:'36R',dist:22000,agl:900,ap:true},dest:'36R'},
+ {key:'gate',name:'Gate departure, runway 36R',summary:'Start at a gate at Allama Iqbal. Push back (H), taxi along the green lights to 36R, take off and climb to 600 m.',heliSummary:'Start on a stand at the terminal. Lift off and climb to 600 m above the ground.',sky:'day',start:{gate:'36R'}}
 ];
 let game=null;
 function toast(g,text){g.toasts.push({text,t:g.t});if(g.toasts.length>3)g.toasts.shift();}
-function clearGame(){if(!game)return;if(game.A)scene.remove(game.A.g);for(const r of game.rings)scene.remove(r.mesh);for(const f of game.fx)scene.remove(f.s);game=null;}
+function clearGame(){if(!game)return;clearTaxi(game);if(game.A)scene.remove(game.A.g);for(const r of game.rings)scene.remove(r.mesh);for(const f of game.fx)scene.remove(f.s);game=null;}
 function newGame(mi,mode){
   clearGame();
   const M=typeof mi==='object'?mi:MISSIONS3[mi],sp=currentSpec();
@@ -24,6 +25,7 @@ function newGame(mi,mode){
   applySky(mode==='attract'?'evening':M.sky);
   const st=M.start;
   if(mode==='attract'){placeOnRunway(p,mainEnd().name,60);}
+  else if(st.gate)placeAtGate(g,p,st.gate);
   else if(st.rw)placeOnRunway(p,st.rw,st.at);
   else if(st.air){const e=END(st.air);const agl=st.agl||st.dist*Math.tan(3*D2R)+sp.gearH;
     // start with a manoeuvring flap setting at a comfortable speed for this weight
@@ -48,6 +50,7 @@ function finish(g,ok,reason){
   if(g.mode==='play'&&g.M.route&&g.M.route.job&&CAREER)g.career=settleJob(g,ok);
   if(ok){const s=g.stats,M=g.M;let st=1;
     if(M.key==='depart')st=g.time<75?3:g.time<110?2:1;
+    else if(M.key==='gate')st=g.flags.taxiFast?2:3;
     else{st=s.sink!==null&&s.sink<=1.5&&s.offset<8?3:s.sink!==null&&s.sink<=3?2:1;}
     g.starsWon=st;if(!M.route){progress.stars[M.key]=Math.max(progress.stars[M.key]||0,st);save();}CLOUD.save();AU.blip(660);setTimeout(()=>AU.blip(990),140);}
 }
@@ -55,6 +58,7 @@ function crash(g,reason){const p=g.plane;if(!p.alive)return;padPulse(1,1,700);p.
 function missionUpdate(g,dt){
   const p=g.plane,M=g.M;if(g.mode!=='play'||g.status!=='play')return;g.time+=dt;
   if(!p.onGround&&p.agl>20)g.flags.flew=true;
+  taxiUpdate(g,dt);
   for(let i=0;i<g.rings.length;i++){const r=g.rings[i];if(r.state==='ok'||r.state==='miss')continue;
     const d=(p.pos.x-r.x)*r.nx+(p.pos.z-r.z)*r.nz;
     if(r.prev!==null&&r.prev<0&&d>=0){const ox=p.pos.x-r.x-r.nx*d,oz=p.pos.z-r.z-r.nz*d,oy=p.pos.y-r.y;const rad=Math.hypot(ox,oy,oz);
@@ -66,6 +70,7 @@ function missionUpdate(g,dt){
   // overspeed: over VMO or MMO (reported in a career flight)
   if(!p.onGround&&(p.ias*3.6>p.spec.vmoKmh*1.02||(p.spec.mmo&&p.mach>p.spec.mmo+0.01)))g.flags.overspeedT=(g.flags.overspeedT||0)+dt;
   switch(M.key){
+    case 'gate':if(!p.onGround&&p.agl>=600&&(p.gearPos<0.03||p.spec.fixedGear)&&flapsUp(p))finish(g,true,`Pushed back, taxied and away from ${REGION.name||'the airport'}.`);break;
     case 'depart':if(!p.onGround&&p.agl>=600&&(p.gearPos<0.03||p.spec.fixedGear)&&flapsUp(p))finish(g,true,'A clean departure from Lahore.');break;
     case 'route':{if(!stopped)break;const P=M.route,dest=AIRPORT_BY_ICAO[P.dest];
       if(REGION.icao===P.dest){const rw=onRunway(p.pos.x,p.pos.z,5);finish(g,true,`Arrived at ${dest.name}${rw?', runway '+rw.id:''}. Touchdown at ${(g.stats.sink||0).toFixed(1)} m/s, ${g.stats.offset.toFixed(0)} m from the centreline.`);}

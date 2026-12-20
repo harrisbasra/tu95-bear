@@ -439,7 +439,7 @@ a{color:var(--accent)}
       <label>To <select id="m-dest"></select></label>
       <label>Aircraft <select id="m-plane"></select></label>
       <label>Load <select id="m-load"><option value="0.3">Light (30%)</option><option value="0.6" selected>Typical (60%)</option><option value="0.9">Full (90%)</option></select></label>
-      <label>Start <select id="m-start"><option value="runway">On the runway</option><option value="approach">On final approach at the destination</option></select></label>
+      <label>Start <select id="m-start"><option value="gate">At a gate (push back and taxi)</option><option value="runway">On the runway</option><option value="approach">On final approach at the destination</option></select></label>
       <label>Time <select id="m-sky"><option value="day">Day</option><option value="evening">Evening</option><option value="night">Night</option></select></label>
       <dl class="stats m-info" id="m-info"></dl>
       <div class="ad-slot" id="ad-map"></div>
@@ -473,6 +473,7 @@ a{color:var(--accent)}
 <button id="btn-cam" class="hud-btn cam hidden">Camera</button>
 <button id="btn-time" class="hud-btn time hidden" aria-label="Time acceleration">×1</button>
 <button id="btn-skip" class="hud-btn skip hidden">Skip ahead</button>
+<button id="btn-push" class="hud-btn final hidden">Pushback</button>
 <button id="btn-final" class="hud-btn final hidden" title="About 10 km out on final, with the autopilot flying the approach">Skip to final</button>
 <button id="btn-pause" class="hud-btn hidden" aria-label="Pause">II</button>
 <div id="touch" class="touch hidden">

@@ -63,14 +63,16 @@ function buildAirportOSM(D,M){
   // taxiways with yellow centrelines and blue edge lights
   const at=M.asphalt.clone();at.needsUpdate=true;at.repeat.set(1,1);const twM=new THREE.MeshLambertMaterial({map:at,polygonOffset:true,polygonOffsetFactor:-1});
   const yl=new THREE.MeshBasicMaterial({color:'#e6b830',polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
-  const tw=[],cl=[],lights=[];
+  const tw=[],cl=[],lights=[],green=[];
   for(const [ref,w,f] of D.taxiways){const pts=[];for(let i=0;i<f.length;i+=2)pts.push([f[i],f[i+1]]);if(pts.length<2)continue;
     // stand lead-ins on the apron are painted lines on concrete, not asphalt
     const mid=pts[Math.floor(pts.length/2)],onApron=PAVE.polys.some(a=>pointInPoly(mid[0],mid[1],a.p));if(!onApron)tw.push([pts,w]);cl.push([pts,onApron?0.25:0.35]);
     for(let i=0;i<pts.length-1;i++){const [x0,z0]=pts[i],[x1,z1]=pts[i+1];const L=Math.hypot(x1-x0,z1-z0);const seg=[x0,z0,x1,z1,w/2+4];
       for(let bx=Math.floor(Math.min(x0,x1)/100)-1;bx<=Math.floor(Math.max(x0,x1)/100)+1;bx++)for(let bz=Math.floor(Math.min(z0,z1)/100)-1;bz<=Math.floor(Math.max(z0,z1)/100)+1;bz++){const k=bx+','+bz;if(!PAVE.segs.has(k))PAVE.segs.set(k,[]);PAVE.segs.get(k).push(seg);}
-      const nx=-(z1-z0)/L,nz=(x1-x0)/L;for(let d=0;d<L;d+=50)for(const s of [-1,1])lights.push([x0+(x1-x0)*d/L+nx*s*(w/2+1),0.4,z0+(z1-z0)*d/L+nz*s*(w/2+1),'#3060ff']);}}
-  ribbons(tw,0.11,twM);ribbons(cl,0.14,yl);lightPoints(lights,3.5,true);
+      const nx=-(z1-z0)/L,nz=(x1-x0)/L;for(let d=0;d<L;d+=50)for(const s of [-1,1])lights.push([x0+(x1-x0)*d/L+nx*s*(w/2+1),0.4,z0+(z1-z0)*d/L+nz*s*(w/2+1),'#3060ff']);
+      // green centreline lights at night, every 30 m (not on the aprons)
+      if(!onApron)for(let d=0;d<L;d+=30)green.push([x0+(x1-x0)*d/L,0.2,z0+(z1-z0)*d/L,'#30ff70']);}}
+  ribbons(tw,0.11,twM);ribbons(cl,0.14,yl);lightPoints(lights,3.5,true,1.0);lightPoints(green,3,true,0.8);
   // buildings: the main terminal, hangars and cargo sheds, and the houses and offices around the airport
   const term=[],hang=[],other=[];let mainTerm=null;
   for(const b of D.buildings){const [h,k,p]=b;if(k==='t'){term.push(b);if(!mainTerm||p.length&&area2(p)>area2(mainTerm[2]))mainTerm=b;}else if(k==='h')hang.push(b);else other.push(b);
@@ -107,11 +109,12 @@ function buildAirportOSM(D,M){
   const near=s=>{let best=null;for(const t of tc){for(let k=0;k<t.p.length;k+=2){const d=Math.hypot(t.p[k]-s[0],t.p[k+1]-s[1]);if(!best||d<best.d)best={d,x:t.p[k],z:t.p[k+1]};}}return best;};
   const types=['a320','b738','b77w','a320','b789','a359','b738','a320','b744','a388'];let n=0;const used=[];
   const stands=D.stands.map(s=>({s,n:near(s)})).filter(o=>o.n&&o.n.d<160).sort((a,b)=>a.n.d-b.n.d);
-  for(const {s,n:nt} of stands){if(n>=(progress.quality==='low'?3:types.length))break;if(used.some(u=>Math.hypot(u[0]-s[0],u[1]-s[1])<62))continue;const sp=AIRCRAFT_BY_ID[types[n]];if(!sp)continue;
+  // every third stand stays empty, so a gate start has somewhere to park
+  let e=0;for(const {s,n:nt} of stands){if(n>=(progress.quality==='low'?3:types.length))break;if(used.some(u=>Math.hypot(u[0]-s[0],u[1]-s[1])<62))continue;if(e++%3===2){used.push(s);continue;}const sp=AIRCRAFT_BY_ID[types[n]];if(!sp)continue;
     const hdg=s[2]!==null&&s[2]!==undefined?s[2]*D2R:Math.atan2(nt.x-s[0],-(nt.z-s[1]));
     const A=buildAirliner(sp);setAircraftState(A,{spec:sp,rpm:0,engineMax:1,v:0,flapPos:0,sweep:0,gearPos:1,ab:0,spd:0,gsp:0},0);
     A.g.position.set(s[0]-sp.noseX*Math.sin(hdg),sp.gearH,s[1]+sp.noseX*Math.cos(hdg));A.g.rotation.y=Math.PI/2-hdg;
-    mergeStatic(A.g);addBox(A.g.position.x-sp.len/2,A.g.position.x+sp.len/2,A.g.position.z-sp.len/2,A.g.position.z+sp.len/2,14);used.push(s);n++;}
+    mergeStatic(A.g);W3.parked.push(s);addBox(A.g.position.x-sp.len/2,A.g.position.x+sp.len/2,A.g.position.z-sp.len/2,A.g.position.z+sp.len/2,14);used.push(s);n++;}
 }
 function area2(p){let a=0;const n=p.length/2;for(let i=0;i<n;i++){const j=(i+1)%n;a+=p[i*2]*p[j*2+1]-p[j*2]*p[i*2+1];}return Math.abs(a/2);}
 

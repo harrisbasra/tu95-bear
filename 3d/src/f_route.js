@@ -37,10 +37,10 @@ function planFlight(sp,depI,destI,opts){opts=opts||{};const dep=AIRPORT_BY_ICAO[
   return{dep:depI,dest:destI,depEnd:depEnd.n,arrEnd:arrEnd.n,faf,wps,dist,alt,tas,hours,payload,fuel,trip:Math.round(trip),range,sky:opts.sky||'day',start:opts.start||'runway',spec:sp.id,
     pax:sp.pax?Math.round(sp.pax*payload/sp.payload):0};}
 let PLAN=null;
-function routeMission(P){const dep=AIRPORT_BY_ICAO[P.dep],dest=AIRPORT_BY_ICAO[P.dest];const appr=P.start==='approach';
+function routeMission(P){const dep=AIRPORT_BY_ICAO[P.dep],dest=AIRPORT_BY_ICAO[P.dest];const appr=P.start==='approach',gate=P.start==='gate';
   return{key:'route',route:P,name:`${dep.city} to ${dest.city}`,sky:P.sky,region:appr?P.dest:P.dep,
-    summary:appr?`Final approach to runway ${P.arrEnd} at ${dest.name}, ${dest.city}. Land and stop.`:`${dep.name} to ${dest.name}: ${Math.round(P.dist/1000).toLocaleString('en-GB')} km. Take off from runway ${P.depEnd}, engage NAV (N) and VNAV (J), and land on ${P.arrEnd}.`,
-    start:appr?{air:P.arrEnd,dist:18000}:{rw:P.depEnd,at:60},dest:appr?P.arrEnd:null};}
+    summary:appr?`Final approach to runway ${P.arrEnd} at ${dest.name}, ${dest.city}. Land and stop.`:`${dep.name} to ${dest.name}: ${Math.round(P.dist/1000).toLocaleString('en-GB')} km. ${gate?`Push back (H), taxi to runway ${P.depEnd} and take off`:`Take off from runway ${P.depEnd}`}, engage NAV (N) and VNAV (J), and land on ${P.arrEnd}.`,
+    start:appr?{air:P.arrEnd,dist:18000}:gate?{gate:P.depEnd}:{rw:P.depEnd,at:60},dest:appr?P.arrEnd:null};}
 // the en-route region: just the ground under the aircraft, re-centred every 25 km
 function enrouteRegion(lat,lon,P){const dep=AIRPORT_BY_ICAO[P.dep],dest=AIRPORT_BY_ICAO[P.dest];const f=clamp(gcDist(dep.ref,[lat,lon])/Math.max(1,P.dist),0,1);
   return{icao:'ENRT',name:'En route',city:'',country:'',elev:Math.round(lerp(dep.elev,dest.elev,f)),ref:[lat,lon],ground:f<0.5?dep.ground:dest.ground,haze:f<0.5?dep.haze:dest.haze,rwys:[],landmarks:[],districts:[]};}

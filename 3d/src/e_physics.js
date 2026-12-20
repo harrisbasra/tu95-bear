@@ -75,6 +75,7 @@ function thrustAvail(sp,v,M,r){const dr=r/1.225;
   return sp.T*Math.max(0.2,1-0.85*M+0.62*M*M)*Math.pow(dr,0.8);}
 function stepPlane(g,dt){if(g.plane.spec.heli)return stepHeli(g,dt);
   const p=g.plane,sp=p.spec;if(!p.alive)return;
+  if(pushbackStep(g,dt))return finishStep(p);
   const MASS=mass(p),S=sp.S,ctl=g.mode==='play'&&g.status==='play';p.m=MASS;
   axes(p);
   const thrBefore=p.thr;
