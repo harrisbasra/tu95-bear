@@ -410,7 +410,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;const g=gam
     updateCamera(g,dt);updateCockpit(g,dt);g.ap=g.mode==='play'?approach(g):null;updatePapi(g);updateRunwayLights(g);
     const sd=W3.sunDir||new THREE.Vector3(0.5,0.85,0.35);sun.position.copy(p.pos).addScaledVector(sd,600);sun.target.position.copy(p.pos);
     W3.sky.position.copy(camera.position);updateFarWorld(camera);
-    renderer.render(scene,camera);drawHUD(g);
+    renderFrame();drawHUD(g);
     const active=g.mode==='play'&&p.alive;AU.update(p.rpm,p.v,!!g.warn&&active,active,!p.spec.prop,p.ab,p.spec.heli?p.spec.rotor.blades*p.spec.rotor.rpm/60*(p.spec.rotor.n||1):0);padFeedback(g);}
   requestAnimationFrame(frame);}
 /* ---------- airport regions ---------- */
