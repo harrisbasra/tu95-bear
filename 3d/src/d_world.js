@@ -8,8 +8,8 @@ const GRID=60;
 function gridKey(x,z){return Math.floor(x/GRID)+','+Math.floor(z/GRID);}
 function addObstacle(x0,x1,z0,z1,h){for(let x=Math.floor(x0/GRID);x<=Math.floor(x1/GRID);x++)for(let z=Math.floor(z0/GRID);z<=Math.floor(z1/GRID);z++){const k=x+','+z;if((W3.grid.get(k)||0)<h)W3.grid.set(k,h);}}
 // precise boxes for the airport (buildings and parked aircraft), so taxiing past a hangar never counts as a collision
-function addBox(x0,x1,z0,z1,h){const b=[x0,x1,z0,z1,h];for(let x=Math.floor(x0/100);x<=Math.floor(x1/100);x++)for(let z=Math.floor(z0/100);z<=Math.floor(z1/100);z++){const k=x+','+z;if(!W3.boxes.has(k))W3.boxes.set(k,[]);W3.boxes.get(k).push(b);}}
-function obstacleH(x,z){let h=W3.grid.get(gridKey(x,z))||0;const l=W3.boxes.get(Math.floor(x/100)+','+Math.floor(z/100));if(l)for(const b of l)if(x>=b[0]&&x<=b[1]&&z>=b[2]&&z<=b[3]&&b[4]>h)h=b[4];return h;}
+function addBox(x0,x1,z0,z1,h,poly){const b=[x0,x1,z0,z1,h,poly||null];for(let x=Math.floor(x0/100);x<=Math.floor(x1/100);x++)for(let z=Math.floor(z0/100);z<=Math.floor(z1/100);z++){const k=x+','+z;if(!W3.boxes.has(k))W3.boxes.set(k,[]);W3.boxes.get(k).push(b);}}
+function obstacleH(x,z){let h=W3.grid.get(gridKey(x,z))||0;const l=W3.boxes.get(Math.floor(x/100)+','+Math.floor(z/100));if(l)for(const b of l)if(x>=b[0]&&x<=b[1]&&z>=b[2]&&z<=b[3]&&b[4]>h&&(!b[5]||pointInPoly(x,z,b[5])))h=b[4];return h;}
 function tex(w,h,draw,rep){const cv=document.createElement('canvas');cv.width=w;cv.height=h;draw(cv.getContext('2d'),w,h);const t=new THREE.CanvasTexture(cv);t.anisotropy=maxAniso;t.encoding=THREE.sRGBEncoding;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;}return t;}
 function glowTex(){return tex(64,64,(c)=>{const g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.25,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,64,64);});}
 // Lights are glowing points with a real size: `world` metres across, never smaller than `size` pixels (so they still
@@ -227,6 +227,30 @@ function buildCity(){
 }
 /* ---- landmarks: simplified, recognisable shapes, labelled in the README as such ---- */
 const LANDMARK_BUILD={
+  // a lattice tower as stacked four-sided frustums with platforms (shapes simplified)
+  _lattice(g,M,stages,mats,spire){let y=0;stages.forEach(([r0,r1,h],i)=>{const m=mats[i%mats.length];const f=M.add(g,new THREE.CylinderGeometry(r1,r0,h,4,1,true),m,0,y+h/2,0);f.rotation.y=Math.PI/4;
+      f.material.side=THREE.DoubleSide;y+=h;if(i<stages.length-1)M.add(g,new THREE.BoxGeometry(r1*1.7,3,r1*1.7),mats[0],0,y,0);});
+    if(spire)M.add(g,new THREE.CylinderGeometry(0.6,2.2,spire,6),mats[mats.length-1],0,y+spire/2,0);return y+(spire||0);},
+  eiffel(g,M){const ir=M.std('#6f5d48',0.75,0.3);const h=LANDMARK_BUILD._lattice(g,M,[[64,34,57],[34,18,58],[18,4,160]],[ir],31);
+    // the arches between the legs
+    for(const r of [0,Math.PI/2]){const a=M.add(g,new THREE.TorusGeometry(26,1.6,6,18,Math.PI),ir,0,18,0);a.rotation.y=r;}return [70,h];},
+  tokyotower(g,M){const o=M.std('#e0552a',0.6),w=M.std('#efece4',0.6);const h=LANDMARK_BUILD._lattice(g,M,[[48,30,60],[30,16,60],[16,9,100],[9,4,40]],[o,w],73);return [50,h];},
+  theme(g,M){const w=M.std('#f2f2ee',0.5);// LAX Theme Building: two crossed parabolic arches over a round restaurant
+    for(const r of [Math.PI/4,-Math.PI/4]){const a=M.add(g,new THREE.TorusGeometry(21,1.4,8,24,Math.PI),w,0,12,0);a.rotation.y=r;a.scale.set(1,1.15,1);}
+    M.add(g,new THREE.CylinderGeometry(17,15,5,24),w,0,21,0);M.add(g,new THREE.CylinderGeometry(4,4,21,12),w,0,10.5,0);return [24,36];},
+  icc(g,M){const gl=M.std('#8fa8bb',0.15,0.85);const t=M.add(g,new THREE.CylinderGeometry(33,42,484,4,1),gl,0,242,0);t.rotation.y=Math.PI/4;return [45,484];},
+  mbs(g,M){const t=M.std('#c8d2d6',0.25,0.6),d=M.std('#e9ecea',0.5);// three hotel towers and the SkyPark across the top
+    for(const x of [-80,0,80]){M.add(g,new THREE.BoxGeometry(30,194,48),t,x,97,0);}const sp=M.add(g,new THREE.BoxGeometry(340,8,38),d,20,198,0);return [180,202];},
+  opera(g,M){const w=M.std('#f4f1e8',0.45),b=M.std('#b9a58c',0.8);M.add(g,new THREE.BoxGeometry(185,12,120),b,0,6,0);
+    // the shells: steep sail segments in two rows, simplified
+    for(const [x,z,s,r] of [[-60,-25,1.0,0],[-25,-25,0.85,0],[5,-25,0.7,0],[-55,25,0.9,0],[-22,25,0.75,0],[45,0,0.55,0]]){const sh=M.add(g,new THREE.SphereGeometry(30*s,16,10,0,Math.PI,0,Math.PI/2),w,x,12,z);sh.scale.set(1.25,1.8,0.55);sh.rotation.y=Math.PI/2+r;}
+    return [100,67];},
+  harbourbridge(g,M){const st=M.std('#5d6468',0.6,0.4),gr=M.std('#c9c2b2',0.8);const b=new THREE.Group();g.add(b);b.rotation.y=Math.PI/2;// runs north to south
+    const L=503,H=134,R=(H*H+(L/2)**2)/(2*H),ang=2*Math.asin(L/2/R);
+    for(const z of [-14,14]){const a=new THREE.Mesh(new THREE.TorusGeometry(R,4,8,64,ang),st);a.position.set(0,H-R,z);a.rotation.z=Math.PI/2-ang/2;a.castShadow=true;b.add(a);}
+    const deck=new THREE.Mesh(new THREE.BoxGeometry(L+300,4,49),st);deck.position.y=49;b.add(deck);
+    for(const x of [-L/2-20,L/2+20])for(const z of [-18,18]){const p=new THREE.Mesh(new THREE.BoxGeometry(22,89,16),gr);p.position.set(x,44.5,z);p.castShadow=true;b.add(p);}
+    return [270,134];},
   minar(g,M){const cream=M.std('#e9e4d6',0.6),marble=M.std('#f2efe8',0.4);const add=(geo,mat,y)=>M.add(g,geo,mat,0,y,0);
     add(new THREE.CylinderGeometry(26,28,2,10),cream,1);add(new THREE.CylinderGeometry(17,19,6,10),cream,5);
     add(new THREE.CylinderGeometry(3.4,7.2,50,16),cream,33);add(new THREE.CylinderGeometry(5.2,5.2,1.2,16),cream,30);add(new THREE.CylinderGeometry(4.4,4.4,1.2,16),cream,46);

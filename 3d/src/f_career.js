@@ -11,8 +11,8 @@ const ECON={
   onTimeBonus:0.08,lateMinutesFree:15,latePerMinute:0.004,latePenaltyMax:0.35,
   landingBonus:{smooth:0.08,firm:0,hard:-0.15},centrelinePenalty:0.05,
   // costs
-  fuelPrice:{OPLA:0.95,OPIS:0.95,OPKC:0.9,OMDB:0.75,EGLL:1.05,KJFK:0.85,LTFM:0.9,OEJN:0.7}, // credits per kg
-  landingFee:{OPLA:6,OPIS:6,OPKC:6,OMDB:9,EGLL:25,KJFK:18,LTFM:10,OEJN:8},                // credits per tonne of MTOW
+  fuelPrice:{OPLA:0.95,OPIS:0.95,OPKC:0.9,OMDB:0.75,EGLL:1.05,KJFK:0.85,LTFM:0.9,OEJN:0.7,KLAX:0.85,LFPG:1.0,RJTT:0.95,VHHH:0.9,WSSS:0.85,YSSY:0.95}, // credits per kg
+  landingFee:{OPLA:6,OPIS:6,OPKC:6,OMDB:9,EGLL:25,KJFK:18,LTFM:10,OEJN:8,KLAX:18,LFPG:22,RJTT:20,VHHH:16,WSSS:14,YSSY:15},                // credits per tonne of MTOW
   crewPerHour:{narrow:900,wide:1500,a388:2200,turboprop:700,freighter:1200},
   maintPerHourOfValue:0.00006,wearPerHour:0.35,hardLandingWear:5,hardLandingInspection:0.005,repairPerPoint:0.0035,
   overspeedFine:15000,diversionRevenue:0.3,diversionPerPax:150,crashInsurance:0.7,crashPerPax:500,

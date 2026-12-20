@@ -9,7 +9,8 @@ function osmBoxFrom(D){BOUNDARY=D&&D.boundary||null;OSM_BOX=null;if(!D)return;le
 // is a point within 250 m of the aerodrome, or in a 60 m cell that OSM already has buildings in?
 function nearAerodrome(x,z){for(const [dx,dz] of [[0,0],[250,0],[-250,0],[0,250],[0,-250]])if(inBoundary(x+dx,z+dz))return true;return false;}
 let OSM_CELLS=null;function osmBuilt(x,z){if(!REGION_OSM)return false;if(!OSM_CELLS){OSM_CELLS=new Set();for(const b of REGION_OSM.buildings){const p=b[2];OSM_CELLS.add(Math.floor(p[0]/60)+','+Math.floor(p[1]/60));}}return OSM_CELLS.has(Math.floor(x/60)+','+Math.floor(z/60));}
-function inBoundary(x,z){if(BOUNDARY)return pointInPoly(x,z,BOUNDARY);for(const rw of RWYS){const l=rwLocal(rw,x,z);if(l.along>-400&&l.along<rw.len+400&&Math.abs(l.cross)<500)return true;}return false;}
+// inside the mapped aerodrome, or near a runway (a new runway can lie outside an older OSM boundary)
+function inBoundary(x,z){if(BOUNDARY&&pointInPoly(x,z,BOUNDARY))return true;for(const rw of RWYS){const l=rwLocal(rw,x,z);if(l.along>-400&&l.along<rw.len+400&&Math.abs(l.cross)<500)return true;}return false;}
 function shapeFrom(flat){const s=new THREE.Shape();for(let i=0;i<flat.length;i+=2){const x=flat[i],y=-flat[i+1];i?s.lineTo(x,y):s.moveTo(x,y);}return s;}
 function flatShape(flat,mat,y){const g=new THREE.ShapeGeometry(shapeFrom(flat));g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,mat);m.position.y=y;m.receiveShadow=true;scene.add(m);return m;}
 // many ribbons (taxiways, centrelines) merged into one mesh
@@ -78,7 +79,7 @@ function buildAirportOSM(D,M){
   for(const b of D.buildings){const [h,k,p]=b;if(k==='t'){term.push(b);if(!mainTerm||p.length&&area2(p)>area2(mainTerm[2]))mainTerm=b;}else if(k==='h')hang.push(b);else other.push(b);
     let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<p.length;i+=2){x0=Math.min(x0,p[i]);x1=Math.max(x1,p[i]);z0=Math.min(z0,p[i+1]);z1=Math.max(z1,p[i+1]);}
     // real buildings keep clear of the runway surfaces; typical heights from OSM tags can't, so cap them
-    b[0]=Math.max(3,Math.min(h,approachLimit((x0+x1)/2,(z0+z1)/2),approachLimit(x0,z0),approachLimit(x1,z1),approachLimit(x0,z1),approachLimit(x1,z0)));addBox(x0,x1,z0,z1,b[0]);}
+    b[0]=Math.max(3,Math.min(h,approachLimit((x0+x1)/2,(z0+z1)/2),approachLimit(x0,z0),approachLimit(x1,z1),approachLimit(x0,z1),approachLimit(x1,z0)));addBox(x0,x1,z0,z1,b[0],p);}// the outline, not just its box: a long building at an angle can't block a runway
   const pal=['#d8ccb2','#cbbd9f','#e2dccb','#bfae92','#d3c3a6','#b9a385','#e6e0d2','#c4a78a'];
   const vc=new THREE.MeshLambertMaterial({vertexColors:true});
   extrude(other,vc,(b,c)=>{const r=hash(b[2][0]*0.13+b[2][1]*0.71);c.set(pal[Math.floor(r*pal.length)]);c.multiplyScalar(0.88+hash(r*7)*0.2);if(b[1]==='m')c.set('#efe9dc');});

@@ -10,7 +10,7 @@ function renderCareer(){const root=$('#career-in');root.innerHTML='';
   if(!CAREER){const name=el('input',{type:'text',maxlength:24,value:progress.name||'',placeholder:'Your name','aria-label':'Pilot name'});
     const base=el('select',{'aria-label':'Home base'},AIRPORTS.map(a=>el('option',{value:a.icao,selected:a.icao==='OPLA'},`${a.city} (${a.iata})`)));
     root.append(el('h2',{},'Start a career'),
-      el('p',{},`You start with one used ${AIRCRAFT_BY_ID[ECON.startAircraft].name} at your home base and ${cr(ECON.startCash)}. Fly passenger and cargo jobs between the eight airports, then lease, buy and borrow to grow your fleet.`),
+      el('p',{},`You start with one used ${AIRCRAFT_BY_ID[ECON.startAircraft].name} at your home base and ${cr(ECON.startCash)}. Fly passenger and cargo jobs between the fourteen airports, then lease, buy and borrow to grow your fleet.`),
       el('p',{class:'c-note'},'Credits (cr) are a virtual currency for this game only. They have no real value and can’t be bought or sold.'),
       el('label',{class:'c-field'},'Pilot name',name),el('label',{class:'c-field'},'Home base',base),
       el('div',{class:'row'},el('button',{class:'primary',on:{click:()=>{const n=name.value.trim().slice(0,24)||'Pilot';progress.name=n;save();newCareer(n,base.value);renderCareer();}}},'Start career'),el('button',{class:'ghost',on:{click:closeCareer}},'Back')),

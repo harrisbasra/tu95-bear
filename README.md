@@ -46,7 +46,7 @@ A 2D flight game written in one dependency-free HTML file. Take off, land, threa
 
 ## 3D: Lahore and the world (beta)
 
-A full 3D version, with **Allama Iqbal International Airport (OPLA), Lahore** as home base and seven more airports a world map away. Fly it at [harrisbasra.com/tu95-bear/3d](https://harrisbasra.com/tu95-bear/3d/), or pick **3D** under **Version** on either menu. The game remembers your choice, and `?2d` always opens the 2D game.
+A full 3D version, with **Allama Iqbal International Airport (OPLA), Lahore** as home base and thirteen more airports a world map away. Fly it at [harrisbasra.com/tu95-bear/3d](https://harrisbasra.com/tu95-bear/3d/), or pick **3D** under **Version** on either menu. The game remembers your choice, and `?2d` always opens the 2D game.
 
 <img src="docs/screenshots/3d-menu.png" alt="The 3D game's hangar showroom menu: the live Gulfstream G650ER on the runway at golden hour, its numbers, a big Take off button and the row of private jets" width="900">
 
@@ -87,17 +87,20 @@ A full 3D version, with **Allama Iqbal International Airport (OPLA), Lahore** as
   - **Modes:** heading, altitude and speed hold.
   - **Approach mode:** captures the localiser and glide path, then flares, retards, rolls out on the centreline and brakes with reverse thrust. It's a full autoland.
   - **Helicopters:** the approach slows down along the glide path to a hover over the runway, then lets down at about 1 m/s.
-- **Eight airports, one region at a time.**
+- **Fourteen airports, one region at a time.**
   - **Pakistan:** Lahore (OPLA), Islamabad (OPIS) and Karachi (OPKC).
-  - **Elsewhere:** Dubai (OMDB), London Heathrow (EGLL), New York JFK (KJFK), Istanbul (LTFM) and Jeddah (OEJN).
+  - **Middle East and Europe:** Dubai (OMDB), Jeddah (OEJN), Istanbul (LTFM), London Heathrow (EGLL) and Paris Charles de Gaulle (LFPG).
+  - **Americas:** New York JFK (KJFK) and Los Angeles (KLAX).
+  - **Asia and Australia:** Tokyo Haneda (RJTT), Hong Kong (VHHH), Singapore Changi (WSSS) and Sydney (YSSY).
   - **Runways:** every runway uses published threshold coordinates, lengths, widths and elevations, including displaced thresholds (JFK and Dubai have big ones). Each has markings, lighting, PAPIs and approach lights.
-  - **Layouts:** taxiways, aprons, stands, jet bridges and terminals come from OpenStreetMap for all eight airports.
+  - **Layouts:** taxiways, aprons, stands, jet bridges and terminals come from OpenStreetMap for every airport.
   - **Surroundings:** each airport has its city, coast, rivers and hills, and simplified, labelled landmarks:
     - **Pakistan:** Faisal Mosque, Mazar-e-Quaid.
     - **Gulf:** Burj Khalifa, Burj Al Arab, King Fahd's Fountain.
     - **London:** Windsor Castle, the Shard.
     - **New York:** the Empire State Building, One World Trade Center, the Statue of Liberty.
     - **Istanbul:** Hagia Sophia, the Blue Mosque.
+    - **Paris:** the Eiffel Tower. **Los Angeles:** the Theme Building at LAX. **Tokyo:** Tokyo Tower. **Hong Kong:** the International Commerce Centre. **Singapore:** Marina Bay Sands. **Sydney:** the Opera House and the Harbour Bridge.
 - **Fly between them.** Pick a departure and a destination on the world map, then fly the whole trip.
   - **Planning:** the planner chooses the runways, a cruise level and the fuel for your aircraft and load, and warns you when a route is beyond its range.
   - **Navigation:** NAV follows the great-circle route to the final approach fix; VNAV holds the cruise level, then descends on a 3° path.
@@ -133,7 +136,7 @@ A full 3D version, with **Allama Iqbal International Airport (OPLA), Lahore** as
   - **Touch controls:** a stick, a power slider, and flap, gear, brake, speedbrake and autopilot buttons.
   - **Graphics setting:** low, medium or high scales shadows, the city and the cockpit display refresh rate.
 - **Eight Lahore missions:** free flight, a departure, a straight-in approach, the Lahore circuit, an Old City flypast at dusk, a night arrival in a crosswind, an autoland and a gate departure (push back, taxi along the green lights, take off).
-- **Start at a gate:** on a real stand from OpenStreetMap at any of the eight airports, with a pushback tug and the shortest taxi route along the mapped taxiways to the runway (no ATC; the holding point is simplified). You can also fly any route on the world map, or a local flight at any airport.
+- **Start at a gate:** on a real stand from OpenStreetMap at any airport, with a pushback tug and the shortest taxi route along the mapped taxiways to the runway (no ATC; the holding point is simplified). You can also fly any route on the world map, or a local flight at any airport.
 - **Cloud saves for everything.** Sign in with Google and your pilot name, stars, career, fleet and bank statement follow you to any device. It works offline and syncs when you're back. Without signing in, everything saves in the browser. Setup: [docs/FIREBASE.md](docs/FIREBASE.md).
 - **About cheating:** the cloud rules reject malformed saves and impossible numbers, such as absurd balances, sudden jumps or flight hours going backwards. A game that runs in your browser can still be modified by someone determined, so treat career balances as for fun, not as a leaderboard.
 

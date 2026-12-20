@@ -354,7 +354,7 @@ a{color:var(--accent)}
   <section class="sr-pick in d3" aria-label="Choose an aircraft">
     <div class="sr-pick-top">
       <div class="cats" role="tablist" aria-label="Aircraft categories"><button role="tab" data-cat="military">Bombers and transports</button><button role="tab" data-cat="airliner">Airliners</button><button role="tab" data-cat="bizjet">Private jets</button><button role="tab" data-cat="heli">Helicopters</button></div>
-      <span class="sr-count"><span id="stat-aircraft">21</span> aircraft · 8 airports · <span id="stat-stars">0</span> ★</span>
+      <span class="sr-count"><span id="stat-aircraft">21</span> aircraft · 14 airports · <span id="stat-stars">0</span> ★</span>
     </div>
     <div class="sr-planes" id="planes" role="radiogroup" aria-label="Aircraft"></div>
   </section>
@@ -641,7 +641,7 @@ function currentSpec(){return AIRCRAFT_BY_ID[progress.plane]||AIRCRAFT[0];}
 //
 // Runways: physical runway ends and displaced thresholds from OurAirports (public domain, ourairports.com), which is
 // compiled from the national AIPs; widths in metres. `ils` lists which ends have an ILS (assumed for every end at the
-// large international airports; verified for Lahore). Elevations are the published field elevations.
+// large international airports, and the main approach ends only at Haneda and Sydney; verified for Lahore). Elevations are the published field elevations.
 // City districts, coastlines, rivers, hills and landmarks are simplified and approximate: they give each region its
 // shape and skyline, not a survey.
 // districts: [lat, lon, density 0..1, radius km, height factor]. water: polygons [[lat,lon]...]. rivers: {w metres, pts}.
@@ -710,7 +710,60 @@ const AIRPORTS=[
         {id:'16R/34L',w:60,surf:'asphalt',ils:['16R','34L'],ends:[{n:'16R',lat:21.702700,lon:39.126900,disp:0},{n:'34L',lat:21.670500,lon:39.139599,disp:0}]}],
   districts:[[21.49,39.19,1.0,5,1.5],[21.485,39.187,0.9,1.5],[21.6,39.13,0.8,4,1.3],[21.73,39.10,0.6,2],[21.55,39.22,0.8,4]],
   water:[[[22.2,38.80],[22.2,39.02],[21.9,39.07],[21.76,39.095],[21.72,39.10],[21.6,39.125],[21.5,39.155],[21.45,39.16],[21.3,39.12],[21.2,39.10],[21.2,38.80]]],
-  landmarks:[{type:'fountain',name:'King Fahd’s Fountain',lat:21.5150,lon:39.1428}]}
+  landmarks:[{type:'fountain',name:'King Fahd’s Fountain',lat:21.5150,lon:39.1428}]},
+ {icao:'KLAX',vis:22,iata:'LAX',name:'Los Angeles International',city:'Los Angeles',country:'United States',elev:38,ref:[33.9425,-118.408],osm:true,ground:'arid',haze:'#cfcbc0',
+  rwys:[{id:'06L/24R',w:46,surf:'concrete',ils:['06L','24R'],ends:[{n:'06L',lat:33.949119,lon:-118.431187,disp:0},{n:'24R',lat:33.952112,lon:-118.401954,disp:0}]},
+        {id:'06R/24L',w:46,surf:'concrete',ils:['06R','24L'],ends:[{n:'06R',lat:33.946820,lon:-118.434693,disp:162},{n:'24L',lat:33.950470,lon:-118.399063,disp:244}]},
+        {id:'07L/25R',w:46,surf:'concrete',ils:['07L','25R'],ends:[{n:'07L',lat:33.935556,lon:-118.422089,disp:253},{n:'25R',lat:33.939881,lon:-118.379794,disp:290}]},
+        {id:'07R/25L',w:61,surf:'concrete',ils:['07R','25L'],ends:[{n:'07R',lat:33.933659,lon:-118.419074,disp:0},{n:'25L',lat:33.937371,lon:-118.382700,disp:0}]}],
+  districts:[[34.05,-118.25,1.0,2,4.5],[34.10,-118.33,0.8,3,1.4],[34.02,-118.49,0.8,2.5,1.5],[33.96,-118.35,0.8,3],[34.02,-118.40,0.7,3],[33.78,-118.19,0.9,4,1.6],[33.84,-118.34,0.8,4],[34.057,-118.417,0.9,1,3.5],[34.06,-118.44,0.8,2,1.8],[33.92,-118.40,0.6,1.5,1.3],[33.98,-118.28,0.9,4]],
+  water:[[[34.04,-118.53],[34.00,-118.48],[33.97,-118.455],[33.955,-118.44],[33.93,-118.43],[33.90,-118.42],[33.86,-118.405],[33.82,-118.395],[33.79,-118.405],[33.77,-118.425],[33.74,-118.41],[33.71,-118.33],[33.71,-118.28],[33.55,-118.28],[33.55,-118.80],[34.03,-118.80],[34.04,-118.62]]],
+  hills:[[34.10,-118.56,6,450],[33.76,-118.36,4,300],[34.01,-118.37,1.5,110],[34.13,-118.34,3,380]],
+  landmarks:[{type:'theme',name:'Theme Building',lat:33.9441,lon:-118.4024}]},
+ {icao:'LFPG',vis:24,iata:'CDG',name:'Charles de Gaulle',city:'Paris',country:'France',elev:119,ref:[49.009,2.5541],osm:true,ground:'temperate',haze:'#c8ccce',
+  rwys:[{id:'08L/26R',w:45,surf:'asphalt',ils:['08L','26R'],ends:[{n:'08L',lat:48.995701,lon:2.552740,disp:0},{n:'26R',lat:48.998798,lon:2.610180,disp:600}]},
+        {id:'08R/26L',w:60,surf:'concrete',ils:['08R','26L'],ends:[{n:'08R',lat:48.992901,lon:2.565660,disp:0},{n:'26L',lat:48.994900,lon:2.602430,disp:0}]},
+        {id:'09L/27R',w:60,surf:'asphalt',ils:['09L','27R'],ends:[{n:'09L',lat:49.024700,lon:2.524890,disp:0},{n:'27R',lat:49.026699,lon:2.561690,disp:0}]},
+        {id:'09R/27L',w:45,surf:'asphalt',ils:['09R','27L'],ends:[{n:'09R',lat:49.020599,lon:2.513060,disp:0},{n:'27L',lat:49.023701,lon:2.570290,disp:600}]}],
+  districts:[[48.86,2.345,1.0,4,1.6],[48.892,2.236,1.0,1,4.5],[48.936,2.357,0.9,2.5,1.4],[48.94,2.50,0.8,2.5],[48.96,2.53,0.6,2],[48.99,2.38,0.8,2.5,1.3],[48.90,2.45,0.9,3,1.3],[48.83,2.30,0.9,3,1.4],[49.00,2.52,0.4,1.5]],
+  rivers:[{name:'Seine',w:150,bank:0,pts:[[48.80,2.44],[48.83,2.39],[48.845,2.36],[48.855,2.33],[48.862,2.30],[48.85,2.275],[48.835,2.255],[48.85,2.235],[48.875,2.23],[48.90,2.25],[48.92,2.30],[48.935,2.34],[48.95,2.33]]},{name:'Marne',w:90,bank:0,pts:[[48.82,2.43],[48.83,2.48],[48.85,2.53],[48.87,2.60]]}],
+  landmarks:[{type:'eiffel',name:'Eiffel Tower',lat:48.8584,lon:2.2945}]},
+ {icao:'RJTT',vis:22,iata:'HND',name:'Haneda',city:'Tokyo',country:'Japan',elev:11,ref:[35.5497,139.787],osm:true,ground:'temperate',haze:'#c6cbcd',
+  rwys:[{id:'04/22',w:61,surf:'asphalt',ils:['22'],ends:[{n:'04',lat:35.549015,lon:139.761274,disp:0},{n:'22',lat:35.567459,lon:139.777114,disp:0}]},
+        {id:'05/23',w:61,surf:'asphalt',ils:['23'],ends:[{n:'05',lat:35.524003,lon:139.803464,disp:0},{n:'23',lat:35.540598,lon:139.822125,disp:0}]},
+        {id:'16L/34R',w:61,surf:'asphalt',ils:['16L','34R'],ends:[{n:'16L',lat:35.565897,lon:139.786553,disp:390},{n:'34R',lat:35.539694,lon:139.805136,disp:360}]},
+        {id:'16R/34L',w:61,surf:'asphalt',ils:['16R','34L'],ends:[{n:'16R',lat:35.559986,lon:139.769067,disp:481},{n:'34L',lat:35.536600,lon:139.785669,disp:0}]}],
+  districts:[[35.68,139.76,1.0,4,3],[35.69,139.70,1.0,1.5,4.5],[35.66,139.70,1.0,1.5,3],[35.62,139.74,1.0,2,2.5],[35.565,139.72,0.9,3,1.4],[35.53,139.70,0.9,3,1.8],[35.45,139.63,1.0,3,2.5],[35.627,139.776,0.8,1,2],[35.71,139.81,1.0,3,1.6]],
+  water:[[[35.66,139.80],[35.60,139.80],[35.565,139.825],[35.545,139.835],[35.52,139.83],[35.515,139.80],[35.525,139.77],[35.50,139.75],[35.46,139.68],[35.40,139.66],[35.30,139.66],[35.20,139.70],[35.20,140.0],[35.45,140.0],[35.58,140.05],[35.68,139.95],[35.68,139.82]]],
+  rivers:[{name:'Tama River',w:300,bank:0,pts:[[35.62,139.58],[35.58,139.66],[35.555,139.72],[35.533,139.77]]},{name:'Sumida River',w:150,bank:0,pts:[[35.73,139.80],[35.70,139.795],[35.67,139.785],[35.645,139.775]]}],
+  landmarks:[{type:'tokyotower',name:'Tokyo Tower',lat:35.6586,lon:139.7454}]},
+ {icao:'VHHH',vis:18,iata:'HKG',name:'Hong Kong International',city:'Hong Kong',country:'Hong Kong',elev:9,ref:[22.3118,113.9149],osm:true,ground:'temperate',haze:'#c4c8c6',
+  rwys:[{id:'07L/25R',w:60,surf:'asphalt',ils:['07L','25R'],ends:[{n:'07L',lat:22.321074,lon:113.880692,disp:0},{n:'25R',lat:22.332306,lon:113.915558,disp:0}]},
+        {id:'07C/25C',w:60,surf:'asphalt',ils:['07C','25C'],ends:[{n:'07C',lat:22.310400,lon:113.896004,disp:172},{n:'25C',lat:22.321600,lon:113.931000,disp:177}]},
+        {id:'07R/25L',w:60,surf:'asphalt',ils:['07R','25L'],ends:[{n:'07R',lat:22.296200,lon:113.898003,disp:160},{n:'25L',lat:22.307431,lon:113.932819,disp:0}]}],
+  districts:[[22.288,113.943,0.8,1,2.5],[22.39,113.975,0.9,2,3],[22.32,114.17,1.0,3,3.5],[22.28,114.16,1.0,2,5],[22.37,114.11,0.9,1.5,3],[22.54,114.05,1.0,5,3],[22.44,114.02,0.8,2,2.5]],
+  water:[[[22.50,113.60],[22.50,113.90],[22.40,113.92],[22.37,113.95],[22.345,113.95],[22.34,113.92],[22.34,113.88],[22.325,113.865],[22.295,113.855],[22.28,113.87],[22.27,113.84],[22.20,113.83],[22.20,113.60]],
+         [[22.30,114.14],[22.31,114.17],[22.30,114.21],[22.285,114.19],[22.29,114.15]],[[22.23,113.86],[22.21,114.0],[22.18,114.12],[22.05,114.12],[22.05,113.86]],
+         [[22.36,114.0],[22.35,114.08],[22.33,114.10],[22.30,114.08],[22.27,114.02],[22.28,113.99],[22.32,113.99]]],
+  hills:[[22.252,113.92,3,920],[22.257,113.955,2.5,850],[22.411,114.124,4,940],[22.39,113.95,2,580],[22.27,114.15,2,540],[22.27,113.89,2,450]],
+  landmarks:[{type:'icc',name:'International Commerce Centre',lat:22.3033,lon:114.1600}]},
+ {icao:'WSSS',vis:16,iata:'SIN',name:'Changi',city:'Singapore',country:'Singapore',elev:7,ref:[1.3502,103.994],osm:true,ground:'temperate',haze:'#c8cecb',
+  rwys:[{id:'02L/20R',w:60,surf:'asphalt',ils:['02L','20R'],ends:[{n:'02L',lat:1.348970,lon:103.977997,disp:0},{n:'20R',lat:1.382410,lon:103.991997,disp:740}]},
+        {id:'02C/20C',w:60,surf:'asphalt',ils:['02C','20C'],ends:[{n:'02C',lat:1.328800,lon:103.985001,disp:0},{n:'20C',lat:1.362130,lon:103.999001,disp:0}]},
+        {id:'02R/20L',w:60,surf:'asphalt',ils:['02R','20L'],ends:[{n:'02R',lat:1.322390,lon:104.000000,disp:0},{n:'20L',lat:1.355680,lon:104.014000,disp:0}]}],
+  districts:[[1.283,103.851,1.0,1.5,5],[1.282,103.86,1.0,1,3.5],[1.304,103.832,1.0,1.5,3],[1.353,103.944,1.0,2,2.5],[1.324,103.93,1.0,2,2.5],[1.373,103.95,0.9,1.5,2.5],[1.37,103.89,1.0,2.5,2.5],[1.46,103.76,0.8,4,1.8],[1.33,103.86,1.0,3,2.2]],
+  water:[[[1.40,103.97],[1.395,104.00],[1.385,104.02],[1.36,104.035],[1.33,104.035],[1.31,104.01],[1.305,103.98],[1.30,103.94],[1.295,103.90],[1.28,103.87],[1.26,103.86],[1.20,103.86],[1.20,104.10],[1.45,104.10],[1.45,103.97]],
+         [[1.43,103.80],[1.45,103.85],[1.43,103.92],[1.41,103.97],[1.45,103.97],[1.47,103.85],[1.46,103.70],[1.44,103.70]]],
+  landmarks:[{type:'mbs',name:'Marina Bay Sands',lat:1.2834,lon:103.8607}]},
+ {icao:'YSSY',vis:30,iata:'SYD',name:'Kingsford Smith',city:'Sydney',country:'Australia',elev:6,ref:[-33.9461,151.177],osm:true,ground:'temperate',haze:'#c8cfd2',
+  rwys:[{id:'07/25',w:45,surf:'asphalt',ils:['25'],ends:[{n:'07',lat:-33.943747,lon:151.163596,disp:0},{n:'25',lat:-33.937500,lon:151.190002,disp:99}]},
+        {id:'16L/34R',w:45,surf:'asphalt',ils:['16L','34R'],ends:[{n:'16L',lat:-33.949601,lon:151.188322,disp:231},{n:'34R',lat:-33.971100,lon:151.194000,disp:38}]},
+        {id:'16R/34L',w:45,surf:'asphalt',ils:['16R','34L'],ends:[{n:'16R',lat:-33.929343,lon:151.171590,disp:85},{n:'34L',lat:-33.964267,lon:151.180646,disp:0}]}],
+  districts:[[-33.87,151.21,1.0,1.5,4.5],[-33.84,151.207,0.9,1,3],[-33.815,151.0,0.9,2,2.5],[-33.89,151.27,0.8,1.5],[-33.925,151.19,0.8,1.5,1.8],[-33.965,151.10,0.8,2],[-33.796,151.18,0.9,1.5,2.5],[-33.89,151.15,0.9,3],[-33.92,151.24,0.8,2.5]],
+  water:[[[-33.955,151.14],[-33.962,151.165],[-33.976,151.178],[-33.98,151.195],[-33.975,151.21],[-33.985,151.23],[-34.00,151.24],[-34.03,151.235],[-34.04,151.19],[-34.03,151.14],[-34.00,151.11],[-33.97,151.12]],
+         [[-33.80,151.29],[-33.85,151.28],[-33.89,151.275],[-33.95,151.26],[-34.00,151.25],[-34.10,151.23],[-34.10,151.50],[-33.80,151.50]]],
+  rivers:[{name:'Sydney Harbour',w:700,bank:0,pts:[[-33.835,151.10],[-33.845,151.16],[-33.852,151.19],[-33.857,151.21],[-33.852,151.235],[-33.84,151.26],[-33.83,151.285]]}],
+  landmarks:[{type:'opera',name:'Sydney Opera House',lat:-33.8568,lon:151.2153},{type:'harbourbridge',name:'Sydney Harbour Bridge',lat:-33.8523,lon:151.2108}]}
 ];
 const AIRPORT_BY_ICAO={};for(const a of AIRPORTS)AIRPORT_BY_ICAO[a.icao]=a;
 
@@ -1861,8 +1914,8 @@ const GRID=60;
 function gridKey(x,z){return Math.floor(x/GRID)+','+Math.floor(z/GRID);}
 function addObstacle(x0,x1,z0,z1,h){for(let x=Math.floor(x0/GRID);x<=Math.floor(x1/GRID);x++)for(let z=Math.floor(z0/GRID);z<=Math.floor(z1/GRID);z++){const k=x+','+z;if((W3.grid.get(k)||0)<h)W3.grid.set(k,h);}}
 // precise boxes for the airport (buildings and parked aircraft), so taxiing past a hangar never counts as a collision
-function addBox(x0,x1,z0,z1,h){const b=[x0,x1,z0,z1,h];for(let x=Math.floor(x0/100);x<=Math.floor(x1/100);x++)for(let z=Math.floor(z0/100);z<=Math.floor(z1/100);z++){const k=x+','+z;if(!W3.boxes.has(k))W3.boxes.set(k,[]);W3.boxes.get(k).push(b);}}
-function obstacleH(x,z){let h=W3.grid.get(gridKey(x,z))||0;const l=W3.boxes.get(Math.floor(x/100)+','+Math.floor(z/100));if(l)for(const b of l)if(x>=b[0]&&x<=b[1]&&z>=b[2]&&z<=b[3]&&b[4]>h)h=b[4];return h;}
+function addBox(x0,x1,z0,z1,h,poly){const b=[x0,x1,z0,z1,h,poly||null];for(let x=Math.floor(x0/100);x<=Math.floor(x1/100);x++)for(let z=Math.floor(z0/100);z<=Math.floor(z1/100);z++){const k=x+','+z;if(!W3.boxes.has(k))W3.boxes.set(k,[]);W3.boxes.get(k).push(b);}}
+function obstacleH(x,z){let h=W3.grid.get(gridKey(x,z))||0;const l=W3.boxes.get(Math.floor(x/100)+','+Math.floor(z/100));if(l)for(const b of l)if(x>=b[0]&&x<=b[1]&&z>=b[2]&&z<=b[3]&&b[4]>h&&(!b[5]||pointInPoly(x,z,b[5])))h=b[4];return h;}
 function tex(w,h,draw,rep){const cv=document.createElement('canvas');cv.width=w;cv.height=h;draw(cv.getContext('2d'),w,h);const t=new THREE.CanvasTexture(cv);t.anisotropy=maxAniso;t.encoding=THREE.sRGBEncoding;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;}return t;}
 function glowTex(){return tex(64,64,(c)=>{const g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.25,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,64,64);});}
 // Lights are glowing points with a real size: `world` metres across, never smaller than `size` pixels (so they still
@@ -2080,6 +2133,30 @@ function buildCity(){
 }
 /* ---- landmarks: simplified, recognisable shapes, labelled in the README as such ---- */
 const LANDMARK_BUILD={
+  // a lattice tower as stacked four-sided frustums with platforms (shapes simplified)
+  _lattice(g,M,stages,mats,spire){let y=0;stages.forEach(([r0,r1,h],i)=>{const m=mats[i%mats.length];const f=M.add(g,new THREE.CylinderGeometry(r1,r0,h,4,1,true),m,0,y+h/2,0);f.rotation.y=Math.PI/4;
+      f.material.side=THREE.DoubleSide;y+=h;if(i<stages.length-1)M.add(g,new THREE.BoxGeometry(r1*1.7,3,r1*1.7),mats[0],0,y,0);});
+    if(spire)M.add(g,new THREE.CylinderGeometry(0.6,2.2,spire,6),mats[mats.length-1],0,y+spire/2,0);return y+(spire||0);},
+  eiffel(g,M){const ir=M.std('#6f5d48',0.75,0.3);const h=LANDMARK_BUILD._lattice(g,M,[[64,34,57],[34,18,58],[18,4,160]],[ir],31);
+    // the arches between the legs
+    for(const r of [0,Math.PI/2]){const a=M.add(g,new THREE.TorusGeometry(26,1.6,6,18,Math.PI),ir,0,18,0);a.rotation.y=r;}return [70,h];},
+  tokyotower(g,M){const o=M.std('#e0552a',0.6),w=M.std('#efece4',0.6);const h=LANDMARK_BUILD._lattice(g,M,[[48,30,60],[30,16,60],[16,9,100],[9,4,40]],[o,w],73);return [50,h];},
+  theme(g,M){const w=M.std('#f2f2ee',0.5);// LAX Theme Building: two crossed parabolic arches over a round restaurant
+    for(const r of [Math.PI/4,-Math.PI/4]){const a=M.add(g,new THREE.TorusGeometry(21,1.4,8,24,Math.PI),w,0,12,0);a.rotation.y=r;a.scale.set(1,1.15,1);}
+    M.add(g,new THREE.CylinderGeometry(17,15,5,24),w,0,21,0);M.add(g,new THREE.CylinderGeometry(4,4,21,12),w,0,10.5,0);return [24,36];},
+  icc(g,M){const gl=M.std('#8fa8bb',0.15,0.85);const t=M.add(g,new THREE.CylinderGeometry(33,42,484,4,1),gl,0,242,0);t.rotation.y=Math.PI/4;return [45,484];},
+  mbs(g,M){const t=M.std('#c8d2d6',0.25,0.6),d=M.std('#e9ecea',0.5);// three hotel towers and the SkyPark across the top
+    for(const x of [-80,0,80]){M.add(g,new THREE.BoxGeometry(30,194,48),t,x,97,0);}const sp=M.add(g,new THREE.BoxGeometry(340,8,38),d,20,198,0);return [180,202];},
+  opera(g,M){const w=M.std('#f4f1e8',0.45),b=M.std('#b9a58c',0.8);M.add(g,new THREE.BoxGeometry(185,12,120),b,0,6,0);
+    // the shells: steep sail segments in two rows, simplified
+    for(const [x,z,s,r] of [[-60,-25,1.0,0],[-25,-25,0.85,0],[5,-25,0.7,0],[-55,25,0.9,0],[-22,25,0.75,0],[45,0,0.55,0]]){const sh=M.add(g,new THREE.SphereGeometry(30*s,16,10,0,Math.PI,0,Math.PI/2),w,x,12,z);sh.scale.set(1.25,1.8,0.55);sh.rotation.y=Math.PI/2+r;}
+    return [100,67];},
+  harbourbridge(g,M){const st=M.std('#5d6468',0.6,0.4),gr=M.std('#c9c2b2',0.8);const b=new THREE.Group();g.add(b);b.rotation.y=Math.PI/2;// runs north to south
+    const L=503,H=134,R=(H*H+(L/2)**2)/(2*H),ang=2*Math.asin(L/2/R);
+    for(const z of [-14,14]){const a=new THREE.Mesh(new THREE.TorusGeometry(R,4,8,64,ang),st);a.position.set(0,H-R,z);a.rotation.z=Math.PI/2-ang/2;a.castShadow=true;b.add(a);}
+    const deck=new THREE.Mesh(new THREE.BoxGeometry(L+300,4,49),st);deck.position.y=49;b.add(deck);
+    for(const x of [-L/2-20,L/2+20])for(const z of [-18,18]){const p=new THREE.Mesh(new THREE.BoxGeometry(22,89,16),gr);p.position.set(x,44.5,z);p.castShadow=true;b.add(p);}
+    return [270,134];},
   minar(g,M){const cream=M.std('#e9e4d6',0.6),marble=M.std('#f2efe8',0.4);const add=(geo,mat,y)=>M.add(g,geo,mat,0,y,0);
     add(new THREE.CylinderGeometry(26,28,2,10),cream,1);add(new THREE.CylinderGeometry(17,19,6,10),cream,5);
     add(new THREE.CylinderGeometry(3.4,7.2,50,16),cream,33);add(new THREE.CylinderGeometry(5.2,5.2,1.2,16),cream,30);add(new THREE.CylinderGeometry(4.4,4.4,1.2,16),cream,46);
@@ -2169,7 +2246,8 @@ function osmBoxFrom(D){BOUNDARY=D&&D.boundary||null;OSM_BOX=null;if(!D)return;le
 // is a point within 250 m of the aerodrome, or in a 60 m cell that OSM already has buildings in?
 function nearAerodrome(x,z){for(const [dx,dz] of [[0,0],[250,0],[-250,0],[0,250],[0,-250]])if(inBoundary(x+dx,z+dz))return true;return false;}
 let OSM_CELLS=null;function osmBuilt(x,z){if(!REGION_OSM)return false;if(!OSM_CELLS){OSM_CELLS=new Set();for(const b of REGION_OSM.buildings){const p=b[2];OSM_CELLS.add(Math.floor(p[0]/60)+','+Math.floor(p[1]/60));}}return OSM_CELLS.has(Math.floor(x/60)+','+Math.floor(z/60));}
-function inBoundary(x,z){if(BOUNDARY)return pointInPoly(x,z,BOUNDARY);for(const rw of RWYS){const l=rwLocal(rw,x,z);if(l.along>-400&&l.along<rw.len+400&&Math.abs(l.cross)<500)return true;}return false;}
+// inside the mapped aerodrome, or near a runway (a new runway can lie outside an older OSM boundary)
+function inBoundary(x,z){if(BOUNDARY&&pointInPoly(x,z,BOUNDARY))return true;for(const rw of RWYS){const l=rwLocal(rw,x,z);if(l.along>-400&&l.along<rw.len+400&&Math.abs(l.cross)<500)return true;}return false;}
 function shapeFrom(flat){const s=new THREE.Shape();for(let i=0;i<flat.length;i+=2){const x=flat[i],y=-flat[i+1];i?s.lineTo(x,y):s.moveTo(x,y);}return s;}
 function flatShape(flat,mat,y){const g=new THREE.ShapeGeometry(shapeFrom(flat));g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,mat);m.position.y=y;m.receiveShadow=true;scene.add(m);return m;}
 // many ribbons (taxiways, centrelines) merged into one mesh
@@ -2238,7 +2316,7 @@ function buildAirportOSM(D,M){
   for(const b of D.buildings){const [h,k,p]=b;if(k==='t'){term.push(b);if(!mainTerm||p.length&&area2(p)>area2(mainTerm[2]))mainTerm=b;}else if(k==='h')hang.push(b);else other.push(b);
     let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<p.length;i+=2){x0=Math.min(x0,p[i]);x1=Math.max(x1,p[i]);z0=Math.min(z0,p[i+1]);z1=Math.max(z1,p[i+1]);}
     // real buildings keep clear of the runway surfaces; typical heights from OSM tags can't, so cap them
-    b[0]=Math.max(3,Math.min(h,approachLimit((x0+x1)/2,(z0+z1)/2),approachLimit(x0,z0),approachLimit(x1,z1),approachLimit(x0,z1),approachLimit(x1,z0)));addBox(x0,x1,z0,z1,b[0]);}
+    b[0]=Math.max(3,Math.min(h,approachLimit((x0+x1)/2,(z0+z1)/2),approachLimit(x0,z0),approachLimit(x1,z1),approachLimit(x0,z1),approachLimit(x1,z0)));addBox(x0,x1,z0,z1,b[0],p);}// the outline, not just its box: a long building at an angle can't block a runway
   const pal=['#d8ccb2','#cbbd9f','#e2dccb','#bfae92','#d3c3a6','#b9a385','#e6e0d2','#c4a78a'];
   const vc=new THREE.MeshLambertMaterial({vertexColors:true});
   extrude(other,vc,(b,c)=>{const r=hash(b[2][0]*0.13+b[2][1]*0.71);c.set(pal[Math.floor(r*pal.length)]);c.multiplyScalar(0.88+hash(r*7)*0.2);if(b[1]==='m')c.set('#efe9dc');});
@@ -3170,8 +3248,8 @@ const ECON={
   onTimeBonus:0.08,lateMinutesFree:15,latePerMinute:0.004,latePenaltyMax:0.35,
   landingBonus:{smooth:0.08,firm:0,hard:-0.15},centrelinePenalty:0.05,
   // costs
-  fuelPrice:{OPLA:0.95,OPIS:0.95,OPKC:0.9,OMDB:0.75,EGLL:1.05,KJFK:0.85,LTFM:0.9,OEJN:0.7}, // credits per kg
-  landingFee:{OPLA:6,OPIS:6,OPKC:6,OMDB:9,EGLL:25,KJFK:18,LTFM:10,OEJN:8},                // credits per tonne of MTOW
+  fuelPrice:{OPLA:0.95,OPIS:0.95,OPKC:0.9,OMDB:0.75,EGLL:1.05,KJFK:0.85,LTFM:0.9,OEJN:0.7,KLAX:0.85,LFPG:1.0,RJTT:0.95,VHHH:0.9,WSSS:0.85,YSSY:0.95}, // credits per kg
+  landingFee:{OPLA:6,OPIS:6,OPKC:6,OMDB:9,EGLL:25,KJFK:18,LTFM:10,OEJN:8,KLAX:18,LFPG:22,RJTT:20,VHHH:16,WSSS:14,YSSY:15},                // credits per tonne of MTOW
   crewPerHour:{narrow:900,wide:1500,a388:2200,turboprop:700,freighter:1200},
   maintPerHourOfValue:0.00006,wearPerHour:0.35,hardLandingWear:5,hardLandingInspection:0.005,repairPerPoint:0.0035,
   overspeedFine:15000,diversionRevenue:0.3,diversionPerPax:150,crashInsurance:0.7,crashPerPax:500,
@@ -3768,7 +3846,7 @@ function renderCareer(){const root=$('#career-in');root.innerHTML='';
   if(!CAREER){const name=el('input',{type:'text',maxlength:24,value:progress.name||'',placeholder:'Your name','aria-label':'Pilot name'});
     const base=el('select',{'aria-label':'Home base'},AIRPORTS.map(a=>el('option',{value:a.icao,selected:a.icao==='OPLA'},`${a.city} (${a.iata})`)));
     root.append(el('h2',{},'Start a career'),
-      el('p',{},`You start with one used ${AIRCRAFT_BY_ID[ECON.startAircraft].name} at your home base and ${cr(ECON.startCash)}. Fly passenger and cargo jobs between the eight airports, then lease, buy and borrow to grow your fleet.`),
+      el('p',{},`You start with one used ${AIRCRAFT_BY_ID[ECON.startAircraft].name} at your home base and ${cr(ECON.startCash)}. Fly passenger and cargo jobs between the fourteen airports, then lease, buy and borrow to grow your fleet.`),
       el('p',{class:'c-note'},'Credits (cr) are a virtual currency for this game only. They have no real value and can’t be bought or sold.'),
       el('label',{class:'c-field'},'Pilot name',name),el('label',{class:'c-field'},'Home base',base),
       el('div',{class:'row'},el('button',{class:'primary',on:{click:()=>{const n=name.value.trim().slice(0,24)||'Pilot';progress.name=n;save();newCareer(n,base.value);renderCareer();}}},'Start career'),el('button',{class:'ghost',on:{click:closeCareer}},'Back')),
