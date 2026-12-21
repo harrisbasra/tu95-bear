@@ -41,4 +41,5 @@ Owner: Harris Khalid (@harrisbasra). The game, its name and the @harrisbasra™ 
 5. ✅ Cloud saves for everything (`CLOUD` in `g_ui.js`): offline cache, debounced batch sync, sign-in merge (newer career wins, other kept as backup), rules deployed 2026-10-21.
 6. ✅ Private jets (G650ER, G500, Global 7500, Falcon 8X, Phenom 300E) and helicopters (H125, AW139, CH-47F) in the 3D game, with their own hangar categories, cockpits and fly-tests. Not in the career yet.
 7. Detailed models built in code (no downloaded models: licences and real liveries rule them out). Done: private jets (`c_jetmodel.js`) and helicopters (`c_helimodel.js`). Next: airliners, then the bombers and transports.
+8. Live multiplayer (decided 22 December 2026, nominated to Apple for featuring with a 12–26 January 2027 release): call signs only, no chat, no account, the offline game unchanged; other pilots live at all 14 airports, follow a pilot on a route, watch their landing from the tower, the world map shows who is flying where.
 As the project grows, split `3d/` into ES modules and a small build step if the single file gets unwieldy.
