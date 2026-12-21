@@ -17,7 +17,8 @@
     "@fontsource/barlow": "^5.3.1",
     "@fontsource/barlow-condensed": "^5.3.1",
     "@fontsource/exo-2": "^5.3.1",
-    "three": "^0.128.0"
+    "three": "^0.128.0",
+    "tu95-store": "file:plugins/store"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.7.1"

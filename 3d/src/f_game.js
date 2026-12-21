@@ -55,8 +55,21 @@ function finish(g,ok,reason){
     g.starsWon=st;if(!M.route){progress.stars[M.key]=Math.max(progress.stars[M.key]||0,st);save();}CLOUD.save();AU.blip(660);setTimeout(()=>AU.blip(990),140);}
 }
 function crash(g,reason){const p=g.plane;if(!p.alive)return;padPulse(1,1,700);p.alive=false;explode(g,p.pos.clone());g.A.g.visible=false;AU.boom(true);finish(g,false,reason);}
+/* ---------- continue after a crash (iPhone app, for a rewarded ad) ---------- */
+// Once a second the aircraft's state is kept (the last 20 s); continuing puts the flight back about 10 s before the
+// crash, paused, so the pilot can try again from there. Not for career flights, which are settled at the crash.
+function copyVal(v){return v&&(v.isVector3||v.isQuaternion)?v.clone():Array.isArray(v)?v.slice():v&&typeof v==='object'&&v.constructor===Object?Object.assign({},v):v;}
+function snapTake(g){const p=g.plane,s={};for(const k in p)if(k!=='spec')s[k]=copyVal(p[k]);
+  g.snaps.push({time:g.time,t:g.t,p:s,stats:Object.assign({},g.stats),flags:Object.assign({},g.flags),nav:copyVal(g.nav),ts:g.timeScale||1});if(g.snaps.length>20)g.snaps.shift();}
+function canContinue(g){return g&&g.mode==='play'&&g.status==='fail'&&!g.plane.alive&&!g.career&&(g.snaps||[]).length>2&&(g.continues||0)<3;}
+function snapRestore(g){const want=g.time-10;let s=g.snaps[0];for(const x of g.snaps)if(x.time<=want)s=x;const p=g.plane;
+  for(const k in s.p){const v=s.p[k];if(v&&(v.isVector3||v.isQuaternion))p[k].copy(v);else if(v&&typeof v==='object'&&!Array.isArray(v)&&v.constructor===Object&&p[k])Object.assign(p[k],v);else p[k]=copyVal(v);}
+  g.time=s.time;g.stats=Object.assign({},s.stats);g.flags=Object.assign({},s.flags);if(s.nav!==undefined)g.nav=copyVal(s.nav);g.timeScale=1;g.snaps=g.snaps.filter(x=>x.time<=s.time);
+  p.alive=true;g.status='play';g.reason='';g.shown=false;g.endT=Infinity;g.continues=(g.continues||0)+1;g.A.g.visible=true;g.snapT=0;
+  finishStep(p);syncModel(g);}
 function missionUpdate(g,dt){
   const p=g.plane,M=g.M;if(g.mode!=='play'||g.status!=='play')return;g.time+=dt;
+  if(NATIVE){g.snaps=g.snaps||[];g.snapT=(g.snapT||0)+dt;if(g.snapT>=1&&p.alive){g.snapT=0;snapTake(g);}}
   if(!p.onGround&&p.agl>20)g.flags.flew=true;
   taxiUpdate(g,dt);
   for(let i=0;i<g.rings.length;i++){const r=g.rings[i];if(r.state==='ok'||r.state==='miss')continue;
@@ -101,9 +114,11 @@ function updateCamera(g,dt){
   // and in the top part of the screen on phones, sized to fill about half the width either way
   if(g.mode==='attract'){if(c.dragT>0)c.dragT-=dt;else c.orbit+=dt*0.06;
     const W=innerWidth,H=innerHeight,wide=W>760,sz=Math.max(sp.len,sp.span||0,sp.rotor?sp.rotor.D:0),el=c.elev??0.12;
-    camera.fov=wide?32:46;const hf=2*Math.atan(Math.tan(camera.fov*D2R/2)*W/H),R=sz/(wide?0.62:0.9)/(2*Math.tan(hf/2))+4;
+    // on phones the game-style menu frames the aircraft right of centre (sideways) or at the top (upright)
+    const mob=MOB&&!$('#menu').classList.contains('hidden'),side=W>H,fill=mob?(side?0.46:0.8):wide?0.62:0.9;
+    camera.fov=wide?32:46;const hf=2*Math.atan(Math.tan(camera.fov*D2R/2)*W/H),R=sz/fill/(2*Math.tan(hf/2))+4;
     camera.position.set(p.pos.x+Math.cos(c.orbit)*Math.cos(el)*R,Math.max(1.5,p.pos.y+Math.sin(el)*R),p.pos.z+Math.sin(c.orbit)*Math.cos(el)*R);
-    camera.lookAt(p.pos.x,p.pos.y,p.pos.z);camera.setViewOffset(W,H,wide?-W*0.2:0,wide?-H*0.04:H*0.2,W,H);g.A.g.visible=true;return;}
+    camera.lookAt(p.pos.x,p.pos.y,p.pos.z);if(mob)camera.setViewOffset(W,H,side?-W*0.13:0,side?H*0.02:H*0.22,W,H);else camera.setViewOffset(W,H,wide?-W*0.2:0,wide?-H*0.04:H*0.2,W,H);g.A.g.visible=true;return;}
   if(camera.view&&camera.view.enabled)camera.clearViewOffset();
   const mode=p.alive?c.mode:'chase';
   if(mode==='cockpit'){attachCockpit(g);const eye=cockpitEye(sp);localToWorld(p,eye,camera.position);

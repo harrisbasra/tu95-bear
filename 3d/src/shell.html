@@ -306,6 +306,94 @@ a{color:var(--accent)}
 @keyframes blink{0%,60%{opacity:0}70%{opacity:1}100%{opacity:0}}
 @keyframes scanX{0%,100%{transform:translateX(-60%)}50%{transform:translateX(60%)}}
 @keyframes ripple{to{transform:scale(4);opacity:0}}
+/* ---------- phones: the game-style menu (g_mobile.js); html.mob is set in b_core.js ---------- */
+.mb,.mb-toast{display:none}
+.mob .mb{display:block;position:absolute;inset:0;z-index:2;pointer-events:none;
+  --sl:calc(env(safe-area-inset-left,0px) + 14px);--sr:calc(env(safe-area-inset-right,0px) + 14px);--st:calc(env(safe-area-inset-top,0px) + 10px);--sb:calc(env(safe-area-inset-bottom,0px) + var(--ad-h,0px) + 10px)}
+.mob .menu .topbar,.mob .sr-info,.mob .sr-pick,.mob .sr-foot,.mob .sr-hint{display:none!important}
+.mob .sr-shade{background:linear-gradient(90deg,rgba(4,7,13,.88) 0%,rgba(4,7,13,.55) 38%,rgba(4,7,13,0) 62%),linear-gradient(0deg,rgba(4,7,13,.9) 0%,rgba(4,7,13,0) 38%),linear-gradient(180deg,rgba(4,7,13,.7) 0%,rgba(4,7,13,0) 22%)}
+.mb button{border:0;color:var(--text);-webkit-touch-callout:none}
+.mb-top,.mb-home>*,.mb-sheet{pointer-events:auto}
+.mb-top{position:absolute;left:var(--sl);right:var(--sr);top:var(--st);display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:1}
+.mb-pilot{display:flex;align-items:center;gap:9px;min-width:0;padding:3px 14px 3px 3px;border-radius:999px;border:1px solid rgba(255,255,255,.14)!important;background:rgba(10,16,28,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.mb-av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:17px;color:#04121a;background:conic-gradient(from 210deg,var(--accent),var(--accent3),var(--accent2),var(--accent));box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.mb-who{min-width:0;text-align:left}.mb-who b{display:block;font-family:var(--display);font-size:15px;line-height:1.15;max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mb-who small{display:block;font-family:var(--cond);font-weight:600;font-size:12px;line-height:1.1;letter-spacing:.1em;text-transform:uppercase;color:var(--warn);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+.mb-pills{display:flex;gap:7px;align-items:center;flex:none}
+.mb-pill{display:flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 5px;border-radius:999px;border:1px solid rgba(255,255,255,.14)!important;background:rgba(10,16,28,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-family:var(--display);font-weight:700;font-size:14px;white-space:nowrap}
+.mb-pill i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:800;color:#3a1d00;background:linear-gradient(135deg,#ffe58a,#ffae1f);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.mb-cash i{color:#03301a;background:linear-gradient(135deg,#a6ffd5,#22cf7a)}
+.mb-noads{background:linear-gradient(135deg,#ff6f8e,#ff3358)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 4px 14px rgba(255,60,90,.4)}.mb-noads i{background:rgba(255,255,255,.25);color:#fff}
+.mb-round{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.14)!important;background:rgba(10,16,28,.72);display:grid;place-items:center;flex:none}.mb-round svg{width:20px;height:20px}
+.mb-home{position:absolute;inset:0;pointer-events:none}
+.mb-picks{position:absolute;left:var(--sl);top:calc(var(--st) + 54px);width:min(320px,40vw);display:flex;flex-direction:column;gap:9px}
+.mb-card{position:relative;min-width:0;text-align:left;padding:9px 14px 10px;border-radius:16px;border:1px solid rgba(255,255,255,.13)!important;background:linear-gradient(160deg,rgba(26,39,64,.9),rgba(10,15,27,.9));box-shadow:0 8px 22px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:1px;transition:transform .12s}
+.mb-card small{font-family:var(--cond);font-weight:600;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+.mb-card b{font-family:var(--display);font-weight:800;font-size:20px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-card span{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.2em}
+.mb-card em{position:absolute;right:10px;top:9px;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#04121a;background:linear-gradient(135deg,var(--accent),#a5f8ff);padding:3px 9px;border-radius:999px}
+#mb-mstars{color:var(--warn);letter-spacing:2px}#mb-mstars .off{color:rgba(143,163,194,.3)}
+.mb-fly{position:absolute;right:var(--sr);bottom:var(--sb);height:72px;min-width:200px;padding:0 30px;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:12px;font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:.1em;text-transform:uppercase;color:#2a1200!important;background:linear-gradient(180deg,#ffd76e,#ff9d2e 55%,#ff7a1a);box-shadow:0 6px 0 #b4500c,0 14px 30px rgba(255,140,40,.4),inset 0 2px 0 rgba(255,255,255,.6);animation:flyPulse 2.4s ease-in-out infinite;transition:transform .1s}
+.mb-fly svg{width:30px;height:30px}
+.mb-fly:active{transform:translateY(4px);box-shadow:0 2px 0 #b4500c,0 8px 20px rgba(255,140,40,.4),inset 0 2px 0 rgba(255,255,255,.6)}
+@keyframes flyPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
+.mb-modes{position:absolute;left:var(--sl);bottom:var(--sb);display:flex;gap:9px}
+.mb-tile{width:76px;height:76px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#fff;font-family:var(--display);font-weight:700;font-size:13px;box-shadow:0 5px 0 rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.4);transition:transform .1s}
+.mb-tile svg{width:28px;height:28px}
+.t-routes{background:linear-gradient(160deg,#41d4ff,#1f6fe0)}.t-career{background:linear-gradient(160deg,#ffd257,#ef8618);color:#2a1600!important}
+.t-hangar{background:linear-gradient(160deg,#bd93ff,#6b3ef0)}.t-explore{background:linear-gradient(160deg,#62f2ab,#119e66);color:#032614!important}
+.mb-tile:active,.mb-card:active,.mb-pl:active,.mb-ms:active{transform:translateY(3px) scale(.98)}
+.mb-credit{position:absolute;right:var(--sr);top:calc(var(--st) + 46px);margin:0;font-size:10px;color:rgba(232,238,244,.4);pointer-events:none}
+/* upright: the aircraft at the top, then the choices, Fly and the modes */
+@media (orientation:portrait){
+  .mob .sr-shade{background:linear-gradient(0deg,rgba(4,7,13,.96) 0%,rgba(4,7,13,.85) 44%,rgba(4,7,13,0) 62%),linear-gradient(180deg,rgba(4,7,13,.7) 0%,rgba(4,7,13,0) 16%)}
+  .mb-picks{right:var(--sr);width:auto;top:auto;bottom:calc(var(--sb) + 176px);flex-direction:row}.mb-picks .mb-card{flex:1;padding-top:30px}.mb-card b{font-size:18px}
+  .mb-card em{top:8px;right:8px}
+  .mb-fly{left:var(--sl);bottom:calc(var(--sb) + 90px);min-width:0;height:72px}
+  .mb-modes{right:var(--sr);display:grid;grid-template-columns:repeat(4,1fr)}.mb-tile{width:auto}
+  .mb-credit{right:auto;left:var(--sl);top:calc(var(--st) + 50px)}
+  .mob .opts{grid-template-columns:1fr}
+  .mb-pill.mb-stars{display:none}
+}
+/* the hangar and missions sheets */
+.mb-sheet{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;padding:var(--st) var(--sr) var(--sb) var(--sl);background:linear-gradient(180deg,#0a101d,#05080f);animation:sheetIn .22s ease-out}
+@keyframes sheetIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.mb-sh{display:flex;align-items:center;gap:12px;margin-bottom:10px;flex:none}.mb-sh h2{margin:0;font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:.04em;text-transform:uppercase}
+.mb-back{width:42px;height:42px;border-radius:13px;background:rgba(255,255,255,.08);display:grid;place-items:center;flex:none}.mb-back svg{width:22px;height:22px}
+.mb-sub{margin-left:auto;color:var(--muted);font-size:13px;text-align:right}
+.mb-cats{display:flex;gap:8px;overflow-x:auto;margin-bottom:10px;flex:none;scrollbar-width:none}.mb-cats::-webkit-scrollbar{display:none}
+.mb-cats button{flex:none;height:36px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.14)!important;background:rgba(255,255,255,.04);font-family:var(--display);font-weight:700;font-size:14px;color:var(--muted)!important}
+.mb-cats button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent),#a5f8ff);color:#04121a!important;border-color:transparent!important}
+.mb-grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px;align-content:start;grid-auto-rows:max-content;padding:2px 2px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.mb-grid::-webkit-scrollbar{display:none}
+.mb-pl,.mb-ms{position:relative;text-align:left;border-radius:16px;padding:12px 14px;border:2px solid rgba(255,255,255,.08)!important;background:linear-gradient(160deg,#17253f,#0b1222);display:flex;flex-direction:column;gap:2px;min-height:122px;overflow:hidden;transition:transform .1s}
+.mb-pl .sil{position:absolute;right:-14px;bottom:-18px;width:118px;height:118px;opacity:.14;color:var(--accent);pointer-events:none}
+.mb-pl b,.mb-ms b{font-family:var(--display);font-weight:800;font-size:18px;line-height:1.15;padding-right:44px}
+.mb-pl>span,.mb-ms>span{font-size:12.5px;line-height:1.3;color:var(--muted)}
+.mb-pl .kv{margin-top:auto;padding-top:8px;display:flex;gap:14px;font-family:var(--display);font-weight:700;font-size:14px;color:var(--text)}
+.mb-pl .kv small{display:block;font-family:var(--cond);font-weight:600;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.mb-pl[aria-checked="true"],.mb-ms[aria-pressed="true"]{border-color:var(--accent)!important;box-shadow:0 0 0 3px rgba(62,230,255,.16);background:linear-gradient(160deg,#173550,#0b1a2a)}
+.mb-tag{position:absolute;top:10px;right:10px;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border-radius:999px;background:linear-gradient(135deg,var(--accent),#a5f8ff);color:#04121a}
+.mb-tag.lock{background:linear-gradient(135deg,#ffd76e,#ff8f22);color:#2a1200}.mb-tag.time{background:rgba(77,255,161,.16);color:var(--good)}
+.mb-pl.locked b,.mb-pl.locked>span,.mb-pl.locked .kv{opacity:.7}
+.mb-ms{min-height:0;padding-left:66px}.mb-ms .n{position:absolute;left:12px;top:12px;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:18px;color:#04121a;background:linear-gradient(135deg,var(--accent),#a5f8ff)}
+.mb-ms .st{margin-top:4px;font-size:15px;letter-spacing:2px;color:var(--warn)}.mb-ms .st .off{color:rgba(143,163,194,.3)}
+.mb-mgrid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+/* dialogs: unlock a premium aircraft, Remove ads */
+.mb-dlg{max-width:400px;text-align:center}.mb-dlg h2{margin:6px 0 4px}.mb-dlg p{margin:0 0 10px;color:var(--muted)}
+.mbd-badge{width:58px;height:58px;margin:0 auto;border-radius:18px;display:grid;place-items:center;font-size:28px;color:#2a1200;background:linear-gradient(135deg,#ffd76e,#ff8f22);box-shadow:0 8px 24px rgba(255,140,40,.4)}
+.mbd-list{list-style:none;margin:0 0 12px;padding:0;text-align:left;display:flex;flex-direction:column;gap:6px;font-size:15px}.mbd-list:empty{display:none}
+.mbd-list li::before{content:"✓";display:inline-grid;place-items:center;width:20px;height:20px;margin-right:8px;border-radius:50%;font-size:12px;font-weight:800;color:#032614;background:var(--good)}
+.mbd-msg{min-height:1.2em;margin:8px 0 0!important;font-size:14px}
+.mb-dlg .col{display:flex;flex-direction:column;gap:8px}
+/* rewarded-ad buttons (result card, career) */
+.r-extra{display:flex;flex-direction:column;gap:8px;margin:12px 0 4px}.r-extra:empty{display:none}
+.adbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:8px 16px;border:0;border-radius:14px;font-weight:700;font-size:16px;color:#2a1200;background:linear-gradient(180deg,#ffd76e,#ff9d2e);box-shadow:0 4px 0 #b4500c}
+.adbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #b4500c}.adbtn:disabled{opacity:.55}
+.adtag{font-size:11px;font-weight:800;letter-spacing:.08em;padding:2px 6px;border-radius:6px;color:#fff;background:rgba(0,0,0,.45)}
+.mob .mb-toast:not([hidden]){display:block;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + var(--ad-h,0px) + 96px);transform:translateX(-50%);z-index:60;max-width:calc(100vw - 40px);padding:10px 18px;border-radius:14px;background:rgba(10,16,28,.94);border:1px solid var(--line-hi);font-size:15px;text-align:center;animation:sheetIn .2s ease-out}
+/* phones: the settings drawer without the desktop tabs, and room for the banner under the other screens */
+.mob .dr-head .tabs{display:none}.mob .dr-head::before{content:"Settings";flex:1;font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:.04em;text-transform:uppercase}
+.mob #result,.mob #career,.mob #map,.mob #mb-modal{padding-bottom:calc(env(safe-area-inset-bottom,0px) + var(--ad-h,0px) + 12px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.log li,.pl{opacity:1}}
 </style>
 </head>
@@ -362,6 +450,41 @@ a{color:var(--accent)}
   <footer class="sr-foot"><span class="tag">Tip</span><span id="tip">Flight assist and landing assist are on by default. Turn them off in Settings when you're ready.</span>
     <p class="credit-m">© 2026 @harrisbasra™ · Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · Aircraft names belong to their manufacturers</p></footer>
 
+  <!-- phones: the game-style menu (g_mobile.js) -->
+  <div class="mb" id="mb">
+    <header class="mb-top">
+      <button class="mb-pilot" id="mb-pilot" aria-label="Pilot and settings"><span class="mb-av" id="mb-av">P</span><span class="mb-who"><b id="mb-name">Pilot</b><small id="mb-rank">Second officer</small></span></button>
+      <div class="mb-pills">
+        <span class="mb-pill mb-stars" aria-label="Stars won"><i>★</i><b id="mb-stars">0</b></span>
+        <button class="mb-pill mb-cash" id="mb-cash" aria-label="Career bank"><i>◎</i><b id="mb-cashv">Career</b></button>
+        <button class="mb-pill mb-noads" id="mb-noads" hidden><i>✕</i><b>No ads</b></button>
+        <button class="mb-round" id="mb-set" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
+      </div>
+    </header>
+    <section class="mb-home" id="mb-home">
+      <div class="mb-picks">
+        <button class="mb-card mb-acft" id="mb-acft"><small>Aircraft</small><b id="mb-pname">Tu-95MS</b><span id="mb-prole">Turboprop strategic bomber</span><em>Change</em></button>
+        <button class="mb-card mb-mis" id="mb-mis"><small>Mission</small><b id="mb-mname">Free flight</b><span id="mb-mstars"></span><em>Change</em></button>
+      </div>
+      <button class="mb-fly" id="mb-fly"><span>Fly</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="3"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <nav class="mb-modes" aria-label="Game modes">
+        <button class="mb-tile t-routes" id="mb-routes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><b>Routes</b></button>
+        <button class="mb-tile t-career" id="mb-career"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2M3 13h18"/></svg><b>Career</b></button>
+        <button class="mb-tile t-hangar" id="mb-hangar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V9l9-5 9 5v11M8 20v-6h8v6"/></svg><b>Hangar</b></button>
+        <button class="mb-tile t-explore" id="mb-explore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><b>Explore</b></button>
+      </nav>
+      <p class="mb-credit">© 2026 @harrisbasra™ · Map data © OpenStreetMap contributors</p>
+    </section>
+    <section class="mb-sheet" id="mb-hangar-s" hidden aria-label="Hangar">
+      <header class="mb-sh"><button class="mb-back" data-mb-back aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.6"><path d="M15 6l-6 6 6 6"/></svg></button><h2>Hangar</h2><span class="mb-sub" id="mb-hcount"></span></header>
+      <div class="mb-cats" id="mb-cats" role="tablist"><button role="tab" data-cat="military">Bombers</button><button role="tab" data-cat="airliner">Airliners</button><button role="tab" data-cat="bizjet">Private jets</button><button role="tab" data-cat="heli">Helicopters</button></div>
+      <div class="mb-grid" id="mb-planes"></div>
+    </section>
+    <section class="mb-sheet" id="mb-missions-s" hidden aria-label="Missions">
+      <header class="mb-sh"><button class="mb-back" data-mb-back aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.6"><path d="M15 6l-6 6 6 6"/></svg></button><h2>Missions</h2><span class="mb-sub" id="mb-mcount"></span></header>
+      <div class="mb-grid mb-mgrid" id="mb-missions"></div>
+    </section>
+  </div>
   <div class="dr-scrim" id="dr-scrim" hidden></div>
   <aside class="drawer" id="panel" hidden aria-label="Missions, aircraft and settings">
     <div class="dr-head">
@@ -391,6 +514,8 @@ a{color:var(--accent)}
               <label>Sound<input type="checkbox" id="o-sound" checked></label>
               <label>Controller rumble<input type="checkbox" id="o-rumble" checked></label>
               <label>Share anonymous statistics<input type="checkbox" id="o-stats" checked></label>
+              <label id="o-noads-row" hidden>Remove ads<button type="button" class="ghost" id="o-noads">Remove ads</button></label>
+              <label id="o-restore-row" hidden>Bought before?<button type="button" class="ghost" id="o-restore">Restore purchase</button></label>
               <label id="o-adprivacy-row" hidden>Ad privacy choices<button type="button" class="ghost" id="o-adprivacy">Change</button></label>
               <label>Graphics<select id="o-quality"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low (phones)</option></select></label>
             </div>
@@ -453,11 +578,16 @@ a{color:var(--accent)}
   <div class="card" role="dialog" aria-labelledby="r-title">
     <h2 id="r-title"></h2><p id="r-reason"></p>
     <div class="stars" id="r-stars"></div><dl class="stats" id="r-stats"></dl>
+    <div class="r-extra" id="r-extra"></div>
     <div class="ad-slot" id="ad-result"></div>
     <div class="row"><button id="r-retry" class="primary">Fly it again</button><button id="r-menu" class="ghost">Back to the menu</button></div>
     <p class="credit">Ту-95 Bear 3D by <strong>@harrisbasra™</strong></p>
   </div>
 </div>
+<div id="mb-modal" class="screen dim hidden"><div class="card mb-dlg" role="dialog" aria-labelledby="mbd-title">
+  <div class="mbd-badge" id="mbd-badge">★</div><h2 id="mbd-title"></h2><p id="mbd-text"></p><ul class="mbd-list" id="mbd-list"></ul>
+  <div class="col" id="mbd-btns"></div><p class="mbd-msg" id="mbd-msg"></p></div></div>
+<div id="mb-toast" class="mb-toast" hidden></div>
 <div id="pause" class="screen dim hidden">
   <div class="card" style="max-width:360px" role="dialog" aria-labelledby="p-title">
     <h2 id="p-title">Paused</h2>

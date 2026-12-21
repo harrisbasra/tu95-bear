@@ -21,7 +21,7 @@ The iPhone app is the 3D game bundled with [Capacitor](https://capacitorjs.com) 
 - there is no 2D game to switch to, and no web sign-in (the app has no accounts, so App Store guideline 4.8 does not apply);
 - touchdowns, gear and crashes tap the phone's haptic engine (`padPulse` in `g_pad.js`), unless controller rumble is off in Settings;
 - the anonymous statistics go through the native Firebase Analytics SDK, built without the advertising identifier. The Settings switch turns them off;
-- from 1.1 the app shows Google AdMob ads (`APPADS` in `3d/src/g_ads.js`): a rewarded ad in Career → Bank for sponsor credits and an interstitial after some finished flights, never during one. At launch Google's consent message (AdMob → Privacy & messaging, published 17 December 2026) and then Apple's tracking prompt; Settings shows Ad privacy choices where the consent message applies. AdMob app id `ca-app-pub-2611627532124748~6228325285`, units `/4045160866` (rewarded) and `/2017763325` (interstitial); `app-ads.txt` is at harrisbasra.com;
+- from 1.1 the app shows Google AdMob ads (`APPADS` in `3d/src/g_ads.js`): a rewarded ad in Career → Bank for sponsor credits and an interstitial after some finished flights, never during one. At launch Google's consent message (AdMob → Privacy & messaging, published 17 December 2026) and then Apple's tracking prompt; Settings shows Ad privacy choices where the consent message applies. AdMob app id `ca-app-pub-2611627532124748~6228325285`, units `/4045160866` (rewarded), `/2017763325` (interstitial), and from 1.2 `/8088626893` (banner) and `/2908452407` (app open); `app-ads.txt` is at harrisbasra.com;
 - phones start on medium graphics.
 
 Settings links to the [privacy policy](https://harrisbasra.com/tu95-bear/privacy.html) and [support page](https://harrisbasra.com/tu95-bear/support.html) (`pages/` in this repo, published with the site).
@@ -71,7 +71,7 @@ Version 1.0.0 (build 1) was submitted for review on 13 December 2026 from the RE
 
 On 15 December 2026 App Review asked for more information (Guideline 2.1): a screen recording on a physical iPhone, starting at launch, plus answers on the app's purpose, setup, external services, regional differences, protected material and In-App Purchase. The answers are now in the App Review notes; reply to the message with the same text and the recording. On 15 December the reply went in with an 80-second recording from an iPhone 18 Pro, and version 1.0.0 was resubmitted with build 3 (the phone layout for flights and the sideways hangar menu fix). It is set to release manually after approval.
 
-Version 1.0.0 went live on 16 December 2026. Version 1.1.0 (ads, the phone flight layout) was prepared on 17 December with App Privacy answers updated for AdMob.
+Version 1.0.0 went live on 16 December 2026. Version 1.1.0 (ads, the phone flight layout) was prepared on 17 December with App Privacy answers updated for AdMob. Version 1.2.0 (6) adds the game-style phone menu, gates, the six new airports, more ad formats and the Remove ads in-app purchase (non-consumable `com.harrisbasra.tu95bear.noads`, $2.99; it needs the Paid Apps agreement, and must be submitted with the version). The StoreKit plugin is a local npm package, `mobile/plugins/store`, picked up by `cap sync`.
 
 ### Each release
 

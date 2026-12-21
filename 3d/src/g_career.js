@@ -44,6 +44,7 @@ function careerFleet(body){const c=CAREER;
       el('div',{class:'c-row sm'},`At ${f.loc} · ${f.hours.toFixed(1)} flight hours`),
       el('div',{class:'c-cond',title:'Condition'},el('i',{style:`width:${Math.round(f.condition)}%;background:${f.condition<ECON.minCondition?'#c23b2b':f.condition<55?'#e3a33a':'#5fae4f'}`}),el('span',{},`Condition ${Math.round(f.condition)}%${f.condition<ECON.minCondition?': grounded':''}`)),
       el('div',{class:'row'},el('button',{class:'ghost',disabled:f.condition>=99.5,on:{click:()=>{const e=repairAircraft(f.id);careerMsg(e||`${f.name} is back to 100%`,!!e);if(!e)renderCareer();}}},`Maintenance check (${cr(rep)})`),
+        adRepairBtn(f),
         el('button',{class:'ghost',disabled:c.fleet.length<2,on:{click:()=>{if(CUI.confirm!==confirmKey){CUI.confirm=confirmKey;renderCareer();careerMsg(`Tap again to ${f.own==='leased'?'return':'sell'} ${f.name}`);return;}CUI.confirm=null;const e=sellAircraft(f.id);careerMsg(e||'Done',!!e);renderCareer();}}},CUI.confirm===confirmKey?'Tap again to confirm':f.own==='leased'?'Return to lessor':`Sell (${cr(marketValue(f)*ECON.sellFraction)})`))));}
   body.append(el('h3',{},'Market'),el('p',{class:'c-note'},'New and used aircraft are delivered to your home base. Leases are charged every 30 days.'));
   const t=el('table',{class:'c-table'},el('tr',{},['Aircraft','New','Used','Lease a month',''].map(h=>el('th',{},h))));
@@ -82,3 +83,8 @@ function careerProfile(body){const c=CAREER,P=c.pilot;const next=RANKS.find(r=>r
     CUI.confirm=null;CAREER=null;try{localStorage.removeItem(CAREER_KEY);}catch(e){}if(typeof CLOUD!=='undefined'&&CLOUD.deleteCareer)CLOUD.deleteCareer();renderCareer();}}},CUI.confirm==='reset'?'Tap again to confirm':'Reset career')));}
 function careerResultRows(r,add){for(const [k,v] of r.lines)add(k,cr(v));for(const [k,v] of r.costs)add(k,cr(-v));add('Net for the flight',cr(r.net));add('Bank balance',cr(r.cash));add('Aircraft condition',`${Math.round(r.fleet.condition)}%`);}
 function wireCareer(){$('#btn-career').addEventListener('click',openCareer);}
+// in the app: a part-repair for a rewarded ad, a few times a day
+function adRepairBtn(f){const c=CAREER,today=new Date().toISOString().slice(0,10),used=c.repDay===today?c.repN||0:0;
+  if(!NATIVE||f.condition>=99.5||used>=ECON.adRepairsPerDay)return'';
+  return el('button',{class:'ghost',on:{click:e=>{e.target.disabled=true;APPADS.reward(ok=>{if(!ok){e.target.disabled=false;careerMsg(ok===null?'No ad is ready yet. Try again in a minute.':'Watch the ad to the end for the repair.',true);return;}
+    const g=CAREER.fleet.find(x=>x.id===f.id);if(!g)return;g.condition=Math.min(100,g.condition+ECON.adRepairPoints);CAREER.repDay=today;CAREER.repN=used+1;saveCareer();careerMsg(`${g.name} repaired to ${Math.round(g.condition)}%`);renderCareer();});}}},`${APPADS.noAds?'Free':'▶ Ad:'} repair +${ECON.adRepairPoints}%`);}

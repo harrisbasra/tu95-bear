@@ -1,0 +1,9 @@
+{
+  "name": "tu95-store",
+  "version": "1.0.0",
+  "private": true,
+  "description": "In-app purchases for the Tu-95 Bear app (StoreKit 2): the one-off Remove ads purchase.",
+  "license": "UNLICENSED",
+  "author": "@harrisbasra",
+  "capacitor": { "ios": { "src": "ios" } }
+}

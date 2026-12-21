@@ -306,6 +306,94 @@ a{color:var(--accent)}
 @keyframes blink{0%,60%{opacity:0}70%{opacity:1}100%{opacity:0}}
 @keyframes scanX{0%,100%{transform:translateX(-60%)}50%{transform:translateX(60%)}}
 @keyframes ripple{to{transform:scale(4);opacity:0}}
+/* ---------- phones: the game-style menu (g_mobile.js); html.mob is set in b_core.js ---------- */
+.mb,.mb-toast{display:none}
+.mob .mb{display:block;position:absolute;inset:0;z-index:2;pointer-events:none;
+  --sl:calc(env(safe-area-inset-left,0px) + 14px);--sr:calc(env(safe-area-inset-right,0px) + 14px);--st:calc(env(safe-area-inset-top,0px) + 10px);--sb:calc(env(safe-area-inset-bottom,0px) + var(--ad-h,0px) + 10px)}
+.mob .menu .topbar,.mob .sr-info,.mob .sr-pick,.mob .sr-foot,.mob .sr-hint{display:none!important}
+.mob .sr-shade{background:linear-gradient(90deg,rgba(4,7,13,.88) 0%,rgba(4,7,13,.55) 38%,rgba(4,7,13,0) 62%),linear-gradient(0deg,rgba(4,7,13,.9) 0%,rgba(4,7,13,0) 38%),linear-gradient(180deg,rgba(4,7,13,.7) 0%,rgba(4,7,13,0) 22%)}
+.mb button{border:0;color:var(--text);-webkit-touch-callout:none}
+.mb-top,.mb-home>*,.mb-sheet{pointer-events:auto}
+.mb-top{position:absolute;left:var(--sl);right:var(--sr);top:var(--st);display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:1}
+.mb-pilot{display:flex;align-items:center;gap:9px;min-width:0;padding:3px 14px 3px 3px;border-radius:999px;border:1px solid rgba(255,255,255,.14)!important;background:rgba(10,16,28,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.mb-av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:17px;color:#04121a;background:conic-gradient(from 210deg,var(--accent),var(--accent3),var(--accent2),var(--accent));box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.mb-who{min-width:0;text-align:left}.mb-who b{display:block;font-family:var(--display);font-size:15px;line-height:1.15;max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mb-who small{display:block;font-family:var(--cond);font-weight:600;font-size:12px;line-height:1.1;letter-spacing:.1em;text-transform:uppercase;color:var(--warn);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+.mb-pills{display:flex;gap:7px;align-items:center;flex:none}
+.mb-pill{display:flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 5px;border-radius:999px;border:1px solid rgba(255,255,255,.14)!important;background:rgba(10,16,28,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-family:var(--display);font-weight:700;font-size:14px;white-space:nowrap}
+.mb-pill i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:800;color:#3a1d00;background:linear-gradient(135deg,#ffe58a,#ffae1f);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.mb-cash i{color:#03301a;background:linear-gradient(135deg,#a6ffd5,#22cf7a)}
+.mb-noads{background:linear-gradient(135deg,#ff6f8e,#ff3358)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 4px 14px rgba(255,60,90,.4)}.mb-noads i{background:rgba(255,255,255,.25);color:#fff}
+.mb-round{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.14)!important;background:rgba(10,16,28,.72);display:grid;place-items:center;flex:none}.mb-round svg{width:20px;height:20px}
+.mb-home{position:absolute;inset:0;pointer-events:none}
+.mb-picks{position:absolute;left:var(--sl);top:calc(var(--st) + 54px);width:min(320px,40vw);display:flex;flex-direction:column;gap:9px}
+.mb-card{position:relative;min-width:0;text-align:left;padding:9px 14px 10px;border-radius:16px;border:1px solid rgba(255,255,255,.13)!important;background:linear-gradient(160deg,rgba(26,39,64,.9),rgba(10,15,27,.9));box-shadow:0 8px 22px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:1px;transition:transform .12s}
+.mb-card small{font-family:var(--cond);font-weight:600;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+.mb-card b{font-family:var(--display);font-weight:800;font-size:20px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-card span{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.2em}
+.mb-card em{position:absolute;right:10px;top:9px;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#04121a;background:linear-gradient(135deg,var(--accent),#a5f8ff);padding:3px 9px;border-radius:999px}
+#mb-mstars{color:var(--warn);letter-spacing:2px}#mb-mstars .off{color:rgba(143,163,194,.3)}
+.mb-fly{position:absolute;right:var(--sr);bottom:var(--sb);height:72px;min-width:200px;padding:0 30px;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:12px;font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:.1em;text-transform:uppercase;color:#2a1200!important;background:linear-gradient(180deg,#ffd76e,#ff9d2e 55%,#ff7a1a);box-shadow:0 6px 0 #b4500c,0 14px 30px rgba(255,140,40,.4),inset 0 2px 0 rgba(255,255,255,.6);animation:flyPulse 2.4s ease-in-out infinite;transition:transform .1s}
+.mb-fly svg{width:30px;height:30px}
+.mb-fly:active{transform:translateY(4px);box-shadow:0 2px 0 #b4500c,0 8px 20px rgba(255,140,40,.4),inset 0 2px 0 rgba(255,255,255,.6)}
+@keyframes flyPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
+.mb-modes{position:absolute;left:var(--sl);bottom:var(--sb);display:flex;gap:9px}
+.mb-tile{width:76px;height:76px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#fff;font-family:var(--display);font-weight:700;font-size:13px;box-shadow:0 5px 0 rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.4);transition:transform .1s}
+.mb-tile svg{width:28px;height:28px}
+.t-routes{background:linear-gradient(160deg,#41d4ff,#1f6fe0)}.t-career{background:linear-gradient(160deg,#ffd257,#ef8618);color:#2a1600!important}
+.t-hangar{background:linear-gradient(160deg,#bd93ff,#6b3ef0)}.t-explore{background:linear-gradient(160deg,#62f2ab,#119e66);color:#032614!important}
+.mb-tile:active,.mb-card:active,.mb-pl:active,.mb-ms:active{transform:translateY(3px) scale(.98)}
+.mb-credit{position:absolute;right:var(--sr);top:calc(var(--st) + 46px);margin:0;font-size:10px;color:rgba(232,238,244,.4);pointer-events:none}
+/* upright: the aircraft at the top, then the choices, Fly and the modes */
+@media (orientation:portrait){
+  .mob .sr-shade{background:linear-gradient(0deg,rgba(4,7,13,.96) 0%,rgba(4,7,13,.85) 44%,rgba(4,7,13,0) 62%),linear-gradient(180deg,rgba(4,7,13,.7) 0%,rgba(4,7,13,0) 16%)}
+  .mb-picks{right:var(--sr);width:auto;top:auto;bottom:calc(var(--sb) + 176px);flex-direction:row}.mb-picks .mb-card{flex:1;padding-top:30px}.mb-card b{font-size:18px}
+  .mb-card em{top:8px;right:8px}
+  .mb-fly{left:var(--sl);bottom:calc(var(--sb) + 90px);min-width:0;height:72px}
+  .mb-modes{right:var(--sr);display:grid;grid-template-columns:repeat(4,1fr)}.mb-tile{width:auto}
+  .mb-credit{right:auto;left:var(--sl);top:calc(var(--st) + 50px)}
+  .mob .opts{grid-template-columns:1fr}
+  .mb-pill.mb-stars{display:none}
+}
+/* the hangar and missions sheets */
+.mb-sheet{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;padding:var(--st) var(--sr) var(--sb) var(--sl);background:linear-gradient(180deg,#0a101d,#05080f);animation:sheetIn .22s ease-out}
+@keyframes sheetIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.mb-sh{display:flex;align-items:center;gap:12px;margin-bottom:10px;flex:none}.mb-sh h2{margin:0;font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:.04em;text-transform:uppercase}
+.mb-back{width:42px;height:42px;border-radius:13px;background:rgba(255,255,255,.08);display:grid;place-items:center;flex:none}.mb-back svg{width:22px;height:22px}
+.mb-sub{margin-left:auto;color:var(--muted);font-size:13px;text-align:right}
+.mb-cats{display:flex;gap:8px;overflow-x:auto;margin-bottom:10px;flex:none;scrollbar-width:none}.mb-cats::-webkit-scrollbar{display:none}
+.mb-cats button{flex:none;height:36px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.14)!important;background:rgba(255,255,255,.04);font-family:var(--display);font-weight:700;font-size:14px;color:var(--muted)!important}
+.mb-cats button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent),#a5f8ff);color:#04121a!important;border-color:transparent!important}
+.mb-grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px;align-content:start;grid-auto-rows:max-content;padding:2px 2px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.mb-grid::-webkit-scrollbar{display:none}
+.mb-pl,.mb-ms{position:relative;text-align:left;border-radius:16px;padding:12px 14px;border:2px solid rgba(255,255,255,.08)!important;background:linear-gradient(160deg,#17253f,#0b1222);display:flex;flex-direction:column;gap:2px;min-height:122px;overflow:hidden;transition:transform .1s}
+.mb-pl .sil{position:absolute;right:-14px;bottom:-18px;width:118px;height:118px;opacity:.14;color:var(--accent);pointer-events:none}
+.mb-pl b,.mb-ms b{font-family:var(--display);font-weight:800;font-size:18px;line-height:1.15;padding-right:44px}
+.mb-pl>span,.mb-ms>span{font-size:12.5px;line-height:1.3;color:var(--muted)}
+.mb-pl .kv{margin-top:auto;padding-top:8px;display:flex;gap:14px;font-family:var(--display);font-weight:700;font-size:14px;color:var(--text)}
+.mb-pl .kv small{display:block;font-family:var(--cond);font-weight:600;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.mb-pl[aria-checked="true"],.mb-ms[aria-pressed="true"]{border-color:var(--accent)!important;box-shadow:0 0 0 3px rgba(62,230,255,.16);background:linear-gradient(160deg,#173550,#0b1a2a)}
+.mb-tag{position:absolute;top:10px;right:10px;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border-radius:999px;background:linear-gradient(135deg,var(--accent),#a5f8ff);color:#04121a}
+.mb-tag.lock{background:linear-gradient(135deg,#ffd76e,#ff8f22);color:#2a1200}.mb-tag.time{background:rgba(77,255,161,.16);color:var(--good)}
+.mb-pl.locked b,.mb-pl.locked>span,.mb-pl.locked .kv{opacity:.7}
+.mb-ms{min-height:0;padding-left:66px}.mb-ms .n{position:absolute;left:12px;top:12px;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:18px;color:#04121a;background:linear-gradient(135deg,var(--accent),#a5f8ff)}
+.mb-ms .st{margin-top:4px;font-size:15px;letter-spacing:2px;color:var(--warn)}.mb-ms .st .off{color:rgba(143,163,194,.3)}
+.mb-mgrid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+/* dialogs: unlock a premium aircraft, Remove ads */
+.mb-dlg{max-width:400px;text-align:center}.mb-dlg h2{margin:6px 0 4px}.mb-dlg p{margin:0 0 10px;color:var(--muted)}
+.mbd-badge{width:58px;height:58px;margin:0 auto;border-radius:18px;display:grid;place-items:center;font-size:28px;color:#2a1200;background:linear-gradient(135deg,#ffd76e,#ff8f22);box-shadow:0 8px 24px rgba(255,140,40,.4)}
+.mbd-list{list-style:none;margin:0 0 12px;padding:0;text-align:left;display:flex;flex-direction:column;gap:6px;font-size:15px}.mbd-list:empty{display:none}
+.mbd-list li::before{content:"✓";display:inline-grid;place-items:center;width:20px;height:20px;margin-right:8px;border-radius:50%;font-size:12px;font-weight:800;color:#032614;background:var(--good)}
+.mbd-msg{min-height:1.2em;margin:8px 0 0!important;font-size:14px}
+.mb-dlg .col{display:flex;flex-direction:column;gap:8px}
+/* rewarded-ad buttons (result card, career) */
+.r-extra{display:flex;flex-direction:column;gap:8px;margin:12px 0 4px}.r-extra:empty{display:none}
+.adbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:8px 16px;border:0;border-radius:14px;font-weight:700;font-size:16px;color:#2a1200;background:linear-gradient(180deg,#ffd76e,#ff9d2e);box-shadow:0 4px 0 #b4500c}
+.adbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #b4500c}.adbtn:disabled{opacity:.55}
+.adtag{font-size:11px;font-weight:800;letter-spacing:.08em;padding:2px 6px;border-radius:6px;color:#fff;background:rgba(0,0,0,.45)}
+.mob .mb-toast:not([hidden]){display:block;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + var(--ad-h,0px) + 96px);transform:translateX(-50%);z-index:60;max-width:calc(100vw - 40px);padding:10px 18px;border-radius:14px;background:rgba(10,16,28,.94);border:1px solid var(--line-hi);font-size:15px;text-align:center;animation:sheetIn .2s ease-out}
+/* phones: the settings drawer without the desktop tabs, and room for the banner under the other screens */
+.mob .dr-head .tabs{display:none}.mob .dr-head::before{content:"Settings";flex:1;font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:.04em;text-transform:uppercase}
+.mob #result,.mob #career,.mob #map,.mob #mb-modal{padding-bottom:calc(env(safe-area-inset-bottom,0px) + var(--ad-h,0px) + 12px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.log li,.pl{opacity:1}}
 </style>
 </head>
@@ -362,6 +450,41 @@ a{color:var(--accent)}
   <footer class="sr-foot"><span class="tag">Tip</span><span id="tip">Flight assist and landing assist are on by default. Turn them off in Settings when you're ready.</span>
     <p class="credit-m">© 2026 @harrisbasra™ · Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · Aircraft names belong to their manufacturers</p></footer>
 
+  <!-- phones: the game-style menu (g_mobile.js) -->
+  <div class="mb" id="mb">
+    <header class="mb-top">
+      <button class="mb-pilot" id="mb-pilot" aria-label="Pilot and settings"><span class="mb-av" id="mb-av">P</span><span class="mb-who"><b id="mb-name">Pilot</b><small id="mb-rank">Second officer</small></span></button>
+      <div class="mb-pills">
+        <span class="mb-pill mb-stars" aria-label="Stars won"><i>★</i><b id="mb-stars">0</b></span>
+        <button class="mb-pill mb-cash" id="mb-cash" aria-label="Career bank"><i>◎</i><b id="mb-cashv">Career</b></button>
+        <button class="mb-pill mb-noads" id="mb-noads" hidden><i>✕</i><b>No ads</b></button>
+        <button class="mb-round" id="mb-set" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
+      </div>
+    </header>
+    <section class="mb-home" id="mb-home">
+      <div class="mb-picks">
+        <button class="mb-card mb-acft" id="mb-acft"><small>Aircraft</small><b id="mb-pname">Tu-95MS</b><span id="mb-prole">Turboprop strategic bomber</span><em>Change</em></button>
+        <button class="mb-card mb-mis" id="mb-mis"><small>Mission</small><b id="mb-mname">Free flight</b><span id="mb-mstars"></span><em>Change</em></button>
+      </div>
+      <button class="mb-fly" id="mb-fly"><span>Fly</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="3"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <nav class="mb-modes" aria-label="Game modes">
+        <button class="mb-tile t-routes" id="mb-routes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><b>Routes</b></button>
+        <button class="mb-tile t-career" id="mb-career"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2M3 13h18"/></svg><b>Career</b></button>
+        <button class="mb-tile t-hangar" id="mb-hangar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V9l9-5 9 5v11M8 20v-6h8v6"/></svg><b>Hangar</b></button>
+        <button class="mb-tile t-explore" id="mb-explore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><b>Explore</b></button>
+      </nav>
+      <p class="mb-credit">© 2026 @harrisbasra™ · Map data © OpenStreetMap contributors</p>
+    </section>
+    <section class="mb-sheet" id="mb-hangar-s" hidden aria-label="Hangar">
+      <header class="mb-sh"><button class="mb-back" data-mb-back aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.6"><path d="M15 6l-6 6 6 6"/></svg></button><h2>Hangar</h2><span class="mb-sub" id="mb-hcount"></span></header>
+      <div class="mb-cats" id="mb-cats" role="tablist"><button role="tab" data-cat="military">Bombers</button><button role="tab" data-cat="airliner">Airliners</button><button role="tab" data-cat="bizjet">Private jets</button><button role="tab" data-cat="heli">Helicopters</button></div>
+      <div class="mb-grid" id="mb-planes"></div>
+    </section>
+    <section class="mb-sheet" id="mb-missions-s" hidden aria-label="Missions">
+      <header class="mb-sh"><button class="mb-back" data-mb-back aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.6"><path d="M15 6l-6 6 6 6"/></svg></button><h2>Missions</h2><span class="mb-sub" id="mb-mcount"></span></header>
+      <div class="mb-grid mb-mgrid" id="mb-missions"></div>
+    </section>
+  </div>
   <div class="dr-scrim" id="dr-scrim" hidden></div>
   <aside class="drawer" id="panel" hidden aria-label="Missions, aircraft and settings">
     <div class="dr-head">
@@ -391,6 +514,8 @@ a{color:var(--accent)}
               <label>Sound<input type="checkbox" id="o-sound" checked></label>
               <label>Controller rumble<input type="checkbox" id="o-rumble" checked></label>
               <label>Share anonymous statistics<input type="checkbox" id="o-stats" checked></label>
+              <label id="o-noads-row" hidden>Remove ads<button type="button" class="ghost" id="o-noads">Remove ads</button></label>
+              <label id="o-restore-row" hidden>Bought before?<button type="button" class="ghost" id="o-restore">Restore purchase</button></label>
               <label id="o-adprivacy-row" hidden>Ad privacy choices<button type="button" class="ghost" id="o-adprivacy">Change</button></label>
               <label>Graphics<select id="o-quality"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low (phones)</option></select></label>
             </div>
@@ -453,11 +578,16 @@ a{color:var(--accent)}
   <div class="card" role="dialog" aria-labelledby="r-title">
     <h2 id="r-title"></h2><p id="r-reason"></p>
     <div class="stars" id="r-stars"></div><dl class="stats" id="r-stats"></dl>
+    <div class="r-extra" id="r-extra"></div>
     <div class="ad-slot" id="ad-result"></div>
     <div class="row"><button id="r-retry" class="primary">Fly it again</button><button id="r-menu" class="ghost">Back to the menu</button></div>
     <p class="credit">Ту-95 Bear 3D by <strong>@harrisbasra™</strong></p>
   </div>
 </div>
+<div id="mb-modal" class="screen dim hidden"><div class="card mb-dlg" role="dialog" aria-labelledby="mbd-title">
+  <div class="mbd-badge" id="mbd-badge">★</div><h2 id="mbd-title"></h2><p id="mbd-text"></p><ul class="mbd-list" id="mbd-list"></ul>
+  <div class="col" id="mbd-btns"></div><p class="mbd-msg" id="mbd-msg"></p></div></div>
+<div id="mb-toast" class="mb-toast" hidden></div>
 <div id="pause" class="screen dim hidden">
   <div class="card" style="max-width:360px" role="dialog" aria-labelledby="p-title">
     <h2 id="p-title">Paused</h2>
@@ -539,6 +669,9 @@ try{const s=JSON.parse(localStorage.getItem(STORE)||'null');if(s&&typeof s==='ob
   if(!(s&&s.quality)&&matchMedia('(pointer: coarse)').matches)progress.quality='medium';}catch(e){}
 // the iPhone app (Capacitor): no 2D game, no web sign-in, native haptics and analytics; everything else is the same game
 const NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+// phones get the game-style menu (g_mobile.js): the app always, and phone browsers (touch, small screen)
+const MOB=NATIVE||(matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<=600);
+if(MOB)document.documentElement.classList.add('mob');
 if(NATIVE)document.documentElement.classList.add('native');
 // Stars are keyed by mission so adding or reordering missions never moves them.
 // Saves before October 2026 stored them as an array in the original mission order.
@@ -2944,8 +3077,21 @@ function finish(g,ok,reason){
     g.starsWon=st;if(!M.route){progress.stars[M.key]=Math.max(progress.stars[M.key]||0,st);save();}CLOUD.save();AU.blip(660);setTimeout(()=>AU.blip(990),140);}
 }
 function crash(g,reason){const p=g.plane;if(!p.alive)return;padPulse(1,1,700);p.alive=false;explode(g,p.pos.clone());g.A.g.visible=false;AU.boom(true);finish(g,false,reason);}
+/* ---------- continue after a crash (iPhone app, for a rewarded ad) ---------- */
+// Once a second the aircraft's state is kept (the last 20 s); continuing puts the flight back about 10 s before the
+// crash, paused, so the pilot can try again from there. Not for career flights, which are settled at the crash.
+function copyVal(v){return v&&(v.isVector3||v.isQuaternion)?v.clone():Array.isArray(v)?v.slice():v&&typeof v==='object'&&v.constructor===Object?Object.assign({},v):v;}
+function snapTake(g){const p=g.plane,s={};for(const k in p)if(k!=='spec')s[k]=copyVal(p[k]);
+  g.snaps.push({time:g.time,t:g.t,p:s,stats:Object.assign({},g.stats),flags:Object.assign({},g.flags),nav:copyVal(g.nav),ts:g.timeScale||1});if(g.snaps.length>20)g.snaps.shift();}
+function canContinue(g){return g&&g.mode==='play'&&g.status==='fail'&&!g.plane.alive&&!g.career&&(g.snaps||[]).length>2&&(g.continues||0)<3;}
+function snapRestore(g){const want=g.time-10;let s=g.snaps[0];for(const x of g.snaps)if(x.time<=want)s=x;const p=g.plane;
+  for(const k in s.p){const v=s.p[k];if(v&&(v.isVector3||v.isQuaternion))p[k].copy(v);else if(v&&typeof v==='object'&&!Array.isArray(v)&&v.constructor===Object&&p[k])Object.assign(p[k],v);else p[k]=copyVal(v);}
+  g.time=s.time;g.stats=Object.assign({},s.stats);g.flags=Object.assign({},s.flags);if(s.nav!==undefined)g.nav=copyVal(s.nav);g.timeScale=1;g.snaps=g.snaps.filter(x=>x.time<=s.time);
+  p.alive=true;g.status='play';g.reason='';g.shown=false;g.endT=Infinity;g.continues=(g.continues||0)+1;g.A.g.visible=true;g.snapT=0;
+  finishStep(p);syncModel(g);}
 function missionUpdate(g,dt){
   const p=g.plane,M=g.M;if(g.mode!=='play'||g.status!=='play')return;g.time+=dt;
+  if(NATIVE){g.snaps=g.snaps||[];g.snapT=(g.snapT||0)+dt;if(g.snapT>=1&&p.alive){g.snapT=0;snapTake(g);}}
   if(!p.onGround&&p.agl>20)g.flags.flew=true;
   taxiUpdate(g,dt);
   for(let i=0;i<g.rings.length;i++){const r=g.rings[i];if(r.state==='ok'||r.state==='miss')continue;
@@ -2990,9 +3136,11 @@ function updateCamera(g,dt){
   // and in the top part of the screen on phones, sized to fill about half the width either way
   if(g.mode==='attract'){if(c.dragT>0)c.dragT-=dt;else c.orbit+=dt*0.06;
     const W=innerWidth,H=innerHeight,wide=W>760,sz=Math.max(sp.len,sp.span||0,sp.rotor?sp.rotor.D:0),el=c.elev??0.12;
-    camera.fov=wide?32:46;const hf=2*Math.atan(Math.tan(camera.fov*D2R/2)*W/H),R=sz/(wide?0.62:0.9)/(2*Math.tan(hf/2))+4;
+    // on phones the game-style menu frames the aircraft right of centre (sideways) or at the top (upright)
+    const mob=MOB&&!$('#menu').classList.contains('hidden'),side=W>H,fill=mob?(side?0.46:0.8):wide?0.62:0.9;
+    camera.fov=wide?32:46;const hf=2*Math.atan(Math.tan(camera.fov*D2R/2)*W/H),R=sz/fill/(2*Math.tan(hf/2))+4;
     camera.position.set(p.pos.x+Math.cos(c.orbit)*Math.cos(el)*R,Math.max(1.5,p.pos.y+Math.sin(el)*R),p.pos.z+Math.sin(c.orbit)*Math.cos(el)*R);
-    camera.lookAt(p.pos.x,p.pos.y,p.pos.z);camera.setViewOffset(W,H,wide?-W*0.2:0,wide?-H*0.04:H*0.2,W,H);g.A.g.visible=true;return;}
+    camera.lookAt(p.pos.x,p.pos.y,p.pos.z);if(mob)camera.setViewOffset(W,H,side?-W*0.13:0,side?H*0.02:H*0.22,W,H);else camera.setViewOffset(W,H,wide?-W*0.2:0,wide?-H*0.04:H*0.2,W,H);g.A.g.visible=true;return;}
   if(camera.view&&camera.view.enabled)camera.clearViewOffset();
   const mode=p.alive?c.mode:'chase';
   if(mode==='cockpit'){attachCockpit(g);const eye=cockpitEye(sp);localToWorld(p,eye,camera.position);
@@ -3258,8 +3406,12 @@ const ECON={
   usedPrice:0.62,usedCondition:72,sellFraction:0.85,leaseMonthly:0.03,leaseDeposit:1,
   loanBaseRate:0.07,loanRiskRate:0.06,loanTerms:[12,24,36,60],
   maxLoan:25000000,daysPerFlight:1,daysPerMonth:30,maxTransactions:400,minCondition:25,jobsPerAirport:7,
-  // iPhone app ads (g_ads.js): sponsor credits for a rewarded ad, and how often a full-screen ad may follow a flight
-  adReward:25000,adRewardsPerDay:5,interstitialEvery:3,interstitialGapS:180
+  // iPhone app ads (g_ads.js, APPADS): sponsor credits, double pay and a free part-repair for a rewarded ad (each a
+  // few times a day); how often a full-screen ad may follow a flight; the app-open ad at most every appOpenGapH hours;
+  // premium aircraft unlocked for unlockHours by a rewarded ad (all of them for good with Remove ads)
+  adReward:25000,adRewardsPerDay:5,adDoublePerDay:5,adRepairPoints:20,adRepairsPerDay:3,
+  interstitialEvery:2,interstitialGapS:90,appOpenGapH:4,unlockHours:24,
+  premium:['a388','b744','a359','g650','gl7t','ch47','tu160','b1b']
 };
 const RANKS=[[0,'Second officer'],[20,'First officer'],[60,'Senior first officer'],[150,'Captain'],[400,'Senior captain'],[1000,'Training captain']];
 const CAREER_KEY='tu95-bear-3d-career-v1';
@@ -3880,6 +4032,7 @@ function careerFleet(body){const c=CAREER;
       el('div',{class:'c-row sm'},`At ${f.loc} · ${f.hours.toFixed(1)} flight hours`),
       el('div',{class:'c-cond',title:'Condition'},el('i',{style:`width:${Math.round(f.condition)}%;background:${f.condition<ECON.minCondition?'#c23b2b':f.condition<55?'#e3a33a':'#5fae4f'}`}),el('span',{},`Condition ${Math.round(f.condition)}%${f.condition<ECON.minCondition?': grounded':''}`)),
       el('div',{class:'row'},el('button',{class:'ghost',disabled:f.condition>=99.5,on:{click:()=>{const e=repairAircraft(f.id);careerMsg(e||`${f.name} is back to 100%`,!!e);if(!e)renderCareer();}}},`Maintenance check (${cr(rep)})`),
+        adRepairBtn(f),
         el('button',{class:'ghost',disabled:c.fleet.length<2,on:{click:()=>{if(CUI.confirm!==confirmKey){CUI.confirm=confirmKey;renderCareer();careerMsg(`Tap again to ${f.own==='leased'?'return':'sell'} ${f.name}`);return;}CUI.confirm=null;const e=sellAircraft(f.id);careerMsg(e||'Done',!!e);renderCareer();}}},CUI.confirm===confirmKey?'Tap again to confirm':f.own==='leased'?'Return to lessor':`Sell (${cr(marketValue(f)*ECON.sellFraction)})`))));}
   body.append(el('h3',{},'Market'),el('p',{class:'c-note'},'New and used aircraft are delivered to your home base. Leases are charged every 30 days.'));
   const t=el('table',{class:'c-table'},el('tr',{},['Aircraft','New','Used','Lease a month',''].map(h=>el('th',{},h))));
@@ -3918,6 +4071,11 @@ function careerProfile(body){const c=CAREER,P=c.pilot;const next=RANKS.find(r=>r
     CUI.confirm=null;CAREER=null;try{localStorage.removeItem(CAREER_KEY);}catch(e){}if(typeof CLOUD!=='undefined'&&CLOUD.deleteCareer)CLOUD.deleteCareer();renderCareer();}}},CUI.confirm==='reset'?'Tap again to confirm':'Reset career')));}
 function careerResultRows(r,add){for(const [k,v] of r.lines)add(k,cr(v));for(const [k,v] of r.costs)add(k,cr(-v));add('Net for the flight',cr(r.net));add('Bank balance',cr(r.cash));add('Aircraft condition',`${Math.round(r.fleet.condition)}%`);}
 function wireCareer(){$('#btn-career').addEventListener('click',openCareer);}
+// in the app: a part-repair for a rewarded ad, a few times a day
+function adRepairBtn(f){const c=CAREER,today=new Date().toISOString().slice(0,10),used=c.repDay===today?c.repN||0:0;
+  if(!NATIVE||f.condition>=99.5||used>=ECON.adRepairsPerDay)return'';
+  return el('button',{class:'ghost',on:{click:e=>{e.target.disabled=true;APPADS.reward(ok=>{if(!ok){e.target.disabled=false;careerMsg(ok===null?'No ad is ready yet. Try again in a minute.':'Watch the ad to the end for the repair.',true);return;}
+    const g=CAREER.fleet.find(x=>x.id===f.id);if(!g)return;g.condition=Math.min(100,g.condition+ECON.adRepairPoints);CAREER.repDay=today;CAREER.repN=used+1;saveCareer();careerMsg(`${g.name} repaired to ${Math.round(g.condition)}%`);renderCareer();});}}},`${APPADS.noAds?'Free':'▶ Ad:'} repair +${ECON.adRepairPoints}%`);}
 
 /* ---------- anonymous usage statistics ---------- */
 // Google Analytics 4, through the Firebase project's measurement ID (TU95_FIREBASE.measurementId). It counts
@@ -3953,22 +4111,40 @@ function statsFlight(g){const sp=g.plane.spec,P=g.M.route;return{aircraft:sp.id,
 // added only when its slot id is set below (create the units in AdSense → Ads → By ad unit, display, responsive).
 // Visitors in the EEA, the UK and Switzerland are asked for consent by Google's own consent message (set up in
 // AdSense → Privacy & messaging); the privacy policy (pages/privacy.html) describes the ads.
-const ADS={client:'ca-pub-2611627532124748',slots:{result:'',panel:'',map:''},
+const ADS={client:'ca-pub-2611627532124748',slots:{result:'4471302747',panel:'8218976068',map:'9556108469'},
   on(){return !NATIVE&&!navigator.webdriver&&!/^(localhost|127\.|\[::1\])/.test(location.hostname);},
   fill(where,host){if(!host||host.dataset.filled||!this.slots[where]||!this.on())return;host.dataset.filled='1';
     const ins=document.createElement('ins');ins.className='adsbygoogle';ins.style.display='block';ins.dataset.adClient=this.client;ins.dataset.adSlot=this.slots[where];
     ins.dataset.adFormat='auto';ins.dataset.fullWidthResponsive='true';host.appendChild(ins);try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch(e){}}};
 /* ---------- ads in the iPhone app ---------- */
-// Google AdMob, in the app only (the website has AdSense above). Two formats, both outside flights:
-//  - rewarded: in the career's Bank tab the pilot can choose to watch an ad for sponsor credits (ECON.adReward, at most
-//    ECON.adRewardsPerDay a day); the credits are paid only when AdMob reports the reward;
-//  - interstitial: after every ECON.interstitialEvery-th finished flight, at least ECON.interstitialGapS seconds apart,
-//    never on the first flight of a session and never mid-flight.
+// Google AdMob, in the app only (the website has AdSense above). Never during a flight, except a rewarded ad the pilot
+// asks for (skip to final), which pauses the flight first.
+//  - banner: at the foot of the menus and the result card (syncBanner, from the main loop); its height is kept in
+//    the CSS variable --ad-h so nothing sits under it;
+//  - interstitial: after every ECON.interstitialEvery-th flight (finished or quit after a minute), at least
+//    ECON.interstitialGapS seconds apart, never after the first flight of a session;
+//  - app open: when the app comes back after a while, or at launch from the second launch on, at most every
+//    ECON.appOpenGapH hours, and never into a flight;
+//  - rewarded, always the pilot's choice (reward()): continue after a crash, skip to final, double career pay, a
+//    part-repair, sponsor credits in the Bank tab, and 24 hours with a premium aircraft (ECON.premium).
+// Remove ads (Apple in-app purchase, StorePlugin in mobile/plugins/store) turns off the banner, interstitial and
+// app-open ads, unlocks every aircraft for good, and gives the rewards without an ad.
 // At start Google's consent form is shown where the law asks for it (EEA, UK, Switzerland), then Apple's tracking
-// prompt (ATT). Without consent or tracking permission AdMob serves limited or non-personalised ads.
-const APPADS={P:null,ready:false,can:false,flights:0,last:0,started:Date.now(),loaded:{reward:false,inter:false},
-  ids:{reward:'ca-app-pub-2611627532124748/4045160866',inter:'ca-app-pub-2611627532124748/2017763325'},
-  async init(){if(!NATIVE)return;const P=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob;if(!P)return;this.P=P;
+// prompt (ATT). Without consent or tracking permission AdMob serves limited or non-personalised ads; where no ad can
+// be requested at all, nothing is locked and the rewards need no ad.
+const NOADS_ID='com.harrisbasra.tu95bear.noads',ADS_KEY='tu95-bear-3d-ads-v1';
+const APPADS={P:null,S:null,ready:false,can:false,flights:0,last:0,lastOpen:0,away:0,busy:false,loaded:{reward:false,inter:false,open:false},
+  ids:{reward:'ca-app-pub-2611627532124748/4045160866',inter:'ca-app-pub-2611627532124748/2017763325',banner:'ca-app-pub-2611627532124748/8088626893',open:'ca-app-pub-2611627532124748/2908452407'},
+  st:{noAds:false,unlocks:{},launches:0},price:'',banner:{want:false,on:false,h:0},
+  load(){try{Object.assign(this.st,JSON.parse(localStorage.getItem(ADS_KEY)||'{}'));}catch(e){}},
+  keep(){try{localStorage.setItem(ADS_KEY,JSON.stringify(this.st));}catch(e){}},
+  get noAds(){return !!this.st.noAds;},
+  // a premium aircraft is locked in the app until an ad unlocks it for a day; nothing is locked without ads
+  locked(id){return NATIVE&&!this.st.noAds&&this.ready&&this.can&&ECON.premium.includes(id)&&!((this.st.unlocks[id]||0)>Date.now());},
+  unlockLeft(id){return Math.max(0,(this.st.unlocks[id]||0)-Date.now());},
+  unlock(id){this.st.unlocks[id]=Date.now()+ECON.unlockHours*3600e3;this.keep();},
+  async init(){if(!NATIVE)return;this.load();this.st.launches=(this.st.launches||0)+1;this.keep();this.store();
+    const P=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob;if(!P)return;this.P=P;
     try{await P.initialize({});
       // the consent message comes from AdMob → Privacy & messaging; if it can't be fetched (offline, or no message
       // published) ads are still requested and Google limits them where consent is required
@@ -3977,22 +4153,58 @@ const APPADS={P:null,ready:false,can:false,flights:0,last:0,started:Date.now(),l
       this.can=info?!!info.canRequestAds:true;this.ready=true;
       // where the consent message applies, Settings offers a way to change the choice later (Google's revocation link)
       if(info&&info.privacyOptionsRequirementStatus==='REQUIRED'){const row=$('#o-adprivacy-row');if(row){row.hidden=false;$('#o-adprivacy').onclick=()=>P.showPrivacyOptionsForm().catch(()=>{});}}
-      P.addListener('onRewardedVideoAdReward',()=>{this.rewarded=true;});
-      P.addListener('onRewardedVideoAdDismissed',()=>{this.loaded.reward=false;this.resume();this.preload('reward');if(this.onReward){const f=this.onReward;this.onReward=null;f(!!this.rewarded);}});
-      P.addListener('onRewardedVideoAdFailedToShow',()=>{this.loaded.reward=false;this.resume();if(this.onReward){const f=this.onReward;this.onReward=null;f(false);}});
-      P.addListener('onInterstitialAdDismissed',()=>{this.loaded.inter=false;this.resume();this.preload('inter');});
-      P.addListener('onInterstitialAdFailedToShow',()=>{this.loaded.inter=false;this.resume();});
-      this.preload('reward');this.preload('inter');}catch(e){console.warn('Ads unavailable',e);}},
-  async preload(k){if(!this.ready||!this.can||this.loaded[k])return;try{
-      if(k==='reward')await this.P.prepareRewardVideoAd({adId:this.ids.reward});else await this.P.prepareInterstitial({adId:this.ids.inter});this.loaded[k]=true;}
+      const L=(n,f)=>P.addListener(n,f);
+      L('onRewardedVideoAdReward',()=>{this.rewarded=true;});
+      L('onRewardedVideoAdDismissed',()=>{this.loaded.reward=false;this.done();this.preload('reward');if(this.onReward){const f=this.onReward;this.onReward=null;f(!!this.rewarded);}});
+      L('onRewardedVideoAdFailedToShow',()=>{this.loaded.reward=false;this.done();if(this.onReward){const f=this.onReward;this.onReward=null;f(null);}});
+      L('onInterstitialAdDismissed',()=>{this.loaded.inter=false;this.done();this.preload('inter');});
+      L('onInterstitialAdFailedToShow',()=>{this.loaded.inter=false;this.done();});
+      L('appOpenAdClosed',()=>{this.loaded.open=false;this.done();this.preload('open');});
+      L('appOpenAdFailedToShow',()=>{this.loaded.open=false;this.done();});
+      L('bannerAdSizeChanged',i=>{if(i&&i.height)this.banner.h=i.height;this.adH();});
+      L('bannerAdOpened',()=>{this.done();});// a tapped banner opens a browser: no app-open ad on the way back
+      this.preload('reward');this.preload('inter');this.preload('open');
+      // an app-open ad at launch, from the second launch on, if it loads while the menu is still showing
+      if(this.st.launches>1){const t0=Date.now(),tryOpen=()=>{if(Date.now()-t0>9000)return;if(this.loaded.open)this.openAd();else setTimeout(tryOpen,500);};setTimeout(tryOpen,800);}
+      document.addEventListener('visibilitychange',()=>{if(document.hidden){this.away=Date.now();return;}if(this.away&&Date.now()-this.away>30000)this.openAd();});
+      if(typeof buildMenu==='function'&&!$('#menu').classList.contains('hidden'))buildMenu();}catch(e){console.warn('Ads unavailable',e);}},
+  async preload(k){if(!this.ready||!this.can||this.loaded[k]||(k!=='reward'&&this.st.noAds))return;const id=this.ids[k];if(!id)return;try{
+      if(k==='reward')await this.P.prepareRewardVideoAd({adId:id});else if(k==='inter')await this.P.prepareInterstitial({adId:id});else await this.P.loadAppOpen({adId:id});this.loaded[k]=true;}
     catch(e){this.loaded[k]=false;setTimeout(()=>this.preload(k),60000);}},
-  pause(){try{AU.ac&&AU.ac.suspend();}catch(e){}},resume(){try{AU.ac&&AU.on&&AU.ac.resume();}catch(e){}},
+  // a full-screen ad is about to show: silence the game and take the banner down; done() undoes it
+  begin(){this.busy=true;try{AU.ac&&AU.ac.suspend();}catch(e){}if(this.banner.on){this.banner.on=false;this.P.hideBanner().catch(()=>{});this.adH();}},
+  done(){this.busy=false;this.lastOpen=Math.max(this.lastOpen,Date.now()-ECON.appOpenGapH*3600e3+120e3);try{AU.ac&&AU.on&&AU.ac.resume();}catch(e){}},
   rewardReady(){return this.ready&&this.can&&this.loaded.reward;},
-  // the pilot asked for a rewarded ad: done(true) once it was watched to the end
-  showReward(done){if(!this.rewardReady())return done(false);this.rewarded=false;this.onReward=done;this.pause();this.P.showRewardVideoAd().catch(()=>{this.loaded.reward=false;this.resume();if(this.onReward){this.onReward=null;done(false);}});},
-  afterFlight(){if(!this.ready||!this.can)return;this.flights++;const now=Date.now();
-    if(this.flights<2||this.flights%ECON.interstitialEvery||now-this.last<ECON.interstitialGapS*1000||!this.loaded.inter)return;
-    this.last=now;this.pause();this.P.showInterstitial().catch(()=>{this.loaded.inter=false;this.resume();});}};
+  // the pilot asked for a rewarded ad: done(true) once it was watched to the end, false if they closed it early,
+  // null if no ad could be shown. With Remove ads, or where ads can't be requested, the reward needs no ad.
+  reward(done){if(this.st.noAds||!NATIVE||!this.ready||!this.can)return done(true);
+    const go=()=>{this.rewarded=false;this.onReward=done;this.begin();this.P.showRewardVideoAd().catch(()=>{this.loaded.reward=false;this.done();if(this.onReward){this.onReward=null;done(null);}});};
+    if(this.loaded.reward)return go();this.preload('reward');const t0=Date.now(),wait=()=>{if(this.loaded.reward)return go();if(Date.now()-t0>6000)return done(null);setTimeout(wait,300);};wait();},
+  showReward(done){this.reward(ok=>done(!!ok));},
+  // after a flight ends (or is quit after a minute in the air)
+  afterFlight(){if(!this.ready||!this.can||this.st.noAds)return;this.flights++;const now=Date.now();
+    if(this.flights<2||this.flights%ECON.interstitialEvery||now-this.last<ECON.interstitialGapS*1000||!this.loaded.inter||this.busy)return;
+    this.last=now;this.begin();this.P.showInterstitial().catch(()=>{this.loaded.inter=false;this.done();});},
+  openAd(){const now=Date.now();if(!this.ready||!this.can||this.st.noAds||this.busy||!this.loaded.open||now-this.lastOpen<ECON.appOpenGapH*3600e3)return;
+    if(game&&(game.mode==='play'||game.mode==='paused'))return;
+    this.lastOpen=now;this.begin();this.P.showAppOpen().catch(()=>{this.loaded.open=false;this.done();});},
+  // the banner shows while a menu or the result card is up; called a few times a second from the main loop
+  syncBanner(want){want=!!(want&&this.ready&&this.can&&!this.st.noAds&&this.ids.banner&&!this.busy);if(want===this.banner.on||this.bannerBusy)return;
+    this.bannerBusy=true;this.banner.on=want;
+    const p=want?(this.banner.made?this.P.resumeBanner():this.P.showBanner({adId:this.ids.banner,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:0}).then(()=>{this.banner.made=true;})):this.P.hideBanner();
+    p.catch(()=>{this.banner.on=false;}).finally(()=>{this.bannerBusy=false;this.adH();});},
+  adH(){document.documentElement.style.setProperty('--ad-h',(this.banner.on?this.banner.h||56:0)+'px');},
+  /* Remove ads: an Apple in-app purchase */
+  async store(){const S=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Store;if(!S)return;this.S=S;
+    try{S.addListener('owned',r=>this.owned(r.ids));}catch(e){}
+    try{const r=await S.owned();this.owned(r.ids);}catch(e){}
+    try{const r=await S.products({ids:[NOADS_ID]});const pr=r.products&&r.products[0];if(pr){this.price=pr.price;if(typeof buildMenu==='function')buildMenu();}}catch(e){}},
+  owned(ids){const v=(ids||[]).includes(NOADS_ID);if(v===this.st.noAds)return;this.st.noAds=v;this.keep();if(v)this.noAdsOn();if(typeof buildMenu==='function')buildMenu();},
+  noAdsOn(){if(this.P&&this.banner.made){this.P.removeBanner().catch(()=>{});this.banner={want:false,on:false,h:0};this.adH();}},
+  async buy(){if(!this.S||!this.price)return'The App Store isn’t available right now. Try again later.';
+    try{const r=await this.S.buy({id:NOADS_ID});if(r.state==='purchased'){this.owned([NOADS_ID]);STATS.event('purchase_noads',{});return null;}
+      return r.state==='pending'?'Waiting for approval. Ads go as soon as the purchase is approved.':'';}catch(e){return 'The purchase didn’t go through. You haven’t been charged.';}},
+  async restore(){if(!this.S)return'The App Store isn’t available right now.';try{const r=await this.S.restore();this.owned(r.ids);return this.st.noAds?null:'No earlier purchase was found for this Apple account.';}catch(e){return'Couldn’t reach the App Store. Try again later.';}}};
 
 /* ---------- HD post-processing (the High quality setting, WebGL 2) ---------- */
 // The scene renders exactly as it would to the screen, but into a 4x multisampled target (sharper edges than the
@@ -4038,6 +4250,100 @@ function renderFrame(){if(!postOn()){renderer.setRenderTarget(null);renderer.ren
   const night=W3.skyName==='night'?1:W3.skyName==='evening'?0.6:0;M.comp.uniforms.bloom.value=0.35+night*0.45;M.bright.uniforms.th.value=0.86-night*0.18;
   M.comp.uniforms.t.value=POST.rt.texture;M.comp.uniforms.b1.value=POST.half[0].texture;M.comp.uniforms.b2.value=POST.quart[0].texture;M.comp.uniforms.res.value.set(v.x,v.y);
   postPass(M.comp,null);}
+
+/* ---------- phones: the game-style menu ---------- */
+// On phones (MOB, b_core.js) the showroom gives way to a game-style home screen: the pilot and stars at the top, the
+// aircraft and mission as two cards, a big Fly button and four mode tiles. The hangar and the missions open as
+// full-screen sheets; settings use the drawer. The rest of the game (map, career, flights) is shared with the
+// website. Ads in the app (APPADS, g_ads.js) also surface here: premium aircraft, Remove ads, and the rewarded-ad
+// buttons on the result card.
+const MBSIL={jet:'<path fill="currentColor" d="M12 1.5c.9 0 1.4 1.1 1.4 2.4V9l8.1 4.7v2.1l-8.1-2.4v4.5l2.3 1.8v1.7L12 20.5l-3.7.9v-1.7l2.3-1.8v-4.5l-8.1 2.4v-2.1L10.6 9V3.9c0-1.3.5-2.4 1.4-2.4z"/>',
+  heli:'<path fill="currentColor" d="M2 4.6h20V6H2zM11.3 6h1.4v1H11.3zM12 7c-3 0-5 2.2-5 5s2 4.4 5 4.4 5-1.6 5-4.4-2-5-5-5zm-.7 9.4h1.4V21h-1.4zM9 20.4h6v1.3H9z"/>'};
+const MB={sheet:null,cat:null};
+function mbToast(text){const t=$('#mb-toast');if(!t)return;t.textContent=text;t.hidden=false;clearTimeout(mbToast.t);mbToast.t=setTimeout(()=>{t.hidden=true;},3200);}
+function mbOpen(id){mbClose();MB.sheet=id;$('#'+id).hidden=false;if(id==='mb-hangar-s')mbHangar();if(id==='mb-missions-s')mbMissions();}
+function mbClose(){if(!MB.sheet)return;$('#'+MB.sheet).hidden=true;MB.sheet=null;}
+const mbRange=sp=>Math.round(sp.fuelCap/burnPerKm(sp,sp.oew+sp.payload*0.6+sp.fuelCap*0.5,sp.cruise.alt)/(sp.heli?10:100))*(sp.heli?10:100);
+// the home screen: called at the end of buildMenu
+function mbRender(){if(!MOB)return;const sp=currentSpec(),M=MISSIONS3[progress.mission||0];
+  const name=(CAREER&&CAREER.pilot.name)||progress.name||'Pilot';$('#mb-name').textContent=name;$('#mb-av').textContent=name.trim().charAt(0).toUpperCase()||'P';
+  $('#mb-rank').textContent=CAREER?rankFor(CAREER.pilot.hours):'Ready for departure';
+  $('#mb-cashv').textContent=CAREER?cr(CAREER.cash):'Career';
+  $('#mb-stars').textContent=Object.values(progress.stars||{}).reduce((a,b)=>a+(+b||0),0);
+  $('#mb-noads').hidden=!(NATIVE&&APPADS.price&&!APPADS.noAds);
+  $('#mb-pname').textContent=fullName(sp);$('#mb-prole').textContent=sp.role;
+  $('#mb-mname').textContent=M.name;const st=progress.stars[M.key]||0;$('#mb-mstars').innerHTML=`${'★'.repeat(st)}<span class="off">${'★'.repeat(3-st)}</span>`;
+  $('#mb-hcount').textContent=`${AIRCRAFT.length} aircraft`;
+  for(const [row,v] of [['#o-noads-row',NATIVE&&APPADS.price&&!APPADS.noAds],['#o-restore-row',NATIVE&&!!APPADS.S]]){const r=$(row);if(r)r.hidden=!v;}
+  if(MB.sheet==='mb-hangar-s')mbHangar();}
+function mbHangar(){const cat=MB.cat||currentSpec().cat||'military';MB.cat=cat;
+  for(const t of document.querySelectorAll('#mb-cats [data-cat]'))t.setAttribute('aria-selected',String(t.dataset.cat===cat));
+  const box=$('#mb-planes');box.innerHTML='';
+  for(const sp of AIRCRAFT.filter(a=>(a.cat||'military')===cat)){const b=document.createElement('button');b.className='mb-pl';b.setAttribute('role','radio');b.setAttribute('aria-checked',String(sp.id===progress.plane));
+    const lock=APPADS.locked(sp.id),left=!lock&&!APPADS.noAds&&APPADS.unlockLeft(sp.id);if(lock)b.classList.add('locked');
+    const rng=mbRange(sp),kv=[['Range',`${rng.toLocaleString('en-GB')} km`],sp.pax?['Seats',String(sp.pax)]:['Weight',`${sp.mtow<10000?(sp.mtow/1000).toFixed(1):Math.round(sp.mtow/1000)} t`]];
+    b.innerHTML=`<svg class="sil" viewBox="0 0 24 24" aria-hidden="true">${sp.heli?MBSIL.heli:MBSIL.jet}</svg><b></b><span></span><div class="kv">${kv.map(([k,v])=>`<div><small>${k}</small>${v}</div>`).join('')}</div>`;
+    b.querySelector('b').textContent=fullName(sp);b.querySelector('span').textContent=sp.role;
+    const tag=sp.id===progress.plane?['','Selected']:lock?['lock','▶ Ad']:left?['time',`${Math.ceil(left/3600e3)} h left`]:null;
+    if(tag){const t=document.createElement('i');t.className='mb-tag '+tag[0];t.textContent=tag[1];b.appendChild(t);}
+    b.addEventListener('click',()=>{const pick=()=>{if(progress.plane!==sp.id){progress.plane=sp.id;save();STATS.event('select_aircraft',{aircraft:sp.id,category:sp.cat||'military'});startAttract();}buildMenu();mbClose();};
+      if(APPADS.locked(sp.id))unlockDialog(sp.id,pick);else pick();});
+    box.appendChild(b);}}
+function mbMissions(){const box=$('#mb-missions');box.innerHTML='';const heli=currentSpec().heli;let won=0;
+  MISSIONS3.forEach((m,i)=>{const st=progress.stars[m.key]||0;won+=st;const b=document.createElement('button');b.className='mb-ms';b.setAttribute('aria-pressed',String((progress.mission||0)===i));
+    b.innerHTML=`<span class="n">${i+1}</span><b></b><span></span><span class="st">${'★'.repeat(st)}<span class="off">${'★'.repeat(3-st)}</span></span>`;
+    b.querySelector('b').textContent=m.name;b.querySelector('span:not(.n)').textContent=heli&&m.heliSummary||m.summary;
+    b.addEventListener('click',()=>{progress.mission=i;PLAN=null;save();buildMenu();mbClose();});box.appendChild(b);});
+  $('#mb-mcount').textContent=`${won} of ${MISSIONS3.length*3} ★`;}
+/* dialogs */
+function mbDialog(o){$('#mbd-badge').textContent=o.badge||'★';$('#mbd-title').textContent=o.title;$('#mbd-text').textContent=o.text||'';$('#mbd-msg').textContent='';
+  const ul=$('#mbd-list');ul.innerHTML='';for(const x of o.list||[]){const li=document.createElement('li');li.textContent=x;ul.appendChild(li);}
+  const bx=$('#mbd-btns');bx.innerHTML='';for(const b of o.buttons){const e=document.createElement('button');e.className=b.cls||'ghost';e.textContent=b.label;e.addEventListener('click',()=>b.fn(e));bx.appendChild(e);}
+  show($('#mb-modal'),true);}
+const mbDialogClose=()=>show($('#mb-modal'),false);
+const mbMsg=t=>{$('#mbd-msg').textContent=t;};
+function unlockDialog(id,then){const sp=AIRCRAFT_BY_ID[id];
+  const btns=[{label:'▶ Watch an ad to fly it',cls:'adbtn',fn:e=>{e.disabled=true;mbMsg('Loading the ad…');
+    APPADS.reward(ok=>{e.disabled=false;if(ok===false){mbMsg('Watch the ad to the end to unlock it.');return;}APPADS.unlock(id);STATS.event('unlock_aircraft',{aircraft:id,ad:ok===true?'yes':'none'});mbDialogClose();buildMenu();then&&then();});}}];
+  if(APPADS.price)btns.push({label:`Remove ads: every aircraft, ${APPADS.price}`,cls:'ghost',fn:()=>{mbDialogClose();shopDialog();}});
+  btns.push({label:'Not now',cls:'ghost',fn:mbDialogClose});
+  mbDialog({badge:'✈',title:fullName(sp),text:`A premium aircraft. Watch a short ad and it’s yours to fly for the next ${ECON.unlockHours} hours.`,buttons:btns});}
+function shopDialog(){const btns=[];
+  if(APPADS.noAds)btns.push({label:'Close',cls:'primary',fn:mbDialogClose});
+  else{btns.push({label:APPADS.price?`Remove ads for ${APPADS.price}`:'Not available right now',cls:'primary',fn:async e=>{if(!APPADS.price)return;e.disabled=true;mbMsg('Opening the App Store…');const r=await APPADS.buy();e.disabled=false;
+      if(r===null){mbMsg('Thank you! Ads are gone and every aircraft is yours.');setTimeout(mbDialogClose,1600);}else mbMsg(r);}});
+    btns.push({label:'Restore an earlier purchase',cls:'ghost',fn:async e=>{e.disabled=true;mbMsg('Checking with the App Store…');const r=await APPADS.restore();e.disabled=false;mbMsg(r===null?'Restored. Ads are gone.':r);}});
+    btns.push({label:'Not now',cls:'ghost',fn:mbDialogClose});}
+  mbDialog({badge:'✕',title:APPADS.noAds?'Ads removed':'Remove ads',text:APPADS.noAds?'Thank you for supporting the game.':'One purchase, yours for good on this Apple account.',
+    list:['No banner or full-screen ads','Every premium aircraft unlocked','Rewards without watching ads'],buttons:btns});}
+/* rewarded ads around a flight (iPhone app) */
+function resultExtras(g){const box=$('#r-extra');box.innerHTML='';if(!NATIVE)return;
+  const btn=(txt,fn)=>{const b=document.createElement('button');b.className='adbtn';const tag=document.createElement('span');tag.className='adtag';tag.textContent=APPADS.noAds?'FREE':'AD';b.append(tag,document.createTextNode(txt));
+    b.addEventListener('click',()=>{b.disabled=true;fn(b);});box.appendChild(b);return b;};
+  const noAd=b=>ok=>{b.disabled=false;if(ok===null)mbToast('No ad is ready yet. Try again in a moment.');};
+  if(canContinue(g))btn('Continue from just before the crash',b=>APPADS.reward(ok=>{if(ok)continueFlight(g);else noAd(b)(ok);}));
+  const r=g.career,today=new Date().toISOString().slice(0,10);
+  if(r&&r.net>0&&CAREER){const used=CAREER.dblDay===today?CAREER.dblN||0:0;
+    if(used<ECON.adDoublePerDay)btn(`Double the pay: +${cr(r.net)}`,b=>APPADS.reward(ok=>{if(!ok)return noAd(b)(ok);if(!CAREER)return;
+      CAREER.dblDay=today;CAREER.dblN=used+1;tx('Sponsor: double pay',r.net,'sponsor');saveCareer();CLOUD.save();b.textContent=`Paid: +${cr(r.net)}`;b.disabled=true;STATS.event('double_pay',{});}));}}
+function continueFlight(g){if(game!==g)return;show($('#result'),false);snapRestore(g);show($('#btn-pause'),true);show($('#btn-cam'),true);acc=0;last=performance.now();
+  STATS.event('flight_continue',statsFlight(g));pause(true);}
+// skip to final in the app: after a rewarded ad (free with Remove ads, or when no ad can be shown)
+function finalWithAd(g){const P=g.M.route,p=g.plane;if(!NATIVE||APPADS.noAds||!P||p.onGround||!APPADS.ready||!APPADS.can)return skipToFinal(g);
+  g.mode='paused';toast(g,'Loading the ad…');APPADS.reward(ok=>{if(game!==g)return;g.mode='play';last=performance.now();acc=0;if(ok===false){toast(g,'Watch the ad to the end to skip to final');return;}skipToFinal(g);});}
+function mbWire(){if(!MOB)return;
+  $('#mb-fly').addEventListener('click',()=>{PLAN=null;startFlight();});
+  for(const id of ['#mb-acft','#mb-hangar'])$(id).addEventListener('click',()=>mbOpen('mb-hangar-s'));
+  $('#mb-mis').addEventListener('click',()=>mbOpen('mb-missions-s'));
+  $('#mb-routes').addEventListener('click',()=>$('#btn-map').click());$('#mb-career').addEventListener('click',()=>$('#btn-career').click());$('#mb-cash').addEventListener('click',()=>$('#btn-career').click());
+  $('#mb-explore').addEventListener('click',()=>$('#btn-explore').click());
+  for(const id of ['#mb-pilot','#mb-set'])$(id).addEventListener('click',()=>openDrawer('settings'));
+  $('#mb-noads').addEventListener('click',shopDialog);
+  for(const b of document.querySelectorAll('[data-mb-back]'))b.addEventListener('click',mbClose);
+  for(const b of document.querySelectorAll('#mb-cats [data-cat]'))b.addEventListener('click',()=>{MB.cat=b.dataset.cat;mbHangar();$('#mb-planes').scrollTop=0;});
+  $('#mb-modal').addEventListener('click',e=>{if(e.target===$('#mb-modal'))mbDialogClose();});
+  $('#o-noads').addEventListener('click',()=>{closeDrawer();shopDialog();});
+  $('#o-restore').addEventListener('click',async e=>{e.target.disabled=true;const r=await APPADS.restore();e.target.disabled=false;mbToast(r===null?'Restored. Ads are gone.':r);});}
 
 
 /* ---------- units ---------- */
@@ -4350,24 +4656,26 @@ function buildMenu(){
   const sp=currentSpec();$('#pinfo').innerHTML='';const s=document.createElement('strong');s.textContent=sp.family?`${sp.family}, ${sp.name} “${sp.nick}”. `:`${sp.name} “${sp.nick}”. `;const thr=sp.heli?`${sp.engines===1?'one':sp.engines} × ${Math.round(sp.power/sp.engines/1000).toLocaleString('en-GB')} kW turboshaft${sp.engines>1?'s':''}`:sp.engType==='turboprop'?`${sp.engines} × ${Math.round(sp.power/sp.engines/1000).toLocaleString('en-GB')} kW turboprops`:`${sp.engines} × ${Math.round(sp.T/sp.engines/1000)} kN`;
   $('#pinfo').append(s,document.createTextNode(sp.heli?`${sp.feel} Max takeoff weight ${(sp.mtow/1000).toFixed(1)} t, ${thr}. It cruises at about ${spdText(sp.cruise.kmh)}, never exceed ${spdText(sp.vne)}, and hovers out of ground effect up to ${sp.hoge.toLocaleString('en-GB')} m at full weight.`:`${sp.feel} Max takeoff weight ${Math.round(sp.mtow/1000)} t, ${thr}. At mission weights it lifts off near ${spdText(sp.rotKmh)} and approaches at about ${spdText(sp.appKmh)}.`));
   $('#o-assist').checked=progress.assist;$('#o-land').checked=progress.landAssist;$('#o-invert').checked=progress.invert;$('#o-sound').checked=progress.sound;$('#o-rumble').checked=progress.rumble!==false;renderPad();$('#o-quality').value=progress.quality;$('#o-units').checked=progress.units==='aviation';$('#o-stats').checked=progress.stats!==false;
-  $('#pilot').value=progress.name||'';menuDetails();}
+  $('#pilot').value=progress.name||'';menuDetails();mbRender();}
 function show(el,v){el.classList.toggle('hidden',!v);}
 // a type's full name: the maker from its family, then its own name (Gulfstream G650ER); military types by name
 function fullName(sp){return sp.family?`${sp.family.split(' ')[0]} ${sp.name}`:sp.name;}
 let isTouch=matchMedia('(pointer: coarse)').matches;
 function startAttract(){game=newGame(progress.mission||0,'attract');}
-function toMenu(){if(game&&game.mode!=='attract'&&game.status==='play')STATS.event('flight_quit',Object.assign(statsFlight(game),{minutes:Math.round(game.time/60)}));if(PLAN&&PLAN.job)PLAN=null;show($('#result'),false);show($('#pause'),false);show($('#touch'),false);show($('#btn-pause'),false);show($('#btn-cam'),false);show($('#btn-time'),false);show($('#btn-skip'),false);show($('#btn-final'),false);show($('#btn-push'),false);show($('#map'),false);startAttract();buildMenu();show($('#menu'),true);}
+function toMenu(){const quit=game&&game.mode!=='attract'&&!game.shown&&game.time>60;if(quit)setTimeout(()=>APPADS.afterFlight(),400);if(game&&game.mode!=='attract'&&game.status==='play')STATS.event('flight_quit',Object.assign(statsFlight(game),{minutes:Math.round(game.time/60)}));if(PLAN&&PLAN.job)PLAN=null;show($('#result'),false);show($('#pause'),false);show($('#touch'),false);show($('#btn-pause'),false);show($('#btn-cam'),false);show($('#btn-time'),false);show($('#btn-skip'),false);show($('#btn-final'),false);show($('#btn-push'),false);show($('#map'),false);startAttract();buildMenu();show($('#menu'),true);}
 // map data that couldn't be loaded is remembered, and the airport is built with the generic layout instead
 const NO_DATA=new Set();const hasData=i=>!!(window.TU95_OSM&&TU95_OSM[i]);
 async function ensureData(icao){const ap=AIRPORT_BY_ICAO[icao];if(ap&&ap.osm&&!hasData(icao)&&!NO_DATA.has(icao)){try{await loadScript(`data/${icao}.js`);}catch(e){NO_DATA.add(icao);console.warn(e.message);}}}
 function startFlight(){AU.init();IN.spd=false;
+  // a premium aircraft in the app needs an ad first (not for career flights, which use the pilot's own fleet)
+  if(!(PLAN&&PLAN.job)&&APPADS.locked(progress.plane)){unlockDialog(progress.plane,startFlight);return;}
   const M=PLAN?routeMission(PLAN):MISSIONS3[progress.mission||0],need=M.region||'OPLA';
   const pending=PLAN&&[PLAN.dep,PLAN.dest].some(i=>AIRPORT_BY_ICAO[i].osm&&!hasData(i)&&!NO_DATA.has(i));
   if(!REGION||REGION.icao!==need||pending){const ld=$('#loading');ld.textContent=`Loading ${AIRPORT_BY_ICAO[need].city}…`;show(ld,true);
     Promise.all(PLAN?[ensureData(PLAN.dep),ensureData(PLAN.dest)]:[]).then(()=>REGION&&REGION.icao===need?null:loadRegion(need)).then(()=>{show(ld,false);startFlight();});return;}
-  show($('#menu'),false);show($('#result'),false);show($('#pause'),false);show($('#map'),false);game=newGame(M,'play');show($('#btn-pause'),true);show($('#btn-cam'),true);show($('#touch'),isTouch);
+  show($('#menu'),false);show($('#result'),false);show($('#pause'),false);show($('#map'),false);game=newGame(M,'play');mbClose();$('#btn-final').textContent=NATIVE&&!APPADS.noAds&&APPADS.ready&&APPADS.can?'Skip to final (ad)':'Skip to final';show($('#btn-pause'),true);show($('#btn-cam'),true);show($('#touch'),isTouch);
   toast(game,game.M.summary);acc=0;STATS.event('flight_start',statsFlight(game));}
-function showResult(g){setTimeout(()=>{ADS.fill('result',$('#ad-result'));APPADS.afterFlight();},0);STATS.event('flight_end',Object.assign(statsFlight(g),{result:g.status==='success'?'success':'fail',stars:g.status==='success'?g.starsWon||0:0,minutes:Math.round(g.time/60),sink:g.stats.sink===null?undefined:Math.round(g.stats.sink*10)/10}));show($('#touch'),false);show($('#btn-pause'),false);show($('#btn-cam'),false);show($('#btn-time'),false);show($('#btn-skip'),false);show($('#btn-final'),false);show($('#btn-push'),false);const ok=g.status==='success';
+function showResult(g){setTimeout(()=>{ADS.fill('result',$('#ad-result'));APPADS.afterFlight();},0);resultExtras(g);STATS.event('flight_end',Object.assign(statsFlight(g),{result:g.status==='success'?'success':'fail',stars:g.status==='success'?g.starsWon||0:0,minutes:Math.round(g.time/60),sink:g.stats.sink===null?undefined:Math.round(g.stats.sink*10)/10}));show($('#touch'),false);show($('#btn-pause'),false);show($('#btn-cam'),false);show($('#btn-time'),false);show($('#btn-skip'),false);show($('#btn-final'),false);show($('#btn-push'),false);const ok=g.status==='success';
   $('#r-title').textContent=ok?'Mission complete':'Mission failed';$('#r-reason').textContent=g.reason;const st=ok?g.starsWon:0;$('#r-stars').innerHTML=ok?`${'★'.repeat(st)}<span class="off">${'★'.repeat(3-st)}</span>`:'';
   const dl=$('#r-stats');dl.innerHTML='';const add=(k,v)=>{const a=document.createElement('dt');a.textContent=k;const b=document.createElement('dd');b.textContent=v;dl.append(a,b);};
   add('Pilot',progress.name||'Unnamed pilot');add('Aircraft',g.plane.spec.name);add('Flight time',`${Math.floor(g.time/60)}:${String(Math.floor(g.time%60)).padStart(2,'0')}`);
@@ -4388,7 +4696,7 @@ function act(name){const g=game;if(!g||g.mode!=='play'||g.status!=='play')return
   if(name==='gear'&&p.spec.fixedGear){toast(g,`The ${p.spec.gear==='skids'?'skids are':'gear is'} fixed`);return;}
   if(name==='flaps'||name==='flapsUp'){const n=p.spec.flaps.length,i=clamp(p.flapIdx+(name==='flaps'?1:-1),0,n-1);if(i===p.flapIdx){toast(g,name==='flaps'?'Flaps are fully down':'Flaps are already up');return;}
     p.flapIdx=i;const f=p.spec.flaps[i];toast(g,`Flaps ${f.n.toLowerCase()}${f.vfe&&p.ias*3.6>f.vfe?`. Too fast: slow below ${spdText(f.vfe)}`:''}`);AU.clunk();}
-  if(name==='ap')apEngage(g);if(name==='nav')apNav(g);if(name==='vnav')apVnav(g);if(name==='time')cycleTime(g);if(name==='skip')skipToDescent(g);if(name==='final')skipToFinal(g);if(name==='app')apArmApp(g);if(name==='at'&&p.spec.heli){toast(g,'In a helicopter the autopilot flies the collective itself');return;}if(name==='at'){p.ap.at=!p.ap.at;if(p.ap.at&&!p.ap.spd)apSync(p);toast(g,p.ap.at?'Autothrottle on':'Autothrottle off');}
+  if(name==='ap')apEngage(g);if(name==='nav')apNav(g);if(name==='vnav')apVnav(g);if(name==='time')cycleTime(g);if(name==='skip')skipToDescent(g);if(name==='final')finalWithAd(g);if(name==='app')apArmApp(g);if(name==='at'&&p.spec.heli){toast(g,'In a helicopter the autopilot flies the collective itself');return;}if(name==='at'){p.ap.at=!p.ap.at;if(p.ap.at&&!p.ap.spd)apSync(p);toast(g,p.ap.at?'Autothrottle on':'Autothrottle off');}
   if(name==='push'){startPushback(g);return;}
   if(name==='spd'){IN.spd=!IN.spd;toast(g,IN.spd?'Speedbrake out':'Speedbrake in');}
   if(name==='gear'){if(p.onGround){toast(g,'The gear can’t come up on the ground');return;}p.gearDown=!p.gearDown;toast(g,p.gearDown?'Gear coming down':'Gear coming up');AU.clunk();padPulse(0.3,0,120);}}
@@ -4421,7 +4729,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const 
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',()=>{down=null;if(game)game.cam.dragging=false;});})();
 /* ---------- wiring ---------- */
 function wire(){
-  $('#btn-go').addEventListener('click',()=>{PLAN=null;startFlight();});wireMap();wireCareer();wireExplore();
+  $('#btn-go').addEventListener('click',()=>{PLAN=null;startFlight();});wireMap();wireCareer();wireExplore();mbWire();
   wireMenu();
   $('#o-stats').addEventListener('change',e=>STATS.setOn(e.target.checked));$('#o-assist').addEventListener('change',e=>{progress.assist=e.target.checked;save();});$('#o-land').addEventListener('change',e=>{progress.landAssist=e.target.checked;save();});
   $('#o-invert').addEventListener('change',e=>{progress.invert=e.target.checked;save();});$('#o-sound').addEventListener('change',e=>{AU.init();AU.setOn(e.target.checked);});
@@ -4443,6 +4751,8 @@ let last=performance.now(),acc=0;
 function step(g,dt){g.t+=dt;if(g.mode==='play'){stepPlane(g,dt);missionUpdate(g,dt);}stepFx(g,dt);
   if(g.status!=='play'&&!g.shown&&g.t>=g.endT&&g.mode==='play'){g.shown=true;showResult(g);}}
 function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;const g=game;
+  // the app's banner: over the menus and the result card, never in a flight
+  if(NATIVE&&now-(frame.bt||0)>300){frame.bt=now;APPADS.syncBanner(g&&(g.mode==='attract'&&!EX.on&&!drawerOpen()||!$('#result').classList.contains('hidden')));}
   readGamepad();
   if(g&&(g.mode==='play'||g.mode==='attract')){readKeys();const ts=g.timeScale||1;acc+=dt*ts;const h=1/120;let n=0;const cap=10*ts;while(acc>=h&&n<cap){step(g,h);acc-=h;n++;if(game!==g)break;}if(n>=cap)acc=0;}
   if(g){const p=g.plane;setAircraftState(g.A,p,dt);syncModel(g);
@@ -4466,7 +4776,7 @@ function boot(){
   renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.shadowMap.enabled=qual().shadows;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   camera=new THREE.PerspectiveCamera(60,1,0.5,60000);wire();
   loadRegion(progress.region||'OPLA').then(()=>{resize();startAttract();buildMenu();show($('#loading'),false);show($('#menu'),true);requestAnimationFrame(frame);CLOUD.init();APPADS.init();STATS.init();});}
-window.__bear3d={get game(){return game;},STATS,updateFarWorld,applySky,CLOUD,loadCareer,saveCareer,ECON,get CAREER(){return CAREER;},newCareer,jobsAt,jobQuote,canFly,startJob,buyAircraft,takeLoan,repairAircraft,sellAircraft,advanceDays,debug:()=>({obst:game&&obstacleH(game.plane.pos.x,game.plane.pos.z),grid:game&&W3.grid.get(gridKey(game.plane.pos.x,game.plane.pos.z)),boxes:game&&(W3.boxes.get(Math.floor(game.plane.pos.x/100)+","+Math.floor(game.plane.pos.z/100))||[]).length,apl:game&&approachLimit(game.plane.pos.x,game.plane.pos.z),onRw:game&&!!onRunway(game.plane.pos.x,game.plane.pos.z,200),pos:game&&[Math.round(game.plane.pos.x),Math.round(game.plane.pos.y),Math.round(game.plane.pos.z)],water:WATER.length,hills:HILLS.length,rivers:RIVERS.length,city:CITY_C.length,region:REGION.icao,meshes:scene.children.length,inW:inWater(geo(40.62,-73.82).x,geo(40.62,-73.82).z)}),planFlight,setPlan:P=>{PLAN=P;},loadRegion,skipToDescent,skipToFinal,cycleTime,AIRPORTS,get REGION(){return REGION;},get scene(){return scene;},get camera(){return camera;},get renderer(){return renderer;},buildAircraft,setAircraftState,apEngage,apArmApp,apAdjust,vspeeds,mass,step,IN,act,startFlight,newGame,AIRCRAFT,progress,save,ENDS,RWYS,setPlane:id=>{progress.plane=id;},startAttract,setMission:i=>{progress.mission=i;},taxiNet,pickStand,holdNodes,taxiPath,onPavement,get W3(){return W3;},get REGION_OSM(){return REGION_OSM;}};
+window.__bear3d={get game(){return game;},STATS,APPADS,updateFarWorld,applySky,CLOUD,loadCareer,saveCareer,ECON,get CAREER(){return CAREER;},newCareer,jobsAt,jobQuote,canFly,startJob,buyAircraft,takeLoan,repairAircraft,sellAircraft,advanceDays,debug:()=>({obst:game&&obstacleH(game.plane.pos.x,game.plane.pos.z),grid:game&&W3.grid.get(gridKey(game.plane.pos.x,game.plane.pos.z)),boxes:game&&(W3.boxes.get(Math.floor(game.plane.pos.x/100)+","+Math.floor(game.plane.pos.z/100))||[]).length,apl:game&&approachLimit(game.plane.pos.x,game.plane.pos.z),onRw:game&&!!onRunway(game.plane.pos.x,game.plane.pos.z,200),pos:game&&[Math.round(game.plane.pos.x),Math.round(game.plane.pos.y),Math.round(game.plane.pos.z)],water:WATER.length,hills:HILLS.length,rivers:RIVERS.length,city:CITY_C.length,region:REGION.icao,meshes:scene.children.length,inW:inWater(geo(40.62,-73.82).x,geo(40.62,-73.82).z)}),planFlight,setPlan:P=>{PLAN=P;},loadRegion,skipToDescent,skipToFinal,cycleTime,AIRPORTS,get REGION(){return REGION;},get scene(){return scene;},get camera(){return camera;},get renderer(){return renderer;},buildAircraft,setAircraftState,apEngage,apArmApp,apAdjust,vspeeds,mass,step,IN,act,startFlight,newGame,AIRCRAFT,progress,save,ENDS,RWYS,setPlane:id=>{progress.plane=id;},startAttract,setMission:i=>{progress.mission=i;},taxiNet,pickStand,holdNodes,taxiPath,onPavement,get W3(){return W3;},get REGION_OSM(){return REGION_OSM;}};
 boot();
 })();
 

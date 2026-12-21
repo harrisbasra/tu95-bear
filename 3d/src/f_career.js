@@ -21,8 +21,12 @@ const ECON={
   usedPrice:0.62,usedCondition:72,sellFraction:0.85,leaseMonthly:0.03,leaseDeposit:1,
   loanBaseRate:0.07,loanRiskRate:0.06,loanTerms:[12,24,36,60],
   maxLoan:25000000,daysPerFlight:1,daysPerMonth:30,maxTransactions:400,minCondition:25,jobsPerAirport:7,
-  // iPhone app ads (g_ads.js): sponsor credits for a rewarded ad, and how often a full-screen ad may follow a flight
-  adReward:25000,adRewardsPerDay:5,interstitialEvery:3,interstitialGapS:180
+  // iPhone app ads (g_ads.js, APPADS): sponsor credits, double pay and a free part-repair for a rewarded ad (each a
+  // few times a day); how often a full-screen ad may follow a flight; the app-open ad at most every appOpenGapH hours;
+  // premium aircraft unlocked for unlockHours by a rewarded ad (all of them for good with Remove ads)
+  adReward:25000,adRewardsPerDay:5,adDoublePerDay:5,adRepairPoints:20,adRepairsPerDay:3,
+  interstitialEvery:2,interstitialGapS:90,appOpenGapH:4,unlockHours:24,
+  premium:['a388','b744','a359','g650','gl7t','ch47','tu160','b1b']
 };
 const RANKS=[[0,'Second officer'],[20,'First officer'],[60,'Senior first officer'],[150,'Captain'],[400,'Senior captain'],[1000,'Training captain']];
 const CAREER_KEY='tu95-bear-3d-career-v1';

@@ -50,6 +50,9 @@ try{const s=JSON.parse(localStorage.getItem(STORE)||'null');if(s&&typeof s==='ob
   if(!(s&&s.quality)&&matchMedia('(pointer: coarse)').matches)progress.quality='medium';}catch(e){}
 // the iPhone app (Capacitor): no 2D game, no web sign-in, native haptics and analytics; everything else is the same game
 const NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+// phones get the game-style menu (g_mobile.js): the app always, and phone browsers (touch, small screen)
+const MOB=NATIVE||(matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<=600);
+if(MOB)document.documentElement.classList.add('mob');
 if(NATIVE)document.documentElement.classList.add('native');
 // Stars are keyed by mission so adding or reordering missions never moves them.
 // Saves before October 2026 stored them as an array in the original mission order.

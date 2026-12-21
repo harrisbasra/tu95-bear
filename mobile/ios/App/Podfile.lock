@@ -79,6 +79,8 @@ PODS:
   - nanopb/decode (3.30910.0)
   - nanopb/encode (3.30910.0)
   - PromisesObjC (2.4.1)
+  - Tu95Store (1.0.0):
+    - Capacitor
   - WebViewNativeUIEngine (1.2.1)
 
 DEPENDENCIES:
@@ -88,6 +90,7 @@ DEPENDENCIES:
   - "CapacitorFirebaseAnalytics (from `../../node_modules/@capacitor-firebase/analytics`)"
   - "CapacitorFirebaseAnalytics/AnalyticsWithoutAdIdSupport (from `../../node_modules/@capacitor-firebase/analytics`)"
   - "CapacitorHaptics (from `../../node_modules/@capacitor/haptics`)"
+  - Tu95Store (from `../../plugins/store`)
   - "WebViewNativeUIEngine (from `../../node_modules/@webview-native-ui/engine`)"
 
 SPEC REPOS:
@@ -114,6 +117,8 @@ EXTERNAL SOURCES:
     :path: "../../node_modules/@capacitor-firebase/analytics"
   CapacitorHaptics:
     :path: "../../node_modules/@capacitor/haptics"
+  Tu95Store:
+    :path: "../../plugins/store"
   WebViewNativeUIEngine:
     :path: "../../node_modules/@webview-native-ui/engine"
 
@@ -133,8 +138,9 @@ SPEC CHECKSUMS:
   GoogleUtilities: 4e0c2ad9fa0d0d18b5c4df8bf57b461cba35b0bb
   nanopb: fad817b59e0457d11a5dfbde799381cd727c1275
   PromisesObjC: 752c3227f599e3467650e47ea36f433eeb10c273
+  Tu95Store: 1694734121b429008ec54b6a26702b28d0eb71b2
   WebViewNativeUIEngine: e1f75a5cea389b0f57cb7eca3f3c6fd01ad968f1
 
-PODFILE CHECKSUM: a4e9cb8edd94a8d9a9baaa01dd4204e0a0474b59
+PODFILE CHECKSUM: 5b272eb7396cfc3f0b0be0dc6efb05a641c7fa16
 
 COCOAPODS: 1.16.2
